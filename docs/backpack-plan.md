@@ -116,7 +116,7 @@ Anything beyond this, I'll ask first. If the design with the checklist isn't the
 | Beyond the forecast, or it covers only some nights | Use the camp's usual month, 15°F colder at night and 10°F hotter by day, clearly labeled | My judgment. Culp Valley's usual December low is 44°F, but a camper reported 28°F |
 | Weather won't load, no saved copy | Say so, and show no forecast numbers. Usual-month temperatures appear only with that label | Your rule |
 
-### Added while building phase 1, not approved yet
+### Added while building phase 1, approved 2026-12-28
 | Rule | Value | Basis |
 |---|---|---|
 | Firewood | 1 bundle a night | My judgment |

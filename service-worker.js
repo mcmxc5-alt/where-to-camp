@@ -1,7 +1,7 @@
 // Keeps a copy of the app on the phone so it opens with no signal.
 // With a signal it tries the newest version first, and uses the saved copy if that is slow or fails.
 const CACHE = "where-to-camp-v1";
-const FILES = ["./", "places.json", "manifest.json", "icon-180.png", "icon-512.png"];
+const FILES = ["./", "places.json", "manifest.json", "icon-180.png", "icon-512.png", "backpack-rules.js", "backpack.js", "backpack.css"];
 const WAIT_MS = 2500;
 
 self.addEventListener("install", e => {

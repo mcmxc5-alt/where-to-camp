@@ -42,6 +42,7 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 - The owner picked the Sagebrush colors on 2026-12-27. Colors are variables in the `:root` at the top of `index.html`, plus `const P` for the drawings. Change them there, not with new hex codes in the rules.
 - The owner approved the canvas landscape, the smoother redraws and the reorganized camp screen. "Use the flat drawing" at the bottom of This trip turns the canvas off.
 - New phone storage keys: `todo` (ticked checklist items) and `flatScene` (the landscape switch).
+- Backpack's phone storage keys: `backpack` (gear and settings), `backpackPrevious` (gear before the last import) and `backpackUnreadable` (a copy kept if saved gear can't be read). Plan: `docs/backpack-plan.md`.
 - iPhone top blur: iOS 26 and later blur the page under the clock unless the top of the page is a fixed, full-width bar in one solid color. `#top` is that bar, so keep it opaque and unfiltered. Don't add the `black-translucent` status bar style. Background: https://github.com/rexdotsh/ios-pwa-top-blur
 
 ## Open questions

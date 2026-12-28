@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Good Dirt">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="backpack.css">
 <style>/* Sagebrush. page: header, sheets, checklist. card: signs, buttons, bottom bar. dark: camp details. ac: tap this, or your day. al: something is wrong. */
 :root{--page:#d3dcc6;--pagei:#1d2f26;--pageo:#f7f8ee;--skyi:#1d2f26;--card:#f9faf1;--cardi:#1d2f26;--cardo:#f7f8ee;--dark:#1d2b24;--di:#f3f5e8;--ac:#ec8752;--aci:#1f130c;--al:#f0cf5a;--ali:#1d2b24;--alo:#f7f8ee;--out:#bcc8b3;--trip:#eec6a6;--we:#b9c7ab;--pole:#1d2f26;--ridge:#4b6a57;--moon:#1d2f26;--moonlit:#f9faf1;--rainink:#3d5b4c;--von:#1d2f26;--voni:#f7f8ee;--voff:#f9faf1;--voffi:#1d2f26}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -999,7 +1000,7 @@ function render(){
 }
 function draw(){
   const r=results(),first=!built;if(first)build();if(!sel)sel=(r.fits[0]||r.wait[0]||r.call[0]||r.all[0]).id;
-  put($("#top"),`<div><h1>Good Dirt</h1><button class="permit" data-permit>Permit: ${!S.permitDate?(permitDoc?"no end date":"add yours"):S.permitDate<TODAY?"expired":permitBad()?"ends "+md(S.permitDate)+(permitCounts()?", too soon":""):"good to "+md(S.permitDate)}</button></div>`);
+  put($("#top"),`<div><h1>Good Dirt</h1><button class="pack" data-bp="open">Backpack</button><button class="permit" data-permit>Permit: ${!S.permitDate?(permitDoc?"no end date":"add yours"):S.permitDate<TODAY?"expired":permitBad()?"ends "+md(S.permitDate)+(permitCounts()?", too soon":""):"good to "+md(S.permitDate)}</button></div>`);
   put($("#skybox"),`<div class="sky"><button class="when" data-limit="dates" aria-label="Change dates: ${tripText()}, ${nightsText()}">${md(S.start)} to ${md(addDays(S.start,S.nights)).replace(md(S.start).split(' ')[0]+' ','')}<small>${nightsText()}</small></button><div class="views" role="group" aria-label="View"><button data-view="trip" aria-pressed="${view==="trip"}">This trip</button><button data-view="weeks" aria-pressed="${view==="weeks"}">2 weeks</button></div></div>`);
   if(view==="weeks")drawWeeks(r);else drawTrip(r);
   drawBar(r);
@@ -1102,5 +1103,7 @@ async function setUpOffline(isTrial){
     if(!e&&(!FC||failed||Date.now()-FC.savedAt>3600000))getForecast()});
 })();
 </script>
+<script src="backpack-rules.js"></script>
+<script src="backpack.js"></script>
 </body>
 </html>
