@@ -955,7 +955,7 @@
     55,
     49
    ],
-   "roadLabel": "dirt",
+   "roadLabel": "moderate",
    "closure": {
     "source": "abdsp",
     "state": "open",
@@ -994,9 +994,9 @@
     "written": "2026-10-30",
     "lastCheck": "2026-12-27",
     "result": "ok",
-    "quote": "To Desert Garden",
-    "meaning": "Marked OK for 2WD up to here. The report doesn't rate its condition as good or poor.",
-    "short": "Dirt. OK for 2WD to Desert Garden"
+    "quote": "Coyote Canyon … High-clearance … To Desert Garden",
+    "meaning": "The heading for this road says high clearance, but this stretch is marked OK for 2WD. The stricter one is used here. The report doesn't rate its condition as good or poor.",
+    "short": "High clearance. Marked OK for 2WD to Desert Garden"
    },
    "dog": {
     "source": "abdspDogs",
