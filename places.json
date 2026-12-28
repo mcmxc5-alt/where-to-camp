@@ -392,8 +392,9 @@
     "lastCheck": "2026-12-27",
     "result": "ok",
     "quote": "the park is on Highway 79, five miles north of I-8",
-    "meaning": "Reached by a paved highway, but the page has no date, so it doesn't meet your 12-month rule.",
-    "ask": "Is Highway 79 clear to Paso Picacho, and are chains needed?"
+    "meaning": "Reached by a paved highway. In snow, check for closures and whether chains are needed.",
+    "ask": "Is Highway 79 clear to Paso Picacho, and are chains needed?",
+    "short": "Reached by a paved highway"
    },
    "closure": {
     "source": "cuyamaca",
@@ -661,7 +662,8 @@
     "lastCheck": "2026-12-27",
     "result": "ok",
     "quote": "extends along Coast Highway 101",
-    "meaning": "Reached by a paved highway, but the page has no date, so it doesn't meet your 12-month rule.",
+    "meaning": "Reached by a paved highway.",
+    "short": "Reached by a paved highway",
     "ask": "Is the campground entrance open as normal?"
    },
    "closure": {
