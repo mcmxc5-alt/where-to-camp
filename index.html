@@ -153,6 +153,18 @@ input[type=date]::-webkit-date-and-time-value{height:44px;line-height:44px;margi
 .permit-btns{display:grid;gap:8px;margin:12px 0}.permit-btns>*{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px solid #14283a;border-radius:10px;font-weight:700;text-align:center;position:relative;cursor:pointer}.permit-btns .m{background:#14283a;color:#fff}
 .permit-btns input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.permit-btns label:focus-within{outline:3px solid #f0a63a;outline-offset:2px}
 .loadfail{padding:calc(40px + env(safe-area-inset-top)) 24px;font-size:20px}
+/* Smooth movement: things that stay on screen change in place, and views, panels and pages slide */
+.tag{transition:background-color .18s,border-color .18s,color .18s}.stop .pole{transition:height .2s}.beyond{transition:left .22s cubic-bezier(.2,.8,.3,1)}
+.cell span,.strip button{transition:background-color .16s,color .16s}.big,.step2 button,.bar button,.ways button,.tag{transition:background-color .18s,border-color .18s,color .18s,transform .12s}
+.big:active,.step2 button:active,.bar button:active,.ways button:active,.stop:active .tag{transform:scale(.97)}
+.zero{animation:show .22s}.peek{animation:lift .24s cubic-bezier(.2,.8,.3,1)}
+dialog[open]{animation:page .28s cubic-bezier(.2,.8,.3,1)}dialog[open]::backdrop{animation:show .28s}
+dialog.leave{animation:page .18s ease-in reverse both}dialog.leave::backdrop{animation:show .18s reverse both}
+@keyframes show{from{opacity:0}}@keyframes lift{from{transform:translate(-50%,40px);opacity:0}}@keyframes page{from{transform:translateY(56px);opacity:0}}
+.switching .sky{view-transition-name:sky}.switching .bar{view-transition-name:bar}
+::view-transition-old(root){animation:.14s ease-in both away}::view-transition-new(root){animation:.26s cubic-bezier(.2,.8,.3,1) both arrive}
+@keyframes away{to{opacity:0;transform:translateX(calc(var(--dir,1)*-28px))}}@keyframes arrive{from{opacity:0;transform:translateX(calc(var(--dir,1)*28px))}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 </head>
 <body>
@@ -162,8 +174,10 @@ input[type=date]::-webkit-date-and-time-value{height:44px;line-height:44px;margi
 const DAY=86400000;
 const toDate=s=>new Date(s+"T12:00:00Z");
 const iso=d=>d.toISOString().slice(0,10);
-const addDays=(s,n)=>iso(new Date(toDate(s).getTime()+n*DAY));
-const daysBetween=(a,b)=>Math.round((toDate(b)-toDate(a))/DAY);
+// Each redraw asks for the same few dates thousands of times, so remember the answers
+const memo=f=>{const m=new Map();return(...a)=>{const k=a.join();if(!m.has(k)){if(m.size>4000)m.clear();m.set(k,f(...a))}return m.get(k)}};
+const addDays=memo((s,n)=>iso(new Date(toDate(s).getTime()+n*DAY)));
+const daysBetween=memo((a,b)=>Math.round((toDate(b)-toDate(a))/DAY));
 const nice=(s,y)=>toDate(s).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC",...(y?{year:"numeric"}:{})});
 const DEFAULTS={nights:2,drive:240,low:20,high:100,gust:45,rain:80,fee:"both",road:"moderate",dog:true,fire:false};
 const ROADS={paved:0,dirt:1,moderate:2,"4wd":3};
@@ -356,8 +370,8 @@ const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
 const clock=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
 const telHref=p=>"tel:"+p.replace(/\D/g,"");
 const plural=(n,a,b)=>n+" "+(n===1?a:b);
-const shortDay=d=>toDate(d).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}).replace(",","");
-const md=d=>toDate(d).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
+const shortDay=memo(d=>toDate(d).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}).replace(",",""));
+const md=memo(d=>toDate(d).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"}));
 const tripText=()=>shortDay(S.start)+" to "+shortDay(addDays(S.start,S.nights));
 const nightsText=()=>plural(S.nights,"night","nights");
 const ICON={fits:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l3.8 3.8 7.4-8" fill="none" stroke="var(--icbg)" stroke-width="3"/></svg>',
@@ -453,8 +467,10 @@ function set(k,v){S[k]=v;savedNote="";if(LIM[k])undo=null;if(k==="start"&&v<TODA
 function reset(){const ch=changed();if(ch.length){undo=Object.fromEntries(ch.map(k=>[k,S[k]]));Object.assign(S,usual())}else if(undo){Object.assign(S,undo);undo=null}update()}
 const resetWord=()=>changed().length?"Reset":undo?"Undo reset":"";
 function update(){render();refreshTray()}
-function openTray(k){trayKey=k;const t=$("#tray");t.hidden=false;document.body.classList.add("tray-open");buildTray();if(window.onTray)onTray(k)}
-function closeTray(){trayKey=null;trayAll=false;$("#tray").style.setProperty("--y","0px");$("#tray").hidden=true;document.body.classList.remove("tray-open")}
+function openTray(k){const t=$("#tray"),shut=t.hidden;trayKey=k;t.hidden=false;document.body.classList.add("tray-open");buildTray();if(shut&&!still()){trayY(t.offsetHeight);t.offsetHeight;glide(0)}if(window.onTray)onTray(k)}
+// Slides the panel away, then puts the chosen camp back in the middle if a limit had moved the drive
+function leaveTray(){const done=()=>{const k=trayKey;closeTray();if(k==="drive"&&view==="trip")go(sel)};if(still())done();else glide($("#tray").offsetHeight,done)}
+function closeTray(){clearTimeout(glideT);$("#tray").classList.remove("glide");trayKey=null;trayAll=false;$("#tray").style.setProperty("--y","0px");$("#tray").hidden=true;document.body.classList.remove("tray-open")}
 function fillTray(top,body){
   const t=$("#tray");if(!$(".t-grab",t))t.innerHTML='<div class="t-grab"><button class="t-pull" data-pull></button><div class="t-top"></div></div><div class="t-body"></div>';
   const p=$(".t-pull",t);p.setAttribute("aria-expanded",trayAll);p.setAttribute("aria-label",trayAll?"Show one limit":"Show all limits");
@@ -513,7 +529,7 @@ function dragTray(){
     const eat=x=>{x.stopPropagation();x.preventDefault()};addEventListener("click",eat,{capture:true,once:true});setTimeout(()=>removeEventListener("click",eat,true),50);
     const h=t.offsetHeight,y=h-(innerHeight-t.getBoundingClientRect().top),rest=trayAll?h-shortH:0;
     if(trayAll&&(q.v<-.3||(q.v<.3&&y<rest/2)))glide(0);
-    else if(y>rest+shortH*.4||(!trayAll&&(q.v>.3||y>70)))glide(h,closeTray);
+    else if(y>rest+shortH*.4||(!trayAll&&(q.v>.3||y>70)))leaveTray();
     else if(trayAll)pullTray(false);
     else glide(0)};
   addEventListener("pointerup",end);addEventListener("pointercancel",end);
@@ -550,7 +566,24 @@ let FIX=[];
 // Which phone numbers could settle the call-first places
 function callGroups(r){const m={};r.call.forEach(v=>{(m[v.p.phone]??={phone:v.p.phone,office:v.p.office,n:[]}).n.push(v.short)});return Object.values(m).sort((a,b)=>b.n.length-a.n.length)}
 
+/* Change only what is different, in place. Whatever stays keeps its focus, its scroll position and its transitions. */
+function put(el,html){if(el.html===html)return;el.html=html;const t=document.createElement("template");t.innerHTML=html;patch(el,t.content)}
+function patch(a,b){
+  const old=[...a.childNodes],now=[...b.childNodes];
+  now.forEach((n,i)=>{const o=old[i];
+    if(!o)a.append(n);
+    else if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName)o.replaceWith(n);
+    else if(n.nodeType!==1){if(o.data!==n.data)o.data=n.data}
+    else{
+      for(const x of [...o.attributes])if(!n.hasAttribute(x.name))o.removeAttribute(x.name);
+      for(const x of n.attributes)if(o.getAttribute(x.name)!==x.value)o.setAttribute(x.name,x.value);
+      patch(o,n)}});
+  old.slice(now.length).forEach(o=>o.remove());
+}
+const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+
 /* Sheets */
+function closeSheet(){const d=$("#sheet");if(!d.open||still())return d.close();d.classList.add("leave");const end=()=>{if(d.classList.contains("leave")){d.classList.remove("leave");d.close()}};d.addEventListener("animationend",end,{once:true});setTimeout(end,260)}
 function sheet(html,cls=""){const d=$("#sheet");d.className=cls;d.innerHTML=html;if(!d.open)d.showModal();d.scrollTop=0;const c=$("[data-close]",d);if(c)c.focus({preventScroll:true})}
 const permitText=()=>!S.permitDate?"No end date saved":S.permitDate<TODAY?"Expired "+nice(S.permitDate,true):S.permitDate<addDays(S.start,S.nights)?"Ends "+md(S.permitDate)+", before this trip does":"Good through "+nice(S.permitDate,true);
 const permitBad=()=>!S.permitDate||S.permitDate<addDays(S.start,S.nights);
@@ -599,8 +632,8 @@ async function sharePermit(){
 async function copyText(b){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied"}catch{b.textContent="Press and hold the numbers"}}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if("close" in d)$("#sheet").close();
-  else if("done" in d)closeTray();
+  if("close" in d)closeSheet();
+  else if("done" in d)leaveTray();
   else if("pull" in d)pullTray(!trayAll);
   else if(d.tab){trayAll=false;trayKey=d.tab;buildTray();$(`[data-tab="${d.tab}"]`).focus({preventScroll:true});if(window.onTray)onTray(d.tab)}
   else if(d.limit)openTray(d.limit);
@@ -617,7 +650,7 @@ document.addEventListener("click",e=>{
   else if("copy" in d)copyText(b);
   else if(d.place)openPlace(d.place);
 });
-document.addEventListener("click",e=>{const d=$("#sheet");if(e.target===d)d.close()});
+document.addEventListener("click",e=>{const d=$("#sheet");if(e.target===d)closeSheet()});
 
 // The county as one long cross-section: left is the ocean, right is the far desert, in drive order.
 const GAP=144,X0=190,H=428,SEA=372;
@@ -645,10 +678,10 @@ function landscape(){
   return`<svg viewBox="0 -70 ${W} ${H+70}" aria-hidden="true"><defs>${defs}</defs><rect y="-70" width="${W}" height="${H+70}" fill="url(#sky)"/><path d="${far}" fill="url(#far)"/><svg width="150" height="${H}">${sea}</svg>${g.join("")}<g id="rainfall"></g></svg>`}
 /* The two weeks. Same land, read the other way: ocean at the top, far desert at the bottom, days across.
    Every square is judged with the same rules as the drive. */
-let view="trip",num="lo",peek=false,lastStrip=null;
+let view="trip",num="lo",peek=false,lastStrip=null,lastX=null;
 const NUM={lo:["Night low",v=>v.lo+"°"],hi:["Day high",v=>v.hi+"°"],gust:["Gusts",v=>v.gust??"–"],rain:["Rain",v=>v.rain==null?"–":v.rain]};
 const TAG={drive:"far",low:"cold",high:"hot",gust:"wind",rain:"rain",fee:"fee",road:"road",dog:"dogs",fire:"fire",closed:"shut",rough:"road"};
-const dow=d=>toDate(d).toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"}),dn=d=>+d.slice(8);
+const dow=memo(d=>toDate(d).toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"})),dn=d=>+d.slice(8);
 const satSun=d=>[0,6].includes(toDate(d).getUTCDay());
 const scroller=()=>view==="weeks"?$("#scroll"):document.scrollingElement;
 const on=(p,d)=>results({...S,start:d}).all.find(v=>v.id===p.id);
@@ -656,8 +689,8 @@ const dayCount=d=>{const r=results({...S,start:d});return{n:r.fits.length,wait:r
 // A trip the forecast doesn't fully cover shows a question mark and is never a solid tile
 const tile=(v,k)=>{const part=v.st!=="out"&&unsure(v.x.w);return`<span class="cell ${v.st} ${part?"part":""}"><span>${v.st==="out"?TAG[[...v.bad][0]]:part?"?":NUM[k][1](v)}</span></span>`};
 // Moon at 8 pm Pacific, worked out from a known new moon, so it needs no signal
-const moon=d=>{const a=((Date.parse(addDays(d,1)+"T04:00:00Z")-Date.UTC(2000,0,6,18,14))/864e5/29.530588853)%1,lit=(1-Math.cos(a*2*Math.PI))/2,wax=a<.5,k=Math.cos(a*2*Math.PI),rx=Math.abs(k)*9;
-  return`<svg class="mn" viewBox="0 0 22 22" role="img" aria-label="Moon ${Math.round(lit*100)}% lit"><circle cx="11" cy="11" r="9" fill="#14283a" stroke="#14283a" stroke-width="2"/><path d="M11 2A9 9 0 0 ${wax?1:0} 11 20A${rx} 9 0 0 ${(k>0)===wax?0:1} 11 2Z" fill="#fff"/></svg>`};
+const moon=memo(d=>{const a=((Date.parse(addDays(d,1)+"T04:00:00Z")-Date.UTC(2000,0,6,18,14))/864e5/29.530588853)%1,lit=(1-Math.cos(a*2*Math.PI))/2,wax=a<.5,k=Math.cos(a*2*Math.PI),rx=Math.abs(k)*9;
+  return`<svg class="mn" viewBox="0 0 22 22" role="img" aria-label="Moon ${Math.round(lit*100)}% lit"><circle cx="11" cy="11" r="9" fill="#14283a" stroke="#14283a" stroke-width="2"/><path d="M11 2A9 9 0 0 ${wax?1:0} 11 20A${rx} 9 0 0 ${(k>0)===wax?0:1} 11 2Z" fill="#fff"/></svg>`});
 // Row colors follow the ground: ocean, mountain slate, then warmer rock
 const LAND=[[0,"#1f5b75"],[1,"#4a6072"],[3,"#665a5c"],[6,"#82492f"],[10,"#7a3418"]];
 const landAt=n=>{const i=n/Math.max(1,ORDER.length-1)*10,j=Math.max(1,LAND.findIndex(k=>k[0]>=i)),[a,c]=LAND[j-1],[b,d]=LAND[j];return mix(c,d,(i-a)/(b-a))};
@@ -688,27 +721,45 @@ function waitHTML(r){const q=nearest();return`<div class="zero soon"><h2>${FC?"N
 const noneHTML=r=>r.fits.length?"":r.wait.length?waitHTML(r):zeroHTML(r);
 function drawWeeks(r){
   const si=DAYS.indexOf(S.start),days=DAYS.map(dayCount),n=days.map(x=>x.n),lab=days.map(x=>x.n||!x.wait?x.n:"?"),trip=i=>si>=0&&i>=si&&i<si+S.nights,q=r.fits.length?null:nearest();
-  $("#wk-top").innerHTML=`${notices()}${r.fits.length?"":`<div class="wk-zero" role="status"><b>${r.wait.length?"No full forecast for "+md(S.start):"0 places fit "+shortDay(S.start)}</b>${q?`The nearest ${q.wk?"weekend trip":"trip"} that works starts ${shortDay(q.d)}.`:"No day in these two weeks works with your limits."}${si<0?" Your trip is past the days shown here.":""}</div>`}<div class="pickn" role="group" aria-label="Number shown in each square">${Object.keys(NUM).map(k=>`<button data-num="${k}" aria-pressed="${k===num}">${NUM[k][0]}</button>`).join("")}</div>`;
+  put($("#wk-top"),`${notices()}${r.fits.length?"":`<div class="wk-zero" role="status"><b>${r.wait.length?"No full forecast for "+md(S.start):"0 places fit "+shortDay(S.start)}</b>${q?`The nearest ${q.wk?"weekend trip":"trip"} that works starts ${shortDay(q.d)}.`:"No day in these two weeks works with your limits."}${si<0?" Your trip is past the days shown here.":""}</div>`}<div class="pickn" role="group" aria-label="Number shown in each square">${Object.keys(NUM).map(k=>`<button data-num="${k}" aria-pressed="${k===num}">${NUM[k][0]}</button>`).join("")}</div>`);
   const wet=d=>rainLikely(DATA,FC,d);
-  $("#cal").innerHTML=`<div class="nm arr">Arrive</div>`+DAYS.map((d,i)=>`<button class="hd ${satSun(d)?"we":""} ${i===si?"sel":trip(i)?"trip":""}" data-day="${d}" aria-pressed="${i===si}" aria-label="Arrive ${shortDay(d)}, ${lab[i]==="?"?"no full forecast yet":plural(n[i],"place fits","places fit")}${wet(d)?", rain likely at most places":""}">${wet(d)?`<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 46 80" aria-hidden="true"><path d="M8 50l-4 13M44 46l-4 13M12 66l-3 11M40 65l-3 11M4 4l-2 8M45 5l-3 10" stroke="#35566b" stroke-width="2"/></svg>`:""}${dow(d)}<b>${dn(d)}</b>${moon(d)}</button>`).join("")
+  put($("#cal"),`<div class="nm arr">Arrive</div>`+DAYS.map((d,i)=>`<button class="hd ${satSun(d)?"we":""} ${i===si?"sel":trip(i)?"trip":""}" data-day="${d}" aria-pressed="${i===si}" aria-label="Arrive ${shortDay(d)}, ${lab[i]==="?"?"no full forecast yet":plural(n[i],"place fits","places fit")}${wet(d)?", rain likely at most places":""}">${wet(d)?`<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 46 80" aria-hidden="true"><path d="M8 50l-4 13M44 46l-4 13M12 66l-3 11M40 65l-3 11M4 4l-2 8M45 5l-3 10" stroke="#35566b" stroke-width="2"/></svg>`:""}${dow(d)}<b>${dn(d)}</b>${moon(d)}</button>`).join("")
    +`<div class="nm tot">How many fit</div>${ridge(n,si,lab)}`
-   +ORDER.map((p,j)=>`<div class="row" style="--rc:${landAt(j)}"><button class="nm ${p.id===sel?"on":""}" data-place="${p.id}">${esc(p.shortName||p.name)}</button>${DAYS.map((d,i)=>{const v=on(p,d);return tile(v,num).replace(/^<span class="cell/,`<button data-cell="${p.id}" data-d="${d}" aria-label="${esc(p.name)}, arrive ${shortDay(d)}: ${v.word}${v.why?", "+esc(v.why):""}" class="cell ${satSun(d)?"we":""} ${i===si?"sel-col":""} ${peek&&p.id===sel&&i===si?"peeked":""}`).replace(/<\/span>$/,"</button>")}).join("")}</div>`).join("");
-  $("#wk-rest").innerHTML=`<p class="key"><span><i class="f"></i>Fits</span><span><i class="c"></i>Call first</span><span><i class="q">?</i>No full forecast yet</span><span><b>wind</b>&ensp;What rules it out</span></p><div class="wk-rest">${noneHTML(r)}<div class="fine"><p>Places run from the ocean to the far desert, in order of drive time. A question mark means the forecast doesn't reach the end of that trip, so it isn't counted as a fit. Moons show how bright the first night is.</p><p>${FIRELINE()}</p><p>${FRESH()}</p><p>${CREDIT()}</p></div></div>${peek?peekHTML(statusOf(r,sel)):""}`;
+   +ORDER.map((p,j)=>`<div class="row" style="--rc:${landAt(j)}"><button class="nm ${p.id===sel?"on":""}" data-place="${p.id}">${esc(p.shortName||p.name)}</button>${DAYS.map((d,i)=>{const v=on(p,d);return tile(v,num).replace(/^<span class="cell/,`<button data-cell="${p.id}" data-d="${d}" aria-label="${esc(p.name)}, arrive ${shortDay(d)}: ${v.word}${v.why?", "+esc(v.why):""}" class="cell ${satSun(d)?"we":""} ${i===si?"sel-col":""} ${peek&&p.id===sel&&i===si?"peeked":""}`).replace(/<\/span>$/,"</button>")}).join("")}</div>`).join(""));
+  put($("#wk-rest"),`<p class="key"><span><i class="f"></i>Fits</span><span><i class="c"></i>Call first</span><span><i class="q">?</i>No full forecast yet</span><span><b>wind</b>&ensp;What rules it out</span></p><div class="wk-rest">${noneHTML(r)}<div class="fine"><p>Places run from the ocean to the far desert, in order of drive time. A question mark means the forecast doesn't reach the end of that trip, so it isn't counted as a fit. Moons show how bright the first night is.</p><p>${FIRELINE()}</p><p>${FRESH()}</p><p>${CREDIT()}</p></div></div>${peek?peekHTML(statusOf(r,sel)):""}`);
   document.body.classList.toggle("peeking",peek);
 }
 function peekHTML(v){const c=(k,t,l)=>`<span class="${k.split(" ").some(q=>v.bad.has(q))?"bad":""}"><small>${l}</small>${t}</span>`;
   return`<section class="peek" aria-label="${esc(v.name)}"><div class="h">${ICON[v.st]}<div><h3>${esc(v.short)}</h3><p class="w">${v.word}, arriving ${shortDay(S.start)}</p></div><button class="close" data-unpeek>Close</button></div><div class="q">${c("drive",clock(v.drive),"Drive")}${c("fee",v.costShort,"Cost")}${c("low high",v.hi+"/"+v.lo,"High/low")}${c("gust",v.gust??"–","Gusts")}${c("rain",v.rain==null?"–":v.rain+"%","Rain")}</div><p>${esc(v.line)}</p><div class="two"><button data-view="trip">Show on the drive</button><button class="m" data-place="${v.id}">Rules, road and phone</button></div></section>`}
 function toDay(){const i=DAYS.indexOf(S.start);if(i>=0)$("#scroll").scrollLeft=Math.max(0,(i-1)*46)}
-function setView(v){view=v;peek=false;if(trayKey)closeTray();document.body.classList.remove("peeking");document.body.classList.toggle("v-weeks",v==="weeks");render();scroller().scrollTop=0;if(v==="weeks")toDay();else go(sel,false)}
+// The old view slides out and the new one slides in. Browsers without view transitions just switch.
+function setView(v){
+  if(v===view||still()||!document.startViewTransition)return showView(v);
+  const h=document.documentElement;h.classList.add("switching");h.style.setProperty("--dir",v==="weeks"?1:-1);
+  const m=document.startViewTransition(()=>showView(v));m.ready.catch(()=>{});m.finished.finally(()=>{if(view===v)h.classList.remove("switching")});
+}
+function showView(v){view=v;peek=false;if(trayKey)closeTray();document.body.classList.remove("peeking");document.body.classList.toggle("v-weeks",v==="weeks");render();scroller().scrollTop=0;if(v==="weeks")toDay();else go(sel,false)}
 const statusOf=(r,id)=>r.all.find(v=>v.id===id);
 function build(){
   built=true;
   $("#app").innerHTML=`<div id="skybox"></div><div class="pano" tabindex="0" role="region" aria-label="Places from the coast to the desert, in order of drive time"><div class="world" style="width:${W}px">${landscape()}<div id="beyond"></div><div id="stops"></div>${ORDER.map((p,i)=>`<span class="scale" style="left:${xOf(i)}px">${hours(p.driveMin)}</span>`).join("")}</div></div><section class="ground" id="ground"></section><section class="weeks" aria-label="The next two weeks"><div id="wk-top"></div><div class="wrap" role="region" aria-label="Places by arrival day"><div class="cal" id="cal"></div></div><div id="wk-rest"></div></section><nav class="bar" id="bar"></nav>`;
   $("#stops").innerHTML=ORDER.map((p,i)=>`<button class="stop" data-stop="${p.id}" style="left:${xOf(i)}px;top:0;height:${groundY(poleX(i))+3}px"></button>`).join("");
-  let t;$(".pano").addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{if(trayKey||hold||view!=="trip")return;const c=$(".pano"),m=c.scrollLeft+c.clientWidth/2;let i=Math.round((m-X0)/GAP);i=Math.max(0,Math.min(ORDER.length-1,i));if(c.scrollLeft<8)i=0;if(ORDER[i].id!==sel){sel=ORDER[i].id;render()}},110)},{passive:true});
+  const c=$(".pano"),free=()=>aim=false;
+  c.addEventListener("scroll",()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;follow()});clearTimeout(rest);rest=setTimeout(()=>{aim=false;follow()},140)},{passive:true});
+  for(const k of["pointerdown","touchstart","wheel"])c.addEventListener(k,free,{passive:true});
 }
-let hold=false;
-function go(id,smooth=true){sel=id;hold=true;render();const c=$(".pano"),i=ORDER.findIndex(p=>p.id===id);c.scrollTo({left:xOf(i)-c.clientWidth/2,behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto"});setTimeout(()=>hold=false,700)}
+// The details follow the swipe, one camp at a time. While a button is moving the drive, they stay on the camp it is going to.
+let tick=0,rest,aim=false;
+function follow(){
+  if(trayKey||aim||view!=="trip")return;
+  const c=$(".pano"),i=c.scrollLeft<8?0:Math.max(0,Math.min(ORDER.length-1,Math.round((c.scrollLeft+c.clientWidth/2-X0)/GAP)));
+  if(ORDER[i].id!==sel){sel=ORDER[i].id;render()}
+}
+function go(id,smooth=true){
+  sel=id;aim=true;render();
+  const c=$(".pano");c.scrollTo({left:xOf(ORDER.findIndex(p=>p.id===id))-c.clientWidth/2,behavior:smooth&&!still()?"smooth":"auto"});
+  clearTimeout(rest);rest=setTimeout(()=>aim=false,700);
+}
 function render(){
   const a=document.activeElement,k=a&&a!==document.body?[...a.attributes].filter(x=>x.name.startsWith("data-")).map(x=>`[${x.name}="${x.value}"]`).join(""):"";
   draw();
@@ -716,29 +767,34 @@ function render(){
 }
 function draw(){
   const r=results(),first=!built;if(first)build();if(!sel)sel=(r.fits[0]||r.wait[0]||r.call[0]||r.all[0]).id;
-  $("#skybox").innerHTML=`<header class="sky"><div><h1>Good Dirt</h1><button class="when" data-limit="dates">${md(S.start)} to ${md(addDays(S.start,S.nights)).replace(md(S.start).split(' ')[0]+' ','')}<small>${nightsText()}</small></button></div><button class="permit" data-permit>Permit<small>${!S.permitDate?(permitDoc?"No end date":"Add yours"):S.permitDate<TODAY?"Expired":permitBad()?"Ends "+md(S.permitDate)+(permitCounts()?", too soon":""):"Good to "+md(S.permitDate)}</small></button><div class="views" role="group" aria-label="View"><button data-view="trip" aria-pressed="${view==="trip"}">This trip</button><button data-view="weeks" aria-pressed="${view==="weeks"}">2 weeks</button></div></header>`;
-  ORDER.forEach(p=>{const v=statusOf(r,p.id),b=$(`[data-stop="${p.id}"]`);b.className=`stop ${v.st} ${p.id===sel?"sel":""}`;b.setAttribute("aria-pressed",p.id===sel);
+  put($("#skybox"),`<header class="sky"><div><h1>Good Dirt</h1><button class="when" data-limit="dates">${md(S.start)} to ${md(addDays(S.start,S.nights)).replace(md(S.start).split(' ')[0]+' ','')}<small>${nightsText()}</small></button></div><button class="permit" data-permit>Permit<small>${!S.permitDate?(permitDoc?"No end date":"Add yours"):S.permitDate<TODAY?"Expired":permitBad()?"Ends "+md(S.permitDate)+(permitCounts()?", too soon":""):"Good to "+md(S.permitDate)}</small></button><div class="views" role="group" aria-label="View"><button data-view="trip" aria-pressed="${view==="trip"}">This trip</button><button data-view="weeks" aria-pressed="${view==="weeks"}">2 weeks</button></div></header>`);
+  if(view==="weeks")drawWeeks(r);else drawTrip(r);
+  drawBar(r);
+  if(first)go(sel,false);
+}
+function drawTrip(r){
+  ORDER.forEach(p=>{const v=statusOf(r,p.id),b=$(`[data-stop="${p.id}"]`);const c=`stop ${v.st} ${p.id===sel?"sel":""}`;if(b.className!==c){b.className=c;b.setAttribute("aria-pressed",p.id===sel)}
     const i=ORDER.indexOf(p),pole=[34,20,58,16,64,18,72,22,66,20,60][i%11];
-    b.innerHTML=`<span class="tag"><span class="st">${ICON[v.st]}${v.st==="out"?LIMNAME(v):v.st==="wait"?(v.mode==="partial"?"Incomplete":"No forecast"):v.word}</span><b>${esc(v.short)}</b><span class="num">${v.temps}${v.forecast?", "+v.costShort:""}</span></span><span class="pole" style="height:${pole}px"></span>`});
-  $('#rainfall').innerHTML=ORDER.map((p,i)=>{const w=statusOf(r,p.id);if(!(w.rain>=50))return'';let d='';for(let k=0;k<26;k++)d+=`M${xOf(i)-72+Math.round((k*.618034%1)*144)} ${110+Math.round((k+.5)/26*200)}l-5 18`;return`<path d="${d}" stroke="#35566b" stroke-width="2"/>`}).join('');
+    put(b,`<span class="tag"><span class="st">${ICON[v.st]}${v.st==="out"?LIMNAME(v):v.st==="wait"?(v.mode==="partial"?"Incomplete":"No forecast"):v.word}</span><b>${esc(v.short)}</b><span class="num">${v.temps}${v.forecast?", "+v.costShort:""}</span></span><span class="pole" style="height:${pole}px"></span>`)});
+  put($('#rainfall'),ORDER.map((p,i)=>{const w=statusOf(r,p.id);if(!(w.rain>=50))return'';let d='';for(let k=0;k<26;k++)d+=`M${xOf(i)-72+Math.round((k*.618034%1)*144)} ${110+Math.round((k+.5)/26*200)}l-5 18`;return`<path d="${d}" stroke="#35566b" stroke-width="2"/>`}).join(''));
   // Drive limit falls where it would on the road
   let x=null;if(S.drive<ORDER[ORDER.length-1].driveMin){let i=ORDER.findIndex(p=>p.driveMin>S.drive);const b=ORDER[i],a=ORDER[i-1];x=a?xOf(i-1)+GAP*Math.min(.62,Math.max(.46,(S.drive-a.driveMin)/(b.driveMin-a.driveMin))):40}
-  $("#beyond").innerHTML=x==null?"":`<div class="beyond" style="left:${x}px"><span>Past your ${hours(S.drive)} limit</span></div>`;
-  if(view==='trip'&&trayKey==='drive'&&x!=null)$('.pano').scrollLeft=x-150;
+  put($("#beyond"),x==null?"":`<div class="beyond" style="left:${x}px"><span>Past your ${hours(S.drive)} limit</span></div>`);
+  if(trayKey==='drive'&&x!=null&&x!==lastX)$('.pano').scrollTo({left:x-150,behavior:still()?'auto':'smooth'});lastX=trayKey==='drive'?x:null;
   const v=statusOf(r,sel),i=ORDER.findIndex(p=>p.id===sel),cell=(k,n,l)=>`<div class="${k.split(" ").some(q=>v.bad.has(q))?"bad":""}"><b>${n}</b><span>${l}</span></div>`;
-  const st=$(".strip"),oldStrip=st&&st.scrollLeft;
-  $("#ground").innerHTML=`${notices()}${noneHTML(r)}
+  put($("#ground"),`<div>${notices()}${noneHTML(r)}</div>
    <h2>${esc(v.name)}</h2><p class="area">${esc(v.p.area)}, ${v.p.elevationFt?v.p.elevationFt.toLocaleString()+" ft":"above the beach"}</p><p class="stat">${ICON[v.st]}${v.word}</p>
    <div class="facts6">${cell("low high",v.hi+"/"+v.lo+"°",v.forecast?"high/low":"usual")}${v.forecast?cell("gust",v.gust,"mph gusts")+cell("rain",v.rain+"%","rain"):`<div class="nofc"><span>No wind or rain forecast yet</span></div>`}${cell("drive",clock(v.drive),"drive, hr:min")}${cell("fee",v.cost,"gas and camp")}${v.st!=="wait"&&v.forecast?cell("-",v.comfort,"weather"):""}</div><p>${esc(v.st==="out"?v.why:v.why?v.why+" "+v.catch:v.catch)}</p>${v.mode==="early"||(v.mode==="partial"&&v.st!=="wait")?`<p>${wxLabel(v)}.</p>`:""}<p class="fresh">${FRESH()}</p>
    <div class="days"><h3>${esc(v.short)} on other days</h3><p>Arrival day, with the night low where it fits.</p><div class="strip">${DAYS.map(d=>{const q=on(v.p,d);return`<button class="${satSun(d)?"we":""}" data-start="${d}" aria-pressed="${d===S.start}" aria-label="Arrive ${shortDay(d)}: ${q.word}${q.st==="out"?", "+esc(q.why):", low "+q.lo+"°"}">${dow(d)}<b>${dn(d)}</b>${tile(q,"lo")}</button>`}).join("")}</div></div>
    <button class="big" data-place="${v.id}">Rules, road and phone</button>
    <div class="step2">${i?`<button data-go="${ORDER[i-1].id}">Closer in</button>`:""}${i<ORDER.length-1?`<button data-go="${ORDER[i+1].id}">Farther out</button>`:""}</div>
-   <div class="fine"><p>${FIRELINE()}</p><p>Camp heights are real. The land between them is drawn, and spacing isn't to scale.</p><p>${CREDIT()}</p><p id="offline" role="status">${esc(offlineText)}</p></div>`;
-  if(oldStrip!=null&&lastStrip===sel)$(".strip").scrollLeft=oldStrip;else $(".strip").scrollLeft=Math.max(0,(DAYS.indexOf(S.start)-2)*48);lastStrip=sel;
-  if(view==="weeks")drawWeeks(r);
+   <div class="fine"><p>${FIRELINE()}</p><p>Camp heights are real. The land between them is drawn, and spacing isn't to scale.</p><p>${CREDIT()}</p><p id="offline" role="status">${esc(offlineText)}</p></div>`);
+  // The row of days stays where it was, unless the new arrival day is out of sight
+  if(lastStrip!==S.start){const s=$(".strip"),x=Math.max(0,DAYS.indexOf(S.start))*48;if(!lastStrip||x<s.scrollLeft||x+60>s.scrollLeft+s.clientWidth)s.scrollLeft=Math.max(0,x-96);lastStrip=S.start}
+}
+function drawBar(r){
   const ch=changed();
-  $("#bar").innerHTML=`<p>${r.fits.length} fit, ${r.call.length} to call${r.wait.length?`, ${r.wait.length} no forecast`:""}</p>${resetWord()?`<button class="rs" data-reset aria-label="${ch.length?`Reset ${plural(ch.length,"limit","limits")}`:"Undo reset"}">${ch.length?"Reset":"Undo"}</button>`:""}<button data-list>List</button><button class="m" data-limit="${ch[0]&&LIM[ch[0]]?ch[0]:"drive"}">Limits</button>`;
-  if(first)go(sel,false);
+  put($("#bar"),`<p>${r.fits.length} fit, ${r.call.length} to call${r.wait.length?`, ${r.wait.length} no forecast`:""}</p>${resetWord()?`<button class="rs" data-reset aria-label="${ch.length?`Reset ${plural(ch.length,"limit","limits")}`:"Undo reset"}">${ch.length?"Reset":"Undo"}</button>`:""}<button data-list>List</button><button class="m" data-limit="${ch[0]&&LIM[ch[0]]?ch[0]:"drive"}">Limits</button>`);
 }
 const LIMNAME=v=>{const k=[...v.bad];return({drive:"Too far",low:"Too cold",high:"Too hot",gust:"Too windy",rain:"Too wet",fee:"Fee",road:"Road",dog:"No dogs",fire:"No fires"}[k[0]]||"Closed")+(k.length>1?" +"+(k.length-1):"")};
 function onTray(k){
