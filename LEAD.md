@@ -7,10 +7,10 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 
 ## Priorities
 1. Fix pull request 3's snow gap and the Mountain Palm Springs fee note. **Live. Merged as 46cfdd3 with the owner's approval, which also completed pull request 3.**
-2. Build Good Dirt with real weather, keeping offline use and the permit and limits already saved on the phone. **Built on the lead branch. Passes in a phone-sized Chromium browser, not yet tried on a real iPhone.**
+2. Build Good Dirt with real weather, keeping offline use and the permit and limits already saved on the phone. **Done.**
 3. Tests for fit, weather and road decisions. **Done: `.github/scripts/logic.test.mjs`, run on every pull request.**
-4. Private working preview for the owner to try on an iPhone. **Ready, waiting for the owner to try it.**
-5. Launch, with a way to roll back. **Needs the owner's yes.**
+4. Private working preview for the owner to try on an iPhone. **Done. The owner tried it and approved it.**
+5. Launch, with a way to roll back. **Approved by the owner on 2026-12-27. Includes the canvas landscape and the "Before you go" list.**
 
 ## Who owns what
 | Work | Owner |
@@ -31,7 +31,6 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 - Lead: on paved roads above 2,000 feet, unknown snow means "call first". Below that, snow isn't a concern.
 - Lead: Good Dirt keeps the app's address, file names and phone storage keys, so the home screen icon, permit and usual limits carry over.
 
-- Known gap until launch: for dates beyond the forecast, the current design still counts some camps as fitting. Good Dirt fixes this.
 - Merging from here: GitHub's merge endpoint is refused, so approved merges are a normal, never forced, git push to `main`.
 - Lead: a camp counts as fitting only with a full forecast. Otherwise it says "No forecast yet", or "Call first" if a rule also needs a call.
 - Lead: rain marks on the 2 weeks tab show only when rain is likely at half the camps or more.
@@ -40,7 +39,8 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 - Rollback: revert the launch merge on `main`. Phones pick up the old page the next time they open the app with a signal, and saved data uses the same names in both versions.
 - Lead: the page itself never scrolls. One box inside it does, and in 2 weeks only the grid moves, so a drag can't slide the header or the bottom bar.
 - Lead: tapping a day or a neighbor redraws without moving what was tapped (`keep()` in `index.html`). Notices above it used to push it away.
-- Canvas landscape, tab transition and lighter redraws are being tried in a separate copy on `claude/project-thread-6m23me`. They come here only if the owner likes them.
+- The owner approved the canvas landscape, the smoother redraws and the reorganized camp screen. "Use the flat drawing" at the bottom of This trip turns the canvas off.
+- New phone storage keys: `todo` (ticked checklist items) and `flatScene` (the landscape switch).
 
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
