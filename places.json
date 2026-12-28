@@ -1,5 +1,6 @@
 {
  "checkedOn": "2026-12-27",
+ "checkedAt": "2026-12-28T00:54:28.617Z",
  "gas": {
   "pricePerGallon": 5.28,
   "mpg": 29,
@@ -852,7 +853,19 @@
    "roadLabel": "dirt",
    "closure": "abdspClosure",
    "fire": "abdspFire",
-   "fee": "abdspFee",
+   "fee": {
+    "source": "abdsp",
+    "confirms": true,
+    "min": 20,
+    "max": 20,
+    "entry": 0,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Mountain Palm Springs Campground: … Tent/RV Site: $20 per night",
+    "short": "$20 a night on the state park fee list",
+    "meaning": "The state park's fee list shows $20 a night. The park's nonprofit partner says primitive camps are free. Bring cash and ask."
+   },
    "permit": {
     "needed": "unknown",
     "coversStove": null,
