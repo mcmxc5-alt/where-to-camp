@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Good Dirt">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="backpack.css">
 <style>*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* The page itself never moves. One box inside it scrolls, so a drag can't slide the header or the bottom bar. */
@@ -966,7 +967,7 @@ function render(){
 }
 function draw(){
   const r=results(),first=!built;if(first)build();if(!sel)sel=(r.fits[0]||r.wait[0]||r.call[0]||r.all[0]).id;
-  put($("#top"),`<div><h1>Good Dirt</h1><button class="permit" data-permit>Permit: ${!S.permitDate?(permitDoc?"no end date":"add yours"):S.permitDate<TODAY?"expired":permitBad()?"ends "+md(S.permitDate)+(permitCounts()?", too soon":""):"good to "+md(S.permitDate)}</button></div>`);
+  put($("#top"),`<div><h1>Good Dirt</h1><button class="pack" data-bp="open">Backpack</button><button class="permit" data-permit>Permit: ${!S.permitDate?(permitDoc?"no end date":"add yours"):S.permitDate<TODAY?"expired":permitBad()?"ends "+md(S.permitDate)+(permitCounts()?", too soon":""):"good to "+md(S.permitDate)}</button></div>`);
   put($("#skybox"),`<div class="sky"><button class="when" data-limit="dates" aria-label="Change dates: ${tripText()}, ${nightsText()}">${md(S.start)} to ${md(addDays(S.start,S.nights)).replace(md(S.start).split(' ')[0]+' ','')}<small>${nightsText()}</small></button><div class="views" role="group" aria-label="View"><button data-view="trip" aria-pressed="${view==="trip"}">This trip</button><button data-view="weeks" aria-pressed="${view==="weeks"}">2 weeks</button></div></div>`);
   if(view==="weeks")drawWeeks(r);else drawTrip(r);
   drawBar(r);
@@ -1069,5 +1070,7 @@ async function setUpOffline(isTrial){
     if(!e&&(!FC||failed||Date.now()-FC.savedAt>3600000))getForecast()});
 })();
 </script>
+<script src="backpack-rules.js"></script>
+<script src="backpack.js"></script>
 </body>
 </html>

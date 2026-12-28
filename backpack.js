@@ -1,0 +1,308 @@
+// Backpack's screens and saved gear. The packing rules are in backpack-rules.js.
+// Gear is the part with no screen in it, so the tests can run it.
+const Gear = (() => {
+const Rules = typeof Backpack !== "undefined" ? Backpack : require("./backpack-rules.js");
+const VERSION = 1, APP = "good-dirt-backpack";
+// Names used in the phone's storage. Good Dirt's own are usual, permitDate, forecast, todo and flatScene.
+const KEY = "backpack", PREVIOUS = "backpackPrevious", UNREADABLE = "backpackUnreadable";
+const CATEGORIES = ["shelter", "sleep", "clothing", "cooking", "water", "food storage", "light", "fire", "navigation", "first aid", "tools/vehicle", "dog", "other"];
+const CHOICES = { ratingType: ["comfort", "limit", "extreme", "unsure"], fuel: ["propane", "canister", "liquid", "wood", "other"], size: ["small", "medium", "large"] };
+const LIMITS = { ratingF: [-100, 100], rValue: [0, 20], capacityGal: [.05, 200], weightLb: [0, 500] };
+const FIELDS = { bag: ["ratingF", "ratingType"], pad: ["rValue"], waterContainer: ["capacityGal"], rainJacket: ["waterproof"], stove: ["fuel"] };
+const FALLBACK = { sleep: ["ratingF", "ratingType", "rValue"], water: ["capacityGal"], clothing: ["waterproof"], cooking: ["fuel"] };
+
+const empty = () => ({ version: VERSION, gear: [], settings: {} });
+const newId = () => globalThis.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+const isObject = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const known = id => Rules.KINDS.some(k => k.id === id);
+const labelOf = id => (Rules.KINDS.find(k => k.id === id) || {}).label || "";
+
+// Details worth asking for. Weight and packed size fit everything, so they aren't listed here.
+const fieldsFor = item => { const kind = Rules.kindOf(item); return kind ? FIELDS[kind] || [] : FALLBACK[item.category] || []; };
+
+// The item as it should be saved, or why it can't be.
+function clean(raw) {
+  if (!isObject(raw)) return { problem: "That isn't an item." };
+  const name = typeof raw.name === "string" ? raw.name.trim().slice(0, 100) : "";
+  if (!name) return { problem: "Give it a name." };
+  if (!CATEGORIES.includes(raw.category)) return { problem: "Choose a category." };
+  const d = isObject(raw.details) ? raw.details : {}, all = {};
+  for (const [k, [min, max]] of Object.entries(LIMITS)) { const v = typeof d[k] === "string" ? d[k].trim() : d[k], n = Number(v); if (v !== "" && v != null && Number.isFinite(n) && n >= min && n <= max) all[k] = n; }
+  for (const [k, list] of Object.entries(CHOICES)) if (list.includes(d[k])) all[k] = d[k];
+  if ([true, "yes"].includes(d.waterproof)) all.waterproof = true;
+  if ([false, "no"].includes(d.waterproof)) all.waterproof = false;
+  const item = { id: typeof raw.id === "string" && raw.id ? raw.id : newId(), name, category: raw.category, qty: Math.min(99, Math.max(1, Math.floor(Number(raw.qty)) || 1)), condition: raw.condition === "repair" ? "repair" : "ready", always: raw.always === true };
+  if (known(raw.kind)) item.kind = raw.kind;
+  if (typeof raw.notes === "string" && raw.notes.trim()) item.notes = raw.notes.trim().slice(0, 1000);
+  const fit = fieldsFor({ ...item, details: all });
+  item.details = Object.fromEntries(Object.entries(all).filter(([k]) => fit.includes(k) || k === "weightLb" || k === "size"));
+  return { item };
+}
+
+function save(data, raw) {
+  const { item, problem } = clean(raw);
+  if (problem) return { data, problem };
+  const at = data.gear.findIndex(i => i.id === item.id), gear = [...data.gear];
+  if (at < 0) gear.push(item); else gear[at] = item;
+  return { data: { ...data, gear }, item };
+}
+function remove(data, id) {
+  const at = data.gear.findIndex(i => i.id === id);
+  return at < 0 ? { data } : { data: { ...data, gear: data.gear.filter(i => i.id !== id) }, undo: { at, item: data.gear[at] } };
+}
+const putBack = (data, { at, item }) => ({ ...data, gear: [...data.gear.slice(0, at), item, ...data.gear.slice(at)] });
+
+function search(gear, text) {
+  const words = String(text).toLowerCase().split(/\s+/).filter(Boolean);
+  return gear.filter(i => { const t = [i.name, i.category, i.notes, labelOf(Rules.kindOf(i))].join(" ").toLowerCase(); return words.every(w => t.includes(w)); });
+}
+const grouped = gear => CATEGORIES.map(category => ({ category, items: gear.filter(i => i.category === category).sort((a, b) => a.name.localeCompare(b.name)) })).filter(g => g.items.length);
+
+const owned = data => new Set(data.gear.map(i => Rules.kindOf(i)).filter(Boolean));
+// Ticks or unticks a checklist item. Only an item still exactly as the checklist made it can be unticked away.
+function toggleQuick(data, id) {
+  const k = Rules.KINDS.find(x => x.id === id), mine = data.gear.filter(i => Rules.kindOf(i) === id);
+  if (!mine.length) return save(data, { name: k.label, category: k.category, kind: id });
+  const plain = i => i.name === k.label && i.qty === 1 && !i.always && !i.notes && i.condition === "ready" && !Object.keys(i.details).length;
+  return mine.length === 1 && plain(mine[0]) ? remove(data, mine[0].id) : { data, problem: "You've added details to this one, so delete it from My Gear instead." };
+}
+
+/* Saving on the phone */
+const write = (storage, data) => { try { storage.setItem(KEY, JSON.stringify(data)); return true; } catch { return false; } };
+function open(raw) {
+  if (!isObject(raw) || !Array.isArray(raw.gear)) return null;
+  const items = raw.gear.map(i => clean(i).item), good = items.filter(Boolean);
+  const data = { version: VERSION, gear: good, settings: isObject(raw.settings) ? raw.settings : {} };
+  if (isObject(raw.backup)) data.backup = raw.backup;
+  return { data, bad: items.length - good.length };
+}
+function load(storage) {
+  let text = null, raw;
+  try { text = storage.getItem(KEY); } catch { return { data: empty(), locked: true, problem: "This copy can't save gear. Use the home screen version." }; }
+  if (text == null) return { data: empty() };
+  try { raw = JSON.parse(text); } catch { /* handled below */ }
+  if (isObject(raw) && raw.version > VERSION) return { data: empty(), locked: true, problem: "Your gear was saved by a newer version of the app. Close and reopen the app with a signal. Nothing has been changed." };
+  const got = open(raw);
+  if (got && !got.bad) return { data: got.data };
+  // Keep the original before anything can be saved over it
+  try { storage.setItem(UNREADABLE, text); } catch { return { data: got ? got.data : empty(), locked: true, problem: "Your saved gear couldn't be read, and there's no room to keep a copy. Nothing has been changed." }; }
+  return got ? { data: got.data, problem: `${got.bad} ${got.bad === 1 ? "item" : "items"} couldn't be read. A copy was kept on this phone.` } : { data: empty(), problem: "Your saved gear couldn't be read. A copy was kept on this phone. If you have a backup, bring it in below." };
+}
+function previous(storage) { try { const got = open(JSON.parse(storage.getItem(PREVIOUS))); return got && got.data; } catch { return null; } }
+// Swaps in other gear, but only after the current gear is safely kept
+function replaceAll(storage, data) {
+  try { const now = storage.getItem(KEY); storage.setItem(PREVIOUS, now == null ? JSON.stringify(empty()) : now); } catch { return false; }
+  return write(storage, data);
+}
+const restorePrevious = storage => { const was = previous(storage); return !!was && replaceAll(storage, was); };
+
+/* Backups */
+const backupText = (data, now) => JSON.stringify({ app: APP, version: VERSION, savedAt: now, gear: data.gear, settings: data.settings }, null, 1);
+function readBackup(text) {
+  let raw; try { raw = JSON.parse(text); } catch { return { problem: "That file isn't a Good Dirt gear backup, or it's damaged. Nothing was changed." }; }
+  if (!isObject(raw) || raw.app !== APP) return { problem: "That file isn't a Good Dirt gear backup. Nothing was changed." };
+  if (raw.version > VERSION) return { problem: "That backup is from a newer version of the app. Reopen the app with a signal, then try again." };
+  const got = open(raw);
+  return !got || got.bad ? { problem: "That backup is damaged, so nothing was changed." } : { data: got.data, savedAt: raw.savedAt };
+}
+function merge(mine, other) {
+  const have = new Set(mine.gear.map(i => i.id)), fresh = other.gear.filter(i => !have.has(i.id));
+  return { data: { ...mine, gear: [...mine.gear, ...fresh], settings: { ...other.settings, ...mine.settings } }, added: fresh.length, skipped: other.gear.length - fresh.length };
+}
+const mark = data => { const t = JSON.stringify([data.gear, data.settings]); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ":" + h; };
+const markBackedUp = (data, at) => ({ ...data, backup: { at, mark: mark(data) } });
+const needsBackup = data => data.gear.length > 0 && (!data.backup || data.backup.mark !== mark(data));
+
+return { CATEGORIES, CHOICES, empty, fieldsFor, labelOf, save, remove, putBack, search, grouped, owned, toggleQuick, write, load, previous, replaceAll, restorePrevious, backupText, readBackup, merge, markBackedUp, needsBackup };
+})();
+if (typeof module !== "undefined") module.exports = Gear;
+
+/* ---------- Screens ---------- */
+// They open in Good Dirt's own full-screen page (#sheet) through its sheet() function, and use its esc(), $() and ICON styles.
+if (typeof document !== "undefined") {
+  const NAMES = { ratingF: "Temperature rating, °F", ratingType: "Kind of rating", rValue: "R-value", capacityGal: "Holds, in gallons", waterproof: "Waterproof?", fuel: "Fuel", weightLb: "Weight, in pounds", size: "Packed size" };
+  const WORDS = { comfort: "Comfort", limit: "Limit, or lower limit", extreme: "Survival, or extreme", unsure: "Not sure", propane: "Propane bottle", canister: "Small gas canister", liquid: "Liquid fuel", wood: "Wood", other: "Other", small: "Small", medium: "Medium", large: "Large" };
+  const caps = t => t[0].toUpperCase() + t.slice(1), CATEGORY = c => c === "tools/vehicle" ? "Tools and vehicle" : caps(c);
+  const items = n => n === 1 ? "1 item" : n + " items";
+  let data = Gear.empty(), locked = false, problem = "", query = "", message = "", undo = null, draft = null, picked = false, incoming = null, keepScroll = 0;
+
+  // Some browsers refuse storage outright, so each use has to be able to fail on its own
+  const disk = { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
+  const body = html => `<div class="s-body">${html}</div>`;
+  const head = (title, sub, close) => `<header class="s-head">${close}<h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</header>`;
+  const status = () => `<div class="bp-say" role="status">${message ? `<p>${esc(message)}</p>${undo ? '<button data-bp="undo">Undo</button>' : ""}` : ""}</div>`;
+  const show = (html, focus) => { sheet(html, "bp"); if (focus) { const e = $(focus, $("#sheet")); if (e) e.focus({ preventScroll: true }); } };
+  // Every change goes through here, so a phone that can't save never looks as if it did
+  function commit(next) {
+    if (locked) { message = problem; undo = null; return false; }
+    if (!Gear.write(disk, next)) { message = "This phone wouldn't save that. It may be out of room."; undo = null; return false; }
+    data = next; return true;
+  }
+  function refresh() { const r = Gear.load(disk); data = r.data; locked = !!r.locked; if (r.problem) problem = r.problem; }
+
+  const about = i => { const d = i.details, out = [];
+    if (i.qty > 1) out.push(i.qty + " of these");
+    if (d.ratingF != null) out.push(d.ratingF + "°F" + (d.ratingType && d.ratingType !== "unsure" ? " " + { comfort: "comfort", limit: "limit", extreme: "survival" }[d.ratingType] : ""));
+    if (d.rValue != null) out.push("R " + d.rValue);
+    if (d.capacityGal != null) out.push(d.capacityGal + (d.capacityGal === 1 ? " gallon" : " gallons"));
+    if (d.waterproof != null) out.push(d.waterproof ? "waterproof" : "not waterproof");
+    if (d.fuel) out.push(WORDS[d.fuel].toLowerCase());
+    if (i.always) out.push("always bring");
+    return caps(out.join(", ") || " ").trim(); };
+  function listHTML() {
+    const found = Gear.search(data.gear, query);
+    if (!data.gear.length) return `<p class="bp-none">Nothing here yet. The quick checklist is the fastest way to start.</p>`;
+    if (!found.length) return `<p class="bp-none">No gear matches “${esc(query)}”.</p>`;
+    return Gear.grouped(found).map(g => `<h3>${CATEGORY(g.category)}</h3><ul class="bp-list">${g.items.map(i => `<li><button data-bp="edit" data-id="${esc(i.id)}"><b>${esc(i.name)}</b>${about(i) ? `<span>${esc(about(i))}</span>` : ""}${i.condition === "repair" ? '<span class="bp-fix">Needs repair</span>' : ""}</button></li>`).join("")}</ul>`).join("");
+  }
+  const day = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  function home(focus) {
+    const n = data.gear.length, last = data.backup && data.backup.at;
+    show(head("My Gear", n ? items(n) : "", '<button class="close" data-close>Close</button>') + body(`${problem ? `<p class="bp-problem" role="alert">${esc(problem)}</p>` : ""}${status()}
+      <div class="bp-two"><button class="m" data-bp="add">Add an item</button><button data-bp="quick">Quick checklist</button></div>
+      ${n ? `<label class="bp-f">Search<input type="search" id="bp-q" value="${esc(query)}" autocomplete="off" enterkeyhint="search"></label>` : ""}
+      <div id="bp-list">${listHTML()}</div>
+      <section class="bp-back"><h3>Backup</h3><p>Your gear is saved only on this phone. Deleting the app deletes it.</p>
+      <p><b>${!n ? "" : !last ? "Not backed up yet." : Gear.needsBackup(data) ? `Changed since your backup on ${day(last)}.` : `Backed up on ${day(last)}.`}</b></p>
+      <div class="bp-two">${n ? `<button class="${Gear.needsBackup(data) ? "m" : ""}" data-bp="export">Save a backup</button>` : ""}<label class="bp-file">Bring in a backup<input type="file" id="bp-file" accept=".json,.txt,application/json,text/plain"></label></div>
+      <details><summary>Use copy and paste instead</summary>${n ? '<button data-bp="copy">Copy my backup</button>' : ""}<label class="bp-f">Paste a backup here<textarea id="bp-paste" rows="3"></textarea></label><button data-bp="paste">Read it</button></details>
+      ${Gear.previous(disk) ? '<button class="bp-link" data-bp="previous">Put back the gear I had before the last import</button>' : ""}</section>`), focus);
+    message = "";
+  }
+  const goHome = focus => { const y = keepScroll; home(focus); if (!focus) $("#sheet").scrollTop = message ? 0 : y; };
+
+  /* Adding and editing */
+  const select = (id, value, options, blank) => `<select id="${id}">${blank == null ? "" : `<option value="">${blank}</option>`}${options.map(([v, t]) => `<option value="${esc(v)}" ${String(value) === String(v) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  const field = (id, name, control) => `<label class="bp-f" for="${id}">${name}${control}</label>`;
+  function detailHTML() {
+    const d = draft.details, num = (k, step, mode) => field("bp-" + k, NAMES[k], `<input id="bp-${k}" type="${mode === "text" ? "text" : "number"}" inputmode="${mode === "text" ? "text" : "decimal"}" step="${step}" value="${esc(d[k] ?? "")}" autocomplete="off">`);
+    const pick = k => field("bp-" + k, NAMES[k], select("bp-" + k, d[k], Gear.CHOICES[k].map(v => [v, WORDS[v]]), "Not entered"));
+    const one = { ratingF: () => num("ratingF", 1, "text"), ratingType: () => pick("ratingType") + '<p class="bp-hint">Check the tag or the maker\'s website. If it shows two numbers, enter the comfort one.</p>', rValue: () => num("rValue", .1), capacityGal: () => num("capacityGal", .1), fuel: () => pick("fuel"),
+      waterproof: () => field("bp-waterproof", NAMES.waterproof, select("bp-waterproof", d.waterproof === true ? "yes" : d.waterproof === false ? "no" : d.waterproof, [["yes", "Yes"], ["no", "No"]], "Not entered")) };
+    return Gear.fieldsFor(draft).map(k => one[k]()).join("") + num("weightLb", .1) + pick("size");
+  }
+  const kinds = () => [...Backpack.KINDS].sort((a, b) => (b.category === draft.category) - (a.category === draft.category) || a.label.localeCompare(b.label)).map(k => [k.id, k.label]);
+  const kindHint = () => { const k = Backpack.kindOf(draft); return k ? "" : "Backpack can't tell what this is, so it won't count for a trip unless you choose it here or turn on Always bring."; };
+  function form(focus) {
+    const old = data.gear.some(i => i.id === draft.id), more = old || draft.openMore;
+    show(head(old ? "Edit item" : "Add an item", "", '<button class="close" data-bp="cancel">Cancel</button>') + body(`${status()}
+      ${field("bp-name", "Name", `<input id="bp-name" type="text" value="${esc(draft.name)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="100">`)}
+      ${field("bp-category", "Category", select("bp-category", draft.category, Gear.CATEGORIES.map(c => [c, CATEGORY(c)]), "Choose one"))}
+      <details id="bp-more" ${more ? "open" : ""}><summary>More details (optional)</summary>
+      ${field("bp-kind", "What it is", select("bp-kind", draft.kind || "", kinds(), Backpack.kindOf({ ...draft, kind: null }) ? "Worked out from the name: " + Gear.labelOf(Backpack.kindOf({ ...draft, kind: null })) : "Not chosen"))}<p class="bp-hint" id="bp-kindhint">${kindHint()}</p>
+      <div id="bp-details">${detailHTML()}</div>
+      <div class="bp-f">How many<div class="step"><button data-bp="less" aria-label="One fewer">−</button><output id="bp-qty">${draft.qty}</output><button data-bp="morex" aria-label="One more">+</button></div></div>
+      <div class="bp-f">Condition<div class="seg"><button data-bp="ready" aria-pressed="${draft.condition !== "repair"}">Ready</button><button data-bp="repair" aria-pressed="${draft.condition === "repair"}">Needs repair</button></div></div>
+      <div class="bp-f">Always bring<div class="seg"><button data-bp="always-no" aria-pressed="${!draft.always}">No</button><button data-bp="always-yes" aria-pressed="${!!draft.always}">Yes</button></div></div>
+      ${field("bp-notes", "Notes", `<textarea id="bp-notes" rows="3" maxlength="1000">${esc(draft.notes || "")}</textarea>`)}</details>
+      <div class="bp-do"><button class="m" data-bp="save">Save</button>${old ? '<button data-bp="delete">Delete</button>' : '<button data-bp="save-more">Save and add another</button>'}</div>`), focus);
+    message = "";
+  }
+  // Copies what's on the form into the draft, so redrawing part of it never loses typing
+  function read() {
+    const v = id => { const e = $("#bp-" + id); return e ? e.value : undefined; };
+    draft.name = v("name"); draft.category = v("category"); draft.kind = v("kind") || undefined; draft.notes = v("notes");
+    for (const k of Object.keys(NAMES)) if (v(k) !== undefined) draft.details[k] = k === "ratingF" ? v(k).replace(/[−–]/g, "-").replace(/[°f\s]/gi, "") : v(k);
+    draft.openMore = $("#bp-more").open;
+  }
+  // The details that fit can change with the name, category or kind
+  function reshape() {
+    const was = $("#bp-details").dataset.for ?? "", now = Gear.fieldsFor(draft).join();
+    if (was !== now) { $("#bp-details").innerHTML = detailHTML(); $("#bp-details").dataset.for = now; }
+    $("#bp-kindhint").textContent = kindHint();
+  }
+  const numberProblem = () => { const d = draft.details; for (const k of [...Gear.fieldsFor(draft), "weightLb"]) { const e = $("#bp-" + k); if (e && e.matches("input") && (e.validity.badInput || (d[k] !== "" && d[k] != null && !(k in (Gear.save(Gear.empty(), { ...draft, name: draft.name || "x", category: draft.category || "other" }).item || { details: {} }).details)))) return [k, `Check “${NAMES[k]}”. That number doesn't look right.`]; } return null; };
+  function submit(another) {
+    read();
+    const wrong = numberProblem();
+    if (wrong) { draft.openMore = true; message = wrong[1]; undo = null; return form("#bp-" + wrong[0]); }
+    const r = Gear.save(data, draft);
+    if (r.problem) { message = r.problem; undo = null; return form(/name/.test(r.problem) ? "#bp-name" : "#bp-category"); }
+    if (!commit(r.data)) return form();
+    message = `${r.item.name} saved.`; undo = null;
+    if (another) start(); else { draft = null; goHome(); }
+  }
+  function start(item) { draft = item ? { ...item, details: { ...item.details } } : { name: "", category: "", qty: 1, condition: "ready", always: false, details: {} }; picked = !!item; form(item ? null : "#bp-name"); $("#bp-details").dataset.for = Gear.fieldsFor(draft).join(); }
+
+  /* Quick checklist */
+  const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7" fill="none" stroke="currentColor" stroke-width="3.400"/></svg>';
+  function quick() {
+    const have = Gear.owned(data);
+    show(head("Quick checklist", "Tap what you own.", '<button class="close" data-bp="home">Done</button>') + body(`${status()}${Gear.CATEGORIES.map(c => { const list = Backpack.KINDS.filter(k => k.category === c); return list.length ? `<h3>${CATEGORY(c)}</h3>${list.map(k => `<button class="bp-tick ${have.has(k.id) ? "done" : ""}" role="checkbox" aria-checked="${have.has(k.id)}" data-bp="tick" data-kind="${k.id}"><span class="tick">${TICK}</span>${k.label}</button>`).join("")}` : ""; }).join("")}<p class="bp-hint">Add ratings, sizes and notes later from My Gear. A sleeping bag's rating matters most.</p><div class="bp-do"><button class="m" data-bp="home">Done</button></div>`));
+    message = "";
+  }
+  function tick(b) {
+    const r = Gear.toggleQuick(data, b.dataset.kind);
+    message = ""; undo = null;
+    if (r.problem) message = r.problem; else commit(r.data);
+    const on = Gear.owned(data).has(b.dataset.kind);
+    b.classList.toggle("done", on); b.setAttribute("aria-checked", on);
+    const old = b.nextElementSibling; if (old && old.classList.contains("bp-note")) old.remove();
+    if (message) b.insertAdjacentHTML("afterend", `<p class="bp-note" role="status">${esc(message)}</p>`);
+    message = "";
+  }
+
+  /* Backup */
+  const backup = () => Gear.backupText(data, Date.now());
+  const backedUp = () => { if (commit(Gear.markBackedUp(data, Date.now()))) message = "Backup saved. Keep it somewhere other than this phone, such as iCloud Drive."; undo = null; goHome(); };
+  async function exportFile() {
+    const d = new Date(), name = `good-dirt-gear-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, text = backup();
+    for (const [ext, type] of [["json", "application/json"], ["txt", "text/plain"]]) {
+      const f = new File([text], `${name}.${ext}`, { type });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        try { await navigator.share({ files: [f] }); return backedUp(); }
+        catch (e) { if (e.name === "AbortError") return; break; } // closed without saving
+      }
+    }
+    if ($("#embedded")) { message = "This preview can't save files. Use copy and paste below instead."; undo = null; return goHome(); }
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.href = url; a.download = name + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); backedUp();
+  }
+  async function copy(b) { try { await navigator.clipboard.writeText(backup()); b.textContent = "Copied. Paste it into Notes to keep it."; } catch { $("#bp-paste").value = backup(); $("#bp-paste").select(); b.textContent = "Copy the text below"; } }
+  function review(text) {
+    const r = Gear.readBackup(text); undo = null;
+    if (r.problem) { message = r.problem; return goHome(); }
+    incoming = r.data; const m = Gear.merge(data, r.data), n = r.data.gear.length;
+    if (!data.gear.length) { undo = null; return bring(r.data, `${items(n)} brought in.`); }
+    show(head("Bring in a backup", `${items(n)}${r.savedAt ? ", saved " + day(r.savedAt) : ""}`, '<button class="close" data-bp="home">Cancel</button>') + body(`<ul class="bp-names">${r.data.gear.slice(0, 12).map(i => `<li>${esc(i.name)}</li>`).join("")}${n > 12 ? `<li>and ${n - 12} more</li>` : ""}</ul>
+      <div class="bp-pick"><button class="m" data-bp="merge">Add to my gear<small>${m.added ? `Adds ${items(m.added)}.` : "You already have all of it."} Keeps everything you have now.</small></button><button data-bp="replace">Replace my gear<small>Swaps your ${items(data.gear.length)} for these ${n}. You can put your old gear back afterward.</small></button></div>`));
+  }
+  function bring(next, done) { message = !locked && Gear.replaceAll(disk, next) ? done : locked ? problem : "This phone wouldn't save that, so nothing was changed."; incoming = null; undo = null; const keep = problem; refresh(); problem = locked ? keep : ""; goHome(); }
+
+  const act = {
+    open() { query = ""; message = ""; undo = null; problem = ""; keepScroll = 0; refresh(); home(); },
+    home() { goHome(); }, cancel() { draft = null; goHome(); }, quick() { keepScroll = 0; quick(); },
+    add() { keepScroll = $("#sheet").scrollTop; undo = null; start(); },
+    edit(b) { const i = data.gear.find(x => x.id === b.dataset.id); if (i) { keepScroll = $("#sheet").scrollTop; undo = null; start(i); } },
+    save() { submit(false); }, "save-more"() { submit(true); },
+    delete() { const r = Gear.remove(data, draft.id); if (commit(r.data)) { undo = r.undo; message = `${r.undo.item.name} deleted.`; } draft = null; goHome(); },
+    undo() { const u = undo; undo = null; if (u && commit(Gear.putBack(data, u))) message = `${u.item.name} is back.`; goHome(); },
+    less() { draft.qty = Math.max(1, draft.qty - 1); $("#bp-qty").textContent = draft.qty; }, morex() { draft.qty = Math.min(99, draft.qty + 1); $("#bp-qty").textContent = draft.qty; },
+    ready(b) { draft.condition = "ready"; press(b); }, repair(b) { draft.condition = "repair"; press(b); },
+    "always-no"(b) { draft.always = false; press(b); }, "always-yes"(b) { draft.always = true; press(b); },
+    tick, export: exportFile, copy, paste() { review($("#bp-paste").value); },
+    merge() { const m = Gear.merge(data, incoming); bring(m.data, `${items(m.added)} added.${m.skipped ? ` ${items(m.skipped)} you already had.` : ""}`); },
+    replace() { bring(incoming, `Replaced with ${items(incoming.gear.length)}.`); },
+    previous() { const ok = !locked && Gear.restorePrevious(disk); refresh(); message = ok ? "Your earlier gear is back." : "This phone wouldn't save that, so nothing was changed."; undo = null; goHome(); },
+  };
+  const press = b => b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.addEventListener("click", e => { const b = e.target.closest("[data-bp]"); if (b && act[b.dataset.bp]) act[b.dataset.bp](b); });
+  document.addEventListener("input", e => {
+    if (e.target.id === "bp-q") { query = e.target.value; $("#bp-list").innerHTML = listHTML(); }
+    else if (e.target.id === "bp-name") {
+      read();
+      // Fill in the category from the name, until one is chosen by hand
+      if (!picked) { const k = Backpack.KINDS.find(x => x.id === Backpack.kindOf({ name: draft.name })); draft.category = k ? k.category : ""; $("#bp-category").value = draft.category; }
+      reshape();
+    }
+  });
+  document.addEventListener("change", async e => {
+    if (e.target.id === "bp-category" || e.target.id === "bp-kind") {
+      read();
+      if (e.target.id === "bp-category") picked = !!e.target.value;
+      else if (draft.kind && !picked) { draft.category = Backpack.KINDS.find(k => k.id === draft.kind).category; $("#bp-category").value = draft.category; }
+      reshape();
+    } else if (e.target.id === "bp-file") { const f = e.target.files[0]; if (!f) return; let t = ""; if (f.size < 5e6) try { t = await f.text(); } catch { /* read as empty, which is refused below */ } review(t); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "bp-name") { e.preventDefault(); submit(false); } });
+}
