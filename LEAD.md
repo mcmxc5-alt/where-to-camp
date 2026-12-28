@@ -7,8 +7,8 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 
 ## Priorities
 1. Fix pull request 3's snow gap and the Mountain Palm Springs fee note. **Fixed on the lead branch, waiting for the owner to approve the merge.**
-2. Build Good Dirt with real weather, keeping offline use and the permit and limits already saved on the phone. **In progress.**
-3. Tests for fit, weather and road decisions. **Started: `.github/scripts/logic.test.mjs`.**
+2. Build Good Dirt with real weather, keeping offline use and the permit and limits already saved on the phone. **Built on the lead branch. Passes in a phone-sized Chromium browser, not yet tried on a real iPhone.**
+3. Tests for fit, weather and road decisions. **Done: `.github/scripts/logic.test.mjs`, run on every pull request.**
 4. Private working preview for the owner to try on an iPhone.
 5. Launch, with a way to roll back. **Needs the owner's yes.**
 
@@ -31,6 +31,13 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 - Lead: the lead branch contains pull request 3's commits plus the fixes, so merging it replaces pull request 3.
 - Lead: on paved roads above 2,000 feet, unknown snow means "call first". Below that, snow isn't a concern.
 - Lead: Good Dirt keeps the app's address, file names and phone storage keys, so the home screen icon, permit and usual limits carry over.
+
+- Lead: commit 883b31e holds only the rule fixes for the old design, so it can go live before the new design.
+- Lead: a camp counts as fitting only with a full forecast. Otherwise it says "No forecast yet", or "Call first" if a rule also needs a call.
+- Lead: rain marks on the 2 weeks tab show only when rain is likely at half the camps or more.
+- Lead: "Make these my usual limits" stays, because the current app has it and the mockup didn't.
+- Lead: the home screen picture is unchanged.
+- Rollback: revert the launch merge on `main`. Phones pick up the old page the next time they open the app with a signal, and saved data uses the same names in both versions.
 
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
