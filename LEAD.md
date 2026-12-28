@@ -39,6 +39,7 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 - Rollback: revert the launch merge on `main`. Phones pick up the old page the next time they open the app with a signal, and saved data uses the same names in both versions.
 - Lead: the page itself never scrolls. One box inside it does, and in 2 weeks only the grid moves, so a drag can't slide the header or the bottom bar.
 - Lead: tapping a day or a neighbor redraws without moving what was tapped (`keep()` in `index.html`). Notices above it used to push it away.
+- The owner picked the Sagebrush colors on 2026-12-27. Colors are variables in the `:root` at the top of `index.html`, plus `const P` for the drawings. Change them there, not with new hex codes in the rules.
 - The owner approved the canvas landscape, the smoother redraws and the reorganized camp screen. "Use the flat drawing" at the bottom of This trip turns the canvas off.
 - New phone storage keys: `todo` (ticked checklist items) and `flatScene` (the landscape switch).
 - iPhone top blur: iOS 26 and later blur the page under the clock unless the top of the page is a fixed, full-width bar in one solid color. `#top` is that bar, so keep it opaque and unfiltered. Don't add the `black-translucent` status bar style. Background: https://github.com/rexdotsh/ios-pwa-top-blur
