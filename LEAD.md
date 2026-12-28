@@ -38,6 +38,9 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 - Lead: "Make these my usual limits" stays, because the current app has it and the mockup didn't.
 - Lead: the home screen picture is unchanged.
 - Rollback: revert the launch merge on `main`. Phones pick up the old page the next time they open the app with a signal, and saved data uses the same names in both versions.
+- Lead: the page itself never scrolls. One box inside it does, and in 2 weeks only the grid moves, so a drag can't slide the header or the bottom bar.
+- Lead: tapping a day or a neighbor redraws without moving what was tapped (`keep()` in `index.html`). Notices above it used to push it away.
+- Canvas landscape, tab transition and lighter redraws are being tried in a separate copy on `claude/project-thread-6m23me`. They come here only if the owner likes them.
 
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
