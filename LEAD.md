@@ -41,6 +41,7 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 - Lead: tapping a day or a neighbor redraws without moving what was tapped (`keep()` in `index.html`). Notices above it used to push it away.
 - The owner approved the canvas landscape, the smoother redraws and the reorganized camp screen. "Use the flat drawing" at the bottom of This trip turns the canvas off.
 - New phone storage keys: `todo` (ticked checklist items) and `flatScene` (the landscape switch).
+- iPhone top blur: iOS 26 and later blur the page under the clock unless the top of the page is a fixed, full-width bar in one solid color. `#top` is that bar, so keep it opaque and unfiltered. Don't add the `black-translucent` status bar style. Background: https://github.com/rexdotsh/ios-pwa-top-blur
 
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.

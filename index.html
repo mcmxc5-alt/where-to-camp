@@ -15,7 +15,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* The page itself never moves. One box inside it scrolls, so a drag can't slide the header or the bottom bar. */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{font-size:17px;line-height:1.35}
-#scroll{position:fixed;inset:0;overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none}#scroll::-webkit-scrollbar{display:none}
+#scroll{position:fixed;inset:0;background:#23202c;overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none}#scroll::-webkit-scrollbar{display:none}
 #app{max-width:430px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inset-bottom))}body.tray-open #app{padding-bottom:330px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;touch-action:manipulation}
@@ -51,11 +51,17 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 .permit-state{font-size:22px;font-weight:700;margin:16px 0}.permit-date{display:flex;align-items:center;gap:12px;font-weight:600}.permit-date input{height:48px;padding:0 10px;border:2px solid;border-radius:var(--r,0);background:none}
 .permit-notes{padding-left:20px;margin:18px 0}.permit-notes li{margin:5px 0}.permit-link{font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-:root{--bg:#23202c;--ink:#fff;--tray:#fff;--trayink:#1b2a3a;--accent:#f0a63a;--icbg:#fff;--focus:#f0a63a;--r:10px}
-body{background:#23202c;color:#fff;font-family:Optima,"Candara","Segoe UI",sans-serif;font-size:18px;font-variant-numeric:lining-nums}
-#app{position:relative}.sky{position:absolute;z-index:4;top:0;left:0;right:0;pointer-events:none;color:#14283a;padding:calc(10px + env(safe-area-inset-top)) 16px 4px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 10px;align-items:flex-start}.sky>div:first-child{flex:1;min-width:0}
-.sky h1{font-size:20px;font-weight:600}.sky h1{white-space:nowrap}.sky h1 small{font-size:18px;margin-left:10px}.sky button.when{white-space:nowrap;font-size:27px;font-weight:700;line-height:1.1;min-height:44px;margin-top:2px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-.sky .permit{min-height:56px;background:#fff;border:2px solid #14283a;border-radius:10px;padding:4px 10px;font-weight:700;font-size:17px;line-height:1.15;width:112px;flex:none}.permit small{display:block;font-weight:500;font-size:14.500px}
+/* Enough room for the iPhone home bar, without a tall empty strip */
+:root{--foot:max(0px,calc(env(safe-area-inset-bottom) - 14px));--bg:#23202c;--ink:#fff;--tray:#fff;--trayink:#1b2a3a;--accent:#f0a63a;--icbg:#fff;--focus:#f0a63a;--r:10px}
+body{background:#dfe9ec;color:#fff;font-family:Optima,"Candara","Segoe UI",sans-serif;font-size:18px;font-variant-numeric:lining-nums}
+/* iPhones on iOS 26 and later blur whatever sits under the clock, unless the top of the page is a plain, solid, fixed bar the full width of the screen.
+   Keep #top opaque, with no filter or see-through color, or the blur comes back. The body color is what shows behind the clock if that fails. */
+#top{position:fixed;z-index:9;top:0;left:0;right:0;background-color:#dfe9ec;color:#14283a;padding-top:env(safe-area-inset-top)}
+#top>div{max-width:430px;height:50px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}#top h1{font-size:21px;font-weight:700;white-space:nowrap}
+#top .permit{min-height:44px;padding:0 0 0 10px;font-weight:700;font-size:16.5px;text-align:right;text-decoration:underline;text-underline-offset:4px}
+#app{position:relative}.sky{position:absolute;z-index:4;top:0;left:0;right:0;pointer-events:none;color:#14283a;padding:calc(50px + env(safe-area-inset-top)) 16px 4px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 10px;align-items:flex-start}.sky>div:first-child{flex:1;min-width:0}
+.sky .when small{font-size:18px;font-weight:600;margin-left:10px}.sky button.when{white-space:nowrap;font-size:27px;font-weight:700;line-height:1.1;min-height:44px;margin-top:2px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+
 .pano{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:none;scrollbar-width:none;position:relative;background:#dfe9ec;scroll-snap-type:x proximity}.pano::-webkit-scrollbar{display:none}
 .sky button{pointer-events:auto}.world{position:relative;height:calc(428px + env(safe-area-inset-top))}#stops{position:absolute;top:env(safe-area-inset-top);left:0;right:0}.world>svg{position:absolute;left:0;bottom:0;width:100%;height:498px}
 .stop{position:absolute;width:136px;margin-left:-68px;scroll-snap-align:center;color:#14283a;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 0 0;--icbg:#fff}
@@ -79,7 +85,7 @@ body{background:#23202c;color:#fff;font-family:Optima,"Candara","Segoe UI",sans-
 .ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.ways button,.ways a{min-height:54px;padding:6px 10px;border-radius:10px;text-decoration:none;line-height:1.2;border:2px solid #1b1420}.ways>:only-child{grid-column:1/-1}.ways button{background:#1b1420;color:#fff}.ways b{display:block;font-size:17px}.ways span{font-size:15.500px}.ways a{padding-inline:8px}.ways a b{white-space:nowrap;font-size:16px;letter-spacing:-.02em}
 .zero .all{display:block;width:100%;min-height:54px;padding:6px 10px;border-radius:10px;border:2px solid #1b1420;background:none;color:#1b1420;font-weight:700}.zero .more{min-height:44px;font-weight:700;font-size:17px;text-decoration:underline;text-underline-offset:3px}.rest{padding-bottom:14px}.rest>p{margin-bottom:6px}.rest .all{margin-top:14px}
 .fine{font-size:16px;padding:6px 0 16px}.fine p{margin-bottom:8px}
-.bar{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;color:#1b2a3a;display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.bar{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;color:#1b2a3a;display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + var(--foot))}
 .bar p{flex:1;font-weight:700;font-size:16.500px;line-height:1.2}.bar button{min-height:52px;padding:0 15px;border:2px solid #1b2a3a;border-radius:10px;font-weight:700}.bar .m{background:#1b2a3a;color:#fff}
 body.tray-open .ground .hideable{display:none}
 dialog{--bg:#dfe9ec;--ink:#14283a;--icbg:#dfe9ec}.s-head h2{font-size:36px}.s-head p{font-size:19px;font-weight:600;margin-top:8px}
@@ -108,10 +114,10 @@ body.v-weeks #app{height:100%;padding:0;display:flex;flex-direction:column}#skyb
 body.v-weeks .weeks{flex:1;min-height:0;overflow:auto;overscroll-behavior:none;scrollbar-width:none;background:#23202c}.weeks::-webkit-scrollbar{display:none}
 .weeks-in{width:max-content;min-width:100%}#wk-top,#wk-rest{position:sticky;left:0;width:min(100vw,430px);touch-action:pan-y pinch-zoom}#wk-top{background:#dfe9ec}
 /* On a short screen the header steps aside while a panel is open, so the grid is still visible */
-@media(max-height:700px){body.v-weeks.peeking #skybox,body.v-weeks.tray-open #skybox{display:none}}
+@media(max-height:700px){body.v-weeks.peeking .sky>*,body.v-weeks.tray-open .sky>*{display:none}}
 /* A drag that starts on a fixed part does nothing, and dragging never selects text */
-.bar,body.v-weeks #skybox,.peek{touch-action:pinch-zoom}
-.bar,#skybox,.pano,#wk-top,.cal,.strip,.step2,#tray{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bar,#top,body.v-weeks #skybox,.peek{touch-action:pinch-zoom}
+.bar,#top,#skybox,.pano,#wk-top,.cal,.strip,.step2,#tray{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button:active,.callbtn:active{opacity:.65}
 #wk-rest{z-index:6;background:#23202c;padding-bottom:calc(84px + env(safe-area-inset-bottom))}body.peeking #wk-rest{padding-bottom:350px}body.tray-open #wk-rest{padding-bottom:330px}
 .cal{display:grid;grid-template-columns:118px repeat(14,46px);width:max-content;min-width:100%}.cal>*,.row>*{min-width:0}.row{display:contents}
@@ -125,14 +131,14 @@ button:active,.callbtn:active{opacity:.65}
 .cell.sel-col{box-shadow:inset 3px 0 #f0a63a,inset -3px 0 #f0a63a;padding-inline:4px}.cell.sel-col.call span{font-size:16.500px;letter-spacing:-.02em}.cell.sel-col.out span{font-size:15px}.cell.peeked span{outline:4px solid #f0a63a}
 .key{display:flex;gap:6px 16px;padding:12px 16px 14px;font-size:16px;flex-wrap:wrap;background:#23202c;color:#fff}.key i{display:inline-block;width:20px;height:20px;vertical-align:-4px;margin-right:6px;border-radius:5px}.key .f{background:#fff}.key .c{border:2px dashed #fff}
 .wk-rest{background:#23202c;color:#fff;padding:0 16px 8px}.wk-rest .zero{margin-top:0}
-.peek{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:calc(67px + env(safe-area-inset-bottom));width:100%;max-width:430px;background:#fff;color:#14283a;border-top:5px solid #f0a63a;border-bottom:1.500px solid #14283a;padding:12px 14px 14px;--icbg:#fff}
+.peek{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:calc(67px + var(--foot));width:100%;max-width:430px;background:#fff;color:#14283a;border-top:5px solid #f0a63a;border-bottom:1.500px solid #14283a;padding:12px 14px 14px;--icbg:#fff}
 .peek .h{display:flex;gap:8px;align-items:flex-start}.peek .h .ic{margin-top:2px}.peek h3{font-size:25px}.peek .w{font-weight:600;margin-top:3px}.peek .close{margin-left:auto;float:none}
 .peek .q{display:grid;grid-template-columns:1fr 1fr 1.1fr .8fr .8fr;gap:4px;margin:8px 0;font-size:19px;font-weight:700}.peek .q small{display:block;font-size:15px;font-weight:500}.peek .q .bad{background:#14283a;color:#fff;margin:-3px -4px;padding:3px 4px;border-radius:6px}
 .peek .two{display:flex;gap:8px;margin-top:10px}.peek .two button{flex:1;min-height:52px;border:2px solid #14283a;border-radius:10px;text-align:center;font-weight:700;line-height:1.1;padding:4px}.peek .two .m{background:#14283a;color:#fff}
 body.tray-open .peek{display:none}
 .days{margin-top:20px}.days h3{font-size:19px}.days p{font-size:16px}.strip{display:flex;overflow-x:auto;margin:6px -16px 0;padding:0 12px 4px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}.strip button{flex:0 0 48px;text-align:center;font-size:15.500px;line-height:1.1;padding:6px 0 2px;border-radius:9px}.strip button b{display:block;font-size:19px;margin-bottom:2px}.strip [aria-pressed=true]{background:#f0a63a;color:#1b1420}.strip [aria-pressed=true] .cell{color:#1b1420}.strip [aria-pressed=true] .call span,.strip [aria-pressed=true] .part span{border-color:#1b1420;color:#1b1420}.strip button:focus-visible{outline-offset:-3px}
 .bar .rs{border:0;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:350px){.sky h1,.sky h1 small{font-size:17px}.sky h1 small{margin-left:7px}.sky button.when{font-size:21px}#sheet table{font-size:14px;letter-spacing:-.02em}#sheet th{font-size:13px}.bar button{padding:0 11px}.pickn button{font-size:16px;padding:0 4px}}
+@media(max-width:350px){.sky button.when{font-size:24px}#top .permit{font-size:15.5px}#sheet table{font-size:14px;letter-spacing:-.02em}#sheet th{font-size:13px}.bar button{padding:0 11px}.pickn button{font-size:16px;padding:0 4px}}
 /* iPhone Safari pins a date's text to the top of its box, so give the text the box's full height */
 input[type=date]{-webkit-appearance:none;appearance:none;text-align:center;line-height:44px}
 input[type=date]::-webkit-date-and-time-value{height:44px;line-height:44px;margin:0;text-align:center}
@@ -170,7 +176,7 @@ input[type=date]::-webkit-date-and-time-value{height:44px;line-height:44px;margi
 dialog[open]{animation:page .28s cubic-bezier(.2,.8,.3,1)}dialog[open]::backdrop{animation:show .28s}
 dialog.leave{animation:page .18s ease-in reverse both}dialog.leave::backdrop{animation:show .18s reverse both}
 @keyframes show{from{opacity:0}}@keyframes lift{from{transform:translate(-50%,40px);opacity:0}}@keyframes page{from{transform:translateY(56px);opacity:0}}
-.switching .sky{view-transition-name:sky}.switching .bar{view-transition-name:bar}
+.switching .sky{view-transition-name:sky}.switching .bar{view-transition-name:bar}.switching #top{view-transition-name:top}
 ::view-transition-old(root){animation:.14s ease-in both away}::view-transition-new(root){animation:.26s cubic-bezier(.2,.8,.3,1) both arrive}
 @keyframes away{to{opacity:0;transform:translateX(calc(var(--dir,1)*-28px))}}@keyframes arrive{from{opacity:0;transform:translateX(calc(var(--dir,1)*28px))}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
@@ -202,6 +208,7 @@ body:not(.scene) .sc,body.scene .flat{display:none}
 </style>
 </head>
 <body>
+<header id="top"><div><h1>Good Dirt</h1></div></header>
 <div id="scroll"><main id="app"></main></div>
 
 <script id="logic">
@@ -835,7 +842,7 @@ document.addEventListener("click",e=>{
   else if(d.rules)openPlace(d.rules,"rules");
   else if(d.part)showPart(d.part);
   else if(d.tick)tickJob(d.for,d.tick);
-  else if("jump" in d){const s=scroller();s.scrollTo({top:s.scrollTop+$(".ready").getBoundingClientRect().top-s.getBoundingClientRect().top,behavior:still()?"auto":"smooth"})}
+  else if("jump" in d){const s=scroller();s.scrollTo({top:s.scrollTop+$(".ready").getBoundingClientRect().top-$("#top").getBoundingClientRect().bottom,behavior:still()?"auto":"smooth"})}
 });
 addEventListener("pointerdown",()=>document.body.classList.add("touching"),true);addEventListener("keydown",()=>document.body.classList.remove("touching"),true);
 document.addEventListener("touchstart",()=>{},{passive:true}); // iPhone Safari shows a pressed button only when something listens for touches
@@ -959,7 +966,8 @@ function render(){
 }
 function draw(){
   const r=results(),first=!built;if(first)build();if(!sel)sel=(r.fits[0]||r.wait[0]||r.call[0]||r.all[0]).id;
-  put($("#skybox"),`<header class="sky"><div><h1>Good Dirt<small>${nightsText()}</small></h1><button class="when" data-limit="dates" aria-label="Change dates: ${tripText()}, ${nightsText()}">${md(S.start)} to ${md(addDays(S.start,S.nights)).replace(md(S.start).split(' ')[0]+' ','')}</button></div><button class="permit" data-permit>Permit<small>${!S.permitDate?(permitDoc?"No end date":"Add yours"):S.permitDate<TODAY?"Expired":permitBad()?"Ends "+md(S.permitDate)+(permitCounts()?", too soon":""):"Good to "+md(S.permitDate)}</small></button><div class="views" role="group" aria-label="View"><button data-view="trip" aria-pressed="${view==="trip"}">This trip</button><button data-view="weeks" aria-pressed="${view==="weeks"}">2 weeks</button></div></header>`);
+  put($("#top"),`<div><h1>Good Dirt</h1><button class="permit" data-permit>Permit: ${!S.permitDate?(permitDoc?"no end date":"add yours"):S.permitDate<TODAY?"expired":permitBad()?"ends "+md(S.permitDate)+(permitCounts()?", too soon":""):"good to "+md(S.permitDate)}</button></div>`);
+  put($("#skybox"),`<div class="sky"><button class="when" data-limit="dates" aria-label="Change dates: ${tripText()}, ${nightsText()}">${md(S.start)} to ${md(addDays(S.start,S.nights)).replace(md(S.start).split(' ')[0]+' ','')}<small>${nightsText()}</small></button><div class="views" role="group" aria-label="View"><button data-view="trip" aria-pressed="${view==="trip"}">This trip</button><button data-view="weeks" aria-pressed="${view==="weeks"}">2 weeks</button></div></div>`);
   if(view==="weeks")drawWeeks(r);else drawTrip(r);
   drawBar(r);
   if(first)go(sel,false);
