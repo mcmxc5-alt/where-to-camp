@@ -165,6 +165,10 @@ dialog.leave{animation:page .18s ease-in reverse both}dialog.leave::backdrop{ani
 ::view-transition-old(root){animation:.14s ease-in both away}::view-transition-new(root){animation:.26s cubic-bezier(.2,.8,.3,1) both arrive}
 @keyframes away{to{opacity:0;transform:translateX(calc(var(--dir,1)*-28px))}}@keyframes arrive{from{opacity:0;transform:translateX(calc(var(--dir,1)*28px))}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* Canvas landscape. Goes with <script id="scene">. */
+.sc{position:absolute;inset:0;pointer-events:none}.sc canvas{position:sticky;left:0;display:block}
+body:not(.scene) .sc,body.scene .flat{display:none}
+.scenebtn{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -356,6 +360,120 @@ function headline(kind,r,data,today,label){
 }
 const show=(k,v)=>k==="drive"?hours(v):k==="low"||k==="high"?v+"°F":k==="gust"?v+" mph":k==="rain"?v+"%":k==="road"?ROAD_NAMES[v]:v==="both"?"both":v;
 </script>
+<script id="scene">
+/* The canvas landscape on This trip: far layers that slide slower than the ground, and the chosen camp's forecast.
+   Decoration only. Every word, button and number stays in the page. Delete this block and the flat drawing comes back.
+   The ground under the camps stays in the page too, so it can never slip against the signs while you swipe. */
+window.Scene=(()=>{
+  const REST=30000; // weather holds still after this long without a touch, to save battery
+  let pano,back,front,b,f,vw=0,vh=0,dpr=1,top=0,fixed=false,seen=true,run=0,last=0,T=0,touch=0,sx=-1,dirty=true,G=null,on=true;
+  const now={cloud:0,rain:0,snow:0,dust:0,wind:0,plain:1},goal={...now};
+  const clamp=(v,a=0,z=1)=>Math.max(a,Math.min(z,v)),rnd=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),blend=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),css=(c,a=1)=>`rgba(${c.map(Math.round)},${a})`;
+  const ramp=list=>{const s=list.map(([t,h])=>[t,hex(h)]);return t=>{const i=s.findIndex(k=>k[0]>=t);if(i<1)return s[i<0?s.length-1:0][1];return blend(s[i-1][1],s[i][1],(t-s[i-1][0])/(s[i][0]-s[i-1][0]))}};
+  // Colors run from the coast (0) to the far desert (1), whatever speed a layer moves at
+  const SKY=ramp([[0,"#cfe3ec"],[.2,"#bcd9e8"],[.5,"#f0dfbd"],[1,"#f6c98c"]]),LOW=ramp([[0,"#f2f3ea"],[.25,"#eaf0ec"],[.5,"#faeed3"],[1,"#fce3b6"]]);
+  const HILL=[ramp([[.05,"#c3d7df"],[.25,"#a9c0cd"],[.55,"#e3c3a2"],[1,"#eab986"]]),ramp([[.05,"#a9c1ca"],[.25,"#86a1b2"],[.5,"#cfa184"],[1,"#dd9862"]]),ramp([[.05,"#93a99f"],[.25,"#6c8798"],[.45,"#ad8270"],[1,"#cf7d4c"]])];
+  const STORM=hex("#a9b9c3"),BLANK=hex("#dfe3e2"),SAND=hex("#e2bf8c"),PINE=hex("#3d5768"),BRUSH=hex("#8c4a2c"),SEAS=[hex("#8fbccb"),hex("#6ba6ba")];
+  // Broad shape of the ground, so the hills behind a high camp are high too
+  const table=()=>{G=[];for(let x=0;x<=W+8;x+=8)G.push(smooth(Math.min(W-1,Math.max(1,x)),24))};
+  const G_=x=>{const i=clamp(x,0,W)/8,k=Math.floor(i);return G[k]+((G[k+1]??G[k])-G[k])*(i-k)};
+  const peaks=(x,a,c)=>.62*(1-Math.abs(Math.sin(x/a)))+.28*(1-Math.abs(Math.sin(x/c+1.3)))+.1*Math.sin(x/9.1);
+  const LAYER=[{k:.22,y:(g,n)=>.3*g+.7*318-52-46*n,n:x=>peaks(x,74,31)},{k:.42,y:(g,n)=>.62*g+.38*318-22-34*n,n:x=>peaks(x+400,58,23)},{k:.68,y:(g,n)=>.88*g+.12*318-3-20*n,n:x=>peaks(x+900,43,19)}];
+  const ridge=(L,x,s)=>{const w=s+x,a=clamp((w/W-.07)/.12);return a?L.y(G_(w),L.n(x+s*L.k))*a+(1-a)*372:372};
+  const fade=fn=>{const g=b.createLinearGradient(0,0,vw,0);const n=fixed?24:6;for(let i=0;i<=n;i++)g.addColorStop(i/n,fn((sx+vw*i/n)/W));return g};
+  // Weather tints everything behind the ground. A trip with no full forecast gets a plain, empty sky.
+  const tint=(c,far)=>blend(blend(blend(c,STORM,now.cloud*(.35+.5*far)),SAND,now.dust*(.2+.4*far)),BLANK,now.plain*(.25+.55*far));
+  function pine(x,y,h){b.moveTo(x,y-h);for(let i=1;i<=3;i++){const v=y-h+h*.9*i/3,r=h*.1+h*.07*i;b.lineTo(x+r,v);b.lineTo(x+r*.45,v)}b.lineTo(x+h*.05,y+3);b.lineTo(x-h*.05,y+3);for(let i=3;i;i--){const v=y-h+h*.9*i/3,r=h*.1+h*.07*i;b.lineTo(x-r*.45,v);b.lineTo(x-r,v)}b.closePath()}
+  function ocotillo(x,y,h){for(let i=-3;i<=3;i++){b.moveTo(x,y+2);b.quadraticCurveTo(x+i*h*.05,y-h*.55,x+i*h*.17+h*.03,y-h*(1-Math.abs(i)*.07))}}
+  function cloud(x,y,w,h){b.moveTo(x,y);b.bezierCurveTo(x-w*.04,y-h*.5,x+w*.12,y-h*.62,x+w*.2,y-h*.5);b.bezierCurveTo(x+w*.26,y-h*1.1,x+w*.5,y-h*1.15,x+w*.56,y-h*.62);b.bezierCurveTo(x+w*.68,y-h*.95,x+w*.86,y-h*.7,x+w*.84,y-h*.36);b.bezierCurveTo(x+w*.97,y-h*.4,x+w*1.03,y-h*.1,x+w,y);b.closePath()}
+  function drawBack(){
+    const oy=vh-H;b.setTransform(dpr,0,0,dpr,0,oy*dpr);
+    b.fillStyle=fade(t=>css(tint(SKY(t),1)));b.fillRect(0,-oy,vw,vh);
+    const low=LOW((sx+vw/2)/W),g=b.createLinearGradient(0,top-20,0,330),l=tint(low,1);g.addColorStop(0,css(l,0));g.addColorStop(1,css(l,.95));b.fillStyle=g;b.fillRect(0,top-20,vw,350);
+    // The sun shows only when the forecast is clear
+    const sun=(1-now.plain)*(1-clamp(now.cloud*2.2))*(1-now.dust*.6);
+    if(sun>.01){const x=vw*.84-sx*.05,y=top+34;b.fillStyle=css(hex("#fff6dc"),.45*sun);b.beginPath();b.arc(x,y,37,0,7);b.fill();b.fillStyle=css(hex("#fffaf0"),sun);b.beginPath();b.arc(x,y,24,0,7);b.fill()}
+    if(now.cloud>.01){
+      const c=blend(hex("#ffffff"),hex("#8d9fab"),clamp(now.cloud*1.25-.25)),span=vw+260;
+      for(let i=0;i<Math.round(vw/43);i++){const a=clamp(now.cloud*3-rnd(i+40)*1.6);if(!a)continue;const w=130+rnd(i)*110,x=(((rnd(i+9)*span-sx*(.1+rnd(i+3)*.08))%span)+span)%span-w;
+        b.fillStyle=css(blend(c,STORM,rnd(i+5)*.4),a*.85);b.beginPath();cloud(x,top+14+rnd(i+20)*46,w,30+rnd(i+30)*16);b.fill()}}
+    // Open water behind the beach
+    if(sx<W*.2){SEAS.forEach((c,i)=>{b.fillStyle=css(tint(c,.6));b.beginPath();b.rect(0,332+i*15,W*.2-sx,60);b.fill()});
+      b.strokeStyle=css(hex("#ffffff"),.5*(1-now.cloud));b.lineWidth=1.5;b.beginPath();for(let i=0;i<22;i++){const x=rnd(i)*260-sx*.6,y=336+rnd(i+7)*34;b.moveTo(x,y);b.lineTo(x+7+rnd(i+2)*12,y)}b.stroke()}
+    LAYER.forEach((L,i)=>{b.fillStyle=fade(t=>css(tint(HILL[i](t),.7-.3*i)));b.beginPath();b.moveTo(0,H);for(let x=0;x<=vw+3;x+=3)b.lineTo(x,ridge(L,x,sx));b.lineTo(vw+3,H);b.fill()});
+    // Pines on the mountains and ocotillo in the desert, standing on the nearest hills
+    const L=LAYER[2],step=27,o=sx*L.k;
+    for(const kind of[0,1]){b.beginPath();for(let i=Math.floor((o-40)/step);i<=(o+vw+40)/step;i++){
+        const x=i*step+rnd(i)*20-o,home=((i*step-vw/2)/L.k+vw/2)/W,want=home>.1&&home<.37?0:home>.42?1:-1;if(fixed?((x/W>.13&&x/W<.33?0:x/W>.42?1:-1)!==kind):want!==kind)continue;if(kind&&rnd(i+70)<.45)continue;
+        const y=ridge(L,x,sx);kind?ocotillo(x,y,15+rnd(i+3)*13):pine(x,y,17+rnd(i+3)*17)}
+      if(kind){b.strokeStyle=css(tint(BRUSH,.3));b.lineWidth=1.6;b.lineCap="round";b.stroke()}else{b.fillStyle=css(tint(PINE,.3));b.fill()}}
+  }
+  const wrap=(v,n)=>((v%n)+n)%n;
+  function drawFront(){
+    const oy=vh-H;f.setTransform(dpr,0,0,dpr,0,oy*dpr);f.clearRect(0,-oy,vw,vh);
+    const wide=vw+60,many=vw/390,n=now;
+    if(n.rain>.01){const lean=.08+n.wind*.45,count=Math.round(170*many);
+      for(const near of[0,1]){f.beginPath();for(let i=near;i<count*n.rain;i+=2){
+          const z=near?1:.6,h=(near?19:12),sp=near?620:430,fall=H-top,q=wrap(rnd(i)*fall+T*sp,fall),y=top+q,x=wrap(rnd(i+300)*wide+T*sp*lean-sx*z,wide)-30,floor=groundY(clamp(sx+x,1,W-1))+(near?3:0);
+          if(y-h>floor)continue;const y2=Math.min(y,floor);f.moveTo(x-lean*h,y-h);f.lineTo(x-(y-y2)*lean,y2);}
+        f.strokeStyle=css(hex("#294a60"),(near?.62:.36)*clamp(n.rain*2));f.lineWidth=near?1.7:1.1;f.stroke()}}
+    if(n.snow>.01){f.fillStyle=css(hex("#ffffff"),clamp(n.snow*1.5));f.beginPath();for(let i=0;i<90*many*n.snow;i++){
+        const z=.5+rnd(i)*.7,fall=H-top,y=top+wrap(rnd(i+90)*fall+T*52*z,fall),x=wrap(rnd(i+200)*wide+T*(10+n.wind*90)*z+Math.sin(T*1.1+i)*9-sx*z,wide)-30;
+        if(y>groundY(clamp(sx+x,1,W-1)))continue;const r=1.3+z*1.7;f.moveTo(x+r,y);f.arc(x,y,r,0,7)}f.fill()}
+    if(n.dust>.01){
+      const g=f.createLinearGradient(0,200,0,H-60);g.addColorStop(0,css(SAND,0));g.addColorStop(.75,css(SAND,.5*n.dust));g.addColorStop(1,css(SAND,0));f.fillStyle=g;f.beginPath();f.moveTo(0,190);f.lineTo(vw,190);for(let x=vw;x>=0;x-=6)f.lineTo(x,groundY(clamp(sx+x,1,W-1)));f.fill();
+      gusts(Math.round(26*many*n.dust),150+n.dust*260,(i)=>css(i%2?hex("#c48a55"):hex("#f7dfb8"),.55*clamp(n.dust*2)),92);
+      f.fillStyle=css(hex("#a5683a"),.6*clamp(n.dust*2));f.beginPath();for(let i=0;i<80*many*n.dust;i++){const z=.7+rnd(i)*.6,x=wrap(rnd(i+11)*wide+T*330*z-sx*z,wide)-30,y=groundY(clamp(sx+x,1,W-1))-3-rnd(i+44)**2*80-Math.abs(Math.sin(T*4*z+i))*7;f.rect(x,y,2.2,1.4)}f.fill()}
+    else if(n.wind>.25&&n.rain<.05&&n.snow<.05)gusts(Math.round(12*many*n.wind),190,()=>css(hex("#ffffff"),.75*clamp(n.wind*1.6)),110);
+  }
+  // Long low streaks that bend over the ground
+  function gusts(count,speed,color,high){f.lineCap="round";for(let i=0;i<count;i++){const z=.7+rnd(i+1)*.6,len=46+rnd(i+2)*80,w=vw+260,x=wrap(rnd(i+3)*w+T*speed*z-sx*z,w)-130,up=6+rnd(i+4)*high;
+      f.beginPath();for(let k=0;k<=8;k++){const px=x+len*k/8,py=.35*groundY(clamp(sx+px,1,W-1))+.65*G_(clamp(sx+x+len/2,1,W-1))-up+Math.sin(px/26+i)*3;k?f.lineTo(px,py):f.moveTo(px,py)}f.strokeStyle=color(i);f.lineWidth=1.4+rnd(i+6)*2.2;f.stroke()}}
+  const size=()=>{
+    if(!pano)return;const w=fixed?W:pano.clientWidth,h=pano.clientHeight;if(!w||!h)return;
+    const d=Math.min(2,devicePixelRatio||1);
+    if(w!==vw||h!==vh||d!==dpr){vw=w;vh=h;dpr=d;for(const c of[back,front]){c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+"px";c.style.height=h+"px"}}
+    dirty=true;wake()};
+  const asleep=()=>!on||!seen||!vw||document.hidden||!pano.clientWidth||document.querySelector("dialog[open]");
+  function frame(at){
+    run=0;if(asleep())return;
+    const dt=Math.min(50,at-last||16);last=at;
+    if(dirty){const sky=document.querySelector(".sky");top=(sky?sky.offsetHeight:150)-(vh-H)+4}
+    let easing=false;for(const k in goal){const d=goal[k]-now[k];if(Math.abs(d)<.004||fixed)now[k]=goal[k];else{now[k]+=d*(1-Math.exp(-dt/170));easing=true}}
+    const s=fixed?0:clamp(pano.scrollLeft,0,W-vw),moved=s!==sx,blowing=!fixed&&at-touch<REST&&(now.rain>.01||now.snow>.01||now.dust>.01||now.wind>.25);
+    sx=s;if(blowing)T+=dt/1000;
+    if(moved||easing||dirty)drawBack();
+    drawFront();dirty=false;
+    if(moved||easing||blowing)run=requestAnimationFrame(frame);
+  }
+  const wake=()=>{if(!run&&!asleep()){last=performance.now();run=requestAnimationFrame(frame)}};
+  const poke=()=>{touch=performance.now();wake()};
+  const setOn=v=>{on=v;document.body.classList.toggle("scene",v);dirty=true;touch=performance.now();size()};
+  // What a forecast looks like. Uses only numbers the page also shows, plus snowfall.
+  function look(v){
+    if(!v.forecast||unsure(v.x.w))return{cloud:0,rain:0,snow:0,dust:0,wind:0,plain:1};
+    const p=FC.places[v.id],snows=v.rain>=50&&v.x.w.days.some(d=>p.snow[p.time.indexOf(d.date)]>0),wet=v.rain>=50?.45+(v.rain-50)/50*.55:0,wind=v.gust>=25?clamp((v.gust-15)/40):0;
+    return{cloud:v.rain>=50?1:v.rain>=20?.3+(v.rain-20)/30*.3:0,rain:snows?0:wet,snow:snows?wet:0,wind,dust:v.p.type==="Desert"&&!wet?wind:0,plain:0};
+  }
+  document.addEventListener("click",e=>{if(e.target.closest("[data-scene]")){setOn(!on);store.set("flatScene",!on);render()}});
+  return{
+    mount(el){
+      pano=el;const world=el.firstElementChild,make=()=>{const d=document.createElement("div");d.className="sc";d.setAttribute("aria-hidden","true");d.innerHTML="<canvas></canvas>";return d},x=make(),y=make(),svg=world.querySelector("svg");
+      svg.before(x);svg.after(y);back=x.firstChild;front=y.firstChild;b=back.getContext("2d");f=front.getContext("2d");if(!b||!f){on=false;return}
+      const q=matchMedia("(prefers-reduced-motion:reduce)");fixed=q.matches;q.addEventListener("change",()=>{fixed=q.matches;size()});
+      table();new ResizeObserver(size).observe(el);new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;poke()}).observe(el);
+      el.addEventListener("scroll",poke,{passive:true});addEventListener("pointerdown",poke,{passive:true});document.addEventListener("visibilitychange",poke);document.addEventListener("close",poke,true);
+      setOn(!store.get("flatScene"));
+    },
+    show(v){Object.assign(goal,look(v));dirty=true;poke()},
+    caption(v){if(!on)return"";const g=look(v);if(g.plain)return"There's no full forecast for this trip, so the picture shows no weather.";
+      return`The picture shows this camp's forecast: ${g.snow?"snow":g.rain?"rain likely":g.cloud?"some chance of rain":"little chance of rain"}${g.wind?g.dust?", with blowing dust":", with wind":""}.`},
+    button:()=>`<button class="scenebtn" data-scene>${on?"Use the flat drawing":"Use the moving landscape"}</button>`,
+    state:()=>({on,run:!!run,sx,T,now:{...now},fixed,vw})
+  };
+})();
+</script>
 <script>
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
@@ -467,7 +585,7 @@ function set(k,v){S[k]=v;savedNote="";if(LIM[k])undo=null;if(k==="start"&&v<TODA
 function reset(){const ch=changed();if(ch.length){undo=Object.fromEntries(ch.map(k=>[k,S[k]]));Object.assign(S,usual())}else if(undo){Object.assign(S,undo);undo=null}update()}
 const resetWord=()=>changed().length?"Reset":undo?"Undo reset":"";
 function update(){render();refreshTray()}
-function openTray(k){const t=$("#tray"),shut=t.hidden;trayKey=k;t.hidden=false;document.body.classList.add("tray-open");buildTray();if(shut&&!still()){trayY(t.offsetHeight);t.offsetHeight;glide(0)}if(window.onTray)onTray(k)}
+function openTray(k){const t=$("#tray"),shut=t.hidden;trayKey=k;t.hidden=false;document.body.classList.add("tray-open");buildTray();clearTimeout(glideT);if(still())trayY(0);else{if(shut){trayY(t.offsetHeight);t.offsetHeight}glide(0)}if(window.onTray)onTray(k)}
 // Slides the panel away, then puts the chosen camp back in the middle if a limit had moved the drive
 function leaveTray(){const done=()=>{const k=trayKey;closeTray();if(k==="drive"&&view==="trip")go(sel)};if(still())done();else glide($("#tray").offsetHeight,done)}
 function closeTray(){clearTimeout(glideT);$("#tray").classList.remove("glide");trayKey=null;trayAll=false;$("#tray").style.setProperty("--y","0px");$("#tray").hidden=true;document.body.classList.remove("tray-open")}
@@ -675,7 +793,7 @@ function landscape(){
     g.push(`<path d="${line(x=>i?Math.min(H,smooth(x,i*7)+i*9+(x<150?i*3:0)):groundY(x))}" fill="url(#b${i})"/>`)}
   const far=line(x=>x<150?H:348-Math.min(1,(x-150)/220)*(52+20*Math.sin(x/131)+9*Math.sin(x/37)+4*Math.sin(x/11)),7);
   const sea=[0,1,2,3].map(i=>`<path d="${line(x=>SEA+i*21+2.500*Math.sin(x/17+i*2))}" fill="${["#3b8aa3","#2d728c","#215a73","#1d4358"][i]}"/>`).join("");
-  return`<svg viewBox="0 -70 ${W} ${H+70}" aria-hidden="true"><defs>${defs}</defs><rect y="-70" width="${W}" height="${H+70}" fill="url(#sky)"/><path d="${far}" fill="url(#far)"/><svg width="150" height="${H}">${sea}</svg>${g.join("")}<g id="rainfall"></g></svg>`}
+  return`<svg viewBox="0 -70 ${W} ${H+70}" aria-hidden="true"><defs>${defs}</defs><g class="flat"><rect y="-70" width="${W}" height="${H+70}" fill="url(#sky)"/><path d="${far}" fill="url(#far)"/></g><svg width="150" height="${H}">${sea}</svg>${g.join("")}<g id="rainfall" class="flat"></g></svg>`}
 /* The two weeks. Same land, read the other way: ocean at the top, far desert at the bottom, days across.
    Every square is judged with the same rules as the drive. */
 let view="trip",num="lo",peek=false,lastStrip=null,lastX=null;
@@ -744,6 +862,7 @@ function build(){
   built=true;
   $("#app").innerHTML=`<div id="skybox"></div><div class="pano" tabindex="0" role="region" aria-label="Places from the coast to the desert, in order of drive time"><div class="world" style="width:${W}px">${landscape()}<div id="beyond"></div><div id="stops"></div>${ORDER.map((p,i)=>`<span class="scale" style="left:${xOf(i)}px">${hours(p.driveMin)}</span>`).join("")}</div></div><section class="ground" id="ground"></section><section class="weeks" aria-label="The next two weeks"><div id="wk-top"></div><div class="wrap" role="region" aria-label="Places by arrival day"><div class="cal" id="cal"></div></div><div id="wk-rest"></div></section><nav class="bar" id="bar"></nav>`;
   $("#stops").innerHTML=ORDER.map((p,i)=>`<button class="stop" data-stop="${p.id}" style="left:${xOf(i)}px;top:0;height:${groundY(poleX(i))+3}px"></button>`).join("");
+  if(window.Scene)Scene.mount($(".pano"));
   const c=$(".pano"),free=()=>aim=false;
   c.addEventListener("scroll",()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;follow()});clearTimeout(rest);rest=setTimeout(()=>{aim=false;follow()},140)},{passive:true});
   for(const k of["pointerdown","touchstart","wheel"])c.addEventListener(k,free,{passive:true});
@@ -788,7 +907,8 @@ function drawTrip(r){
    <div class="days"><h3>${esc(v.short)} on other days</h3><p>Arrival day, with the night low where it fits.</p><div class="strip">${DAYS.map(d=>{const q=on(v.p,d);return`<button class="${satSun(d)?"we":""}" data-start="${d}" aria-pressed="${d===S.start}" aria-label="Arrive ${shortDay(d)}: ${q.word}${q.st==="out"?", "+esc(q.why):", low "+q.lo+"°"}">${dow(d)}<b>${dn(d)}</b>${tile(q,"lo")}</button>`}).join("")}</div></div>
    <button class="big" data-place="${v.id}">Rules, road and phone</button>
    <div class="step2">${i?`<button data-go="${ORDER[i-1].id}">Closer in</button>`:""}${i<ORDER.length-1?`<button data-go="${ORDER[i+1].id}">Farther out</button>`:""}</div>
-   <div class="fine"><p>${FIRELINE()}</p><p>Camp heights are real. The land between them is drawn, and spacing isn't to scale.</p><p>${CREDIT()}</p><p id="offline" role="status">${esc(offlineText)}</p></div>`);
+   <div class="fine"><p>${FIRELINE()}</p><p>Camp heights are real. The land between them is drawn, and spacing isn't to scale.${window.Scene?" "+Scene.caption(v):""}</p>${window.Scene?Scene.button():""}<p>${CREDIT()}</p><p id="offline" role="status">${esc(offlineText)}</p></div>`);
+  if(window.Scene)Scene.show(v);
   // The row of days stays where it was, unless the new arrival day is out of sight
   if(lastStrip!==S.start){const s=$(".strip"),x=Math.max(0,DAYS.indexOf(S.start))*48;if(!lastStrip||x<s.scrollLeft||x+60>s.scrollLeft+s.clientWidth)s.scrollLeft=Math.max(0,x-96);lastStrip=S.start}
 }
