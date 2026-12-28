@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 import Gear from "../../backpack.js";
 import Backpack from "../../backpack-rules.js";
 
@@ -190,4 +191,9 @@ test("every file the page loads is kept on the phone for use with no signal", ()
   const loads = [...page.matchAll(/<(?:script[^>]* src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => m[1]);
   assert.ok(loads.includes("backpack-rules.js") && loads.includes("backpack.js") && loads.includes("backpack.css"));
   for (const f of loads) assert.ok(kept.includes(f), f);
+});
+test("Backpack's screens don't clash with names Good Dirt already uses", () => {
+  const page = { document: { addEventListener() {} } }; vm.createContext(page);
+  for (const f of ["backpack-rules.js", "backpack.js"]) vm.runInContext(read(f), page);
+  assert.deepEqual(Object.keys(page), ["document"]);
 });

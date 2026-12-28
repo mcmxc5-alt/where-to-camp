@@ -1,13 +1,14 @@
 /* Backpack's screens. They sit in Good Dirt's full-screen page and reuse its colors, .seg, .step, .tick and .close. */
 #top .pack{min-height:44px;margin-left:auto;padding:0 4px;font-weight:700;font-size:16.5px;text-decoration:underline;text-underline-offset:4px}
-#top .permit{line-height:1.12}
+#top .permit{line-height:1.12;text-wrap:balance}
+@media(max-width:350px){#top>div{gap:4px;padding:0 12px}#top h1{font-size:18px}#top .pack,#top .permit{font-size:15px;padding:0 0 0 4px}}
 .bp h3{font-size:21px;margin:22px 0 4px}.bp p{margin:6px 0}
 .bp .m{background:#14283a;color:#fff}
 .bp-two,.bp-do{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
 .bp-two>*,.bp-do>button,.bp-back details button,.bp-say button{min-height:52px;border:2px solid #14283a;border-radius:10px;font-weight:700;text-align:center;padding:4px 12px}
 .bp-file{display:grid;place-items:center;position:relative;cursor:pointer}.bp-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.bp-file:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 .bp-f{display:block;font-weight:700;margin:14px 0}
-.bp-f input,.bp-f select,.bp-f textarea{display:block;width:100%;min-height:50px;margin-top:5px;padding:8px 12px;border:2px solid #14283a;border-radius:10px;background:#fff;color:#14283a;font-weight:400;font-size:18px;-webkit-appearance:none;appearance:none}
+.bp-f input,.bp-f select,.bp-f textarea{display:block;width:100%;min-height:50px;margin-top:5px;padding:8px 12px;border:2px solid #14283a;border-radius:10px;background:#fff;color:#14283a;font:inherit;font-weight:400;font-size:18px;-webkit-appearance:none;appearance:none}
 .bp-f select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2314283a' stroke-width='3'/%3E%3C/svg%3E") right 12px center/18px no-repeat;padding-right:40px;text-overflow:ellipsis}
 .bp .seg{--trayink:#14283a;--tray:#fff;margin:5px 0 0}.bp .step{margin-top:5px}
 .bp-hint{font-size:16px}.bp-hint:empty{display:none}

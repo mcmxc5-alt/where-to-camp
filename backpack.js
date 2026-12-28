@@ -119,7 +119,7 @@ if (typeof module !== "undefined") module.exports = Gear;
 
 /* ---------- Screens ---------- */
 // They open in Good Dirt's own full-screen page (#sheet) through its sheet() function, and use its esc(), $() and ICON styles.
-if (typeof document !== "undefined") {
+if (typeof document !== "undefined") (() => {
   const NAMES = { ratingF: "Temperature rating, °F", ratingType: "Kind of rating", rValue: "R-value", capacityGal: "Holds, in gallons", waterproof: "Waterproof?", fuel: "Fuel", weightLb: "Weight, in pounds", size: "Packed size" };
   const WORDS = { comfort: "Comfort", limit: "Limit, or lower limit", extreme: "Survival, or extreme", unsure: "Not sure", propane: "Propane bottle", canister: "Small gas canister", liquid: "Liquid fuel", wood: "Wood", other: "Other", small: "Small", medium: "Medium", large: "Large" };
   const caps = t => t[0].toUpperCase() + t.slice(1), CATEGORY = c => c === "tools/vehicle" ? "Tools and vehicle" : caps(c);
@@ -158,7 +158,7 @@ if (typeof document !== "undefined") {
   const day = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   function home(focus) {
     const n = data.gear.length, last = data.backup && data.backup.at;
-    show(head("My Gear", n ? items(n) : "", '<button class="close" data-close>Close</button>') + body(`${problem ? `<p class="bp-problem" role="alert">${esc(problem)}</p>` : ""}${status()}
+    show(head("My Gear", n ? items(n) + (!last ? ", not backed up" : Gear.needsBackup(data) ? ", changed since backup" : "") : "", '<button class="close" data-close>Close</button>') + body(`${problem ? `<p class="bp-problem" role="alert">${esc(problem)}</p>` : ""}${status()}
       <div class="bp-two"><button class="m" data-bp="add">Add an item</button><button data-bp="quick">Quick checklist</button></div>
       ${n ? `<label class="bp-f">Search<input type="search" id="bp-q" value="${esc(query)}" autocomplete="off" enterkeyhint="search"></label>` : ""}
       <div id="bp-list">${listHTML()}</div>
@@ -189,7 +189,7 @@ if (typeof document !== "undefined") {
       ${field("bp-name", "Name", `<input id="bp-name" type="text" value="${esc(draft.name)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="100">`)}
       ${field("bp-category", "Category", select("bp-category", draft.category, Gear.CATEGORIES.map(c => [c, CATEGORY(c)]), "Choose one"))}
       <details id="bp-more" ${more ? "open" : ""}><summary>More details (optional)</summary>
-      ${field("bp-kind", "What it is", select("bp-kind", draft.kind || "", kinds(), Backpack.kindOf({ ...draft, kind: null }) ? "Worked out from the name: " + Gear.labelOf(Backpack.kindOf({ ...draft, kind: null })) : "Not chosen"))}<p class="bp-hint" id="bp-kindhint">${kindHint()}</p>
+      ${field("bp-kind", "What it is", select("bp-kind", draft.kind || "", kinds(), Backpack.kindOf({ ...draft, kind: null }) ? "From the name: " + Gear.labelOf(Backpack.kindOf({ ...draft, kind: null })) : "Not chosen"))}<p class="bp-hint" id="bp-kindhint">${kindHint()}</p>
       <div id="bp-details">${detailHTML()}</div>
       <div class="bp-f">How many<div class="step"><button data-bp="less" aria-label="One fewer">−</button><output id="bp-qty">${draft.qty}</output><button data-bp="morex" aria-label="One more">+</button></div></div>
       <div class="bp-f">Condition<div class="seg"><button data-bp="ready" aria-pressed="${draft.condition !== "repair"}">Ready</button><button data-bp="repair" aria-pressed="${draft.condition === "repair"}">Needs repair</button></div></div>
@@ -305,4 +305,4 @@ if (typeof document !== "undefined") {
     } else if (e.target.id === "bp-file") { const f = e.target.files[0]; if (!f) return; let t = ""; if (f.size < 5e6) try { t = await f.text(); } catch { /* read as empty, which is refused below */ } review(t); }
   });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "bp-name") { e.preventDefault(); submit(false); } });
-}
+})();
