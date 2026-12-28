@@ -14,6 +14,8 @@ const WEEKLY = /^Weekly rule check\b/i;
 const ROADS = ["paved", "dirt", "moderate", "4wd", "rough"];
 const STATES = { closure: ["open", "closed", "unknown"], fire: ["allowed", "banned", "unknown"], dog: ["allowed", "banned", "unknown"] };
 const RULES = ["closure", "road", "fire", "dog", "fee"]; // every place has these; "camp" is optional
+const STYLES = ["established", "primitive", "roadside"];
+const SITE = ["water", "toilet", "fireRing", "shade", "foodStorage"]; // what's at camp, for the packing list; "dogInside" is optional
 const RESULTS = ["ok", "changed", "failed"];
 const PLACE_TEXT = ["id", "scene", "name", "area", "type", "agency", "how", "why", "catch", "seasons", "cell", "wind", "nearby", "office", "phone", "alertsUrl"];
 
@@ -72,6 +74,21 @@ export function checkFile(data, today) {
       if (!ok(r.min) || !ok(r.max) || (r.min === null) !== (r.max === null) || r.min > r.max) add(`${where}: min and max must be sensible amounts`);
     }
   };
+  // Facts for the packing list. "unknown" is always safe; a yes or no needs the official words behind it.
+  const checkSite = (name, site) => {
+    if (!isObject(site)) return add(`${name} site is missing`);
+    if (!STYLES.includes(site.style)) add(`${name} site: style must be one of ${STYLES.join(", ")}`);
+    for (const k of Object.keys(site)) if (![...SITE, "style", "dogInside"].includes(k)) add(`${name} site: ${k} isn't a known fact`);
+    for (const k of site.dogInside === undefined ? SITE : [...SITE, "dogInside"]) {
+      const where = `${name} site ${k}`, f = site[k];
+      if (!isObject(f)) { add(`${where} is missing`); continue; }
+      if (!["yes", "no", "unknown"].includes(f.state)) add(`${where}: state must be one of yes, no, unknown`);
+      source(where, f.source);
+      date(`${where}: checked`, f.checked, today);
+      if (f.state !== "unknown" && !isText(f.quote)) add(`${where}: a yes or no needs a quote from its source`);
+      if (f.campers !== undefined && (f.state !== "unknown" || f.campers !== "yes")) add(`${where}: campers can only say yes, and only when the state is unknown`);
+    }
+  };
   for (const [k, r] of Object.entries(data.sharedRules)) checkRule(`shared rule ${k}`, r);
 
   const ids = new Set();
@@ -87,6 +104,7 @@ export function checkFile(data, today) {
     if (p.roadLabel !== "unknown" && !ROADS.includes(p.roadLabel)) add(`${name}: roadLabel must be unknown or one of ${ROADS.join(", ")}`);
     if (!isObject(p.permit)) add(`${name}: permit is missing`);
     else if (p.permit.source != null) source(`${name} permit`, p.permit.source);
+    checkSite(name, p.site);
     for (const kind of p.camp === undefined ? RULES : [...RULES, "camp"]) {
       const where = `${name} ${kind}`, r = lookUp(data, p[kind]);
       if (typeof p[kind] === "string") { if (r === undefined) { add(`${where}: shared rule "${p[kind]}" doesn't exist`); continue; } }
@@ -140,6 +158,7 @@ export function checkWeekly(before, after, files) {
   for (const p of after.places) {
     const old = before.places.find(x => x.id === p.id);
     if (!old) continue;
+    if (JSON.stringify(old.site) !== JSON.stringify(p.site)) problems.push(`${p.id} site: the weekly check may not change what's at camp`);
     if (roadEasier(old.roadLabel, p.roadLabel)) problems.push(`${p.id} road: went from ${old.roadLabel} to ${p.roadLabel}, which is easier`);
     for (const kind of [...RULES, "camp"]) problems.push(...compareRule(`${p.id} ${kind}`, lookUp(before, old[kind]), lookUp(after, p[kind]), kind === "road" && roadStricter(old.roadLabel, p.roadLabel)));
   }

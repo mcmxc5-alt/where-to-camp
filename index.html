@@ -637,13 +637,8 @@ function todos(v){
   add("sky","Check the forecast again",`<p>${v.forecast&&!unsure(v.x.w)?"It can still change before you leave.":"There's no full forecast for this trip yet."}</p>`);
   add("map","Save the way there",`<p>Download the map while you have a signal.</p><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a>`);
   if(p.permit&&p.permit.covered)add("permit","Have your campfire permit",`<p>${esc(permitText())}.</p><button data-permit>My permit</button>`);
-  const has=[...p.pros,...p.cons,...(p.camper?p.camper.items:[])],pack=[`Bedding for a ${v.lo}° night${v.forecast?"":", the usual low"}`],fee=rule(DATA,p.fee);
-  if(!p.pros.some(x=>/\bwater\b/i.test(x)))pack.push(has.some(x=>/no (running )?water/i.test(x))?"Water. There's none at camp":"Water. None is listed at camp");
-  if(has.some(x=>/no toilet|toilet: none/i.test(x)))pack.push("Wag bags. No toilet is listed");
-  if(v.rain>=50)pack.push("Rain gear");
-  if(fee.min>0)pack.push(`Camp fee, $${fee.min}${fee.max!==fee.min?" to $"+fee.max:""} a night${/cash/i.test(fee.meaning||"")?". Bring cash":""}`);
-  if(S.dog)pack.push("A dog leash, 6 feet or shorter");
-  add("pack","Pack for this camp",`<ul>${pack.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`);
+  const fee=rule(DATA,p.fee);
+  add("pack","Pack for this camp",`<p>What to bring from your gear, and what's missing.</p>${fee.min>0?`<p>Camp fee, $${fee.min}${fee.max!==fee.min?" to $"+fee.max:""} a night${/cash/i.test(fee.meaning||"")?". Bring cash":""}.</p>`:""}<button class="act" data-bp="pack" data-id="${p.id}">Open packing list</button>`);
   return out;
 }
 // Ticks are kept on this phone, for one camp and one set of dates
@@ -1063,12 +1058,12 @@ function openPlace(id,part="about"){
 let offlineText="",touched=false;
 async function getForecast(){
   const P=DATA.places,q=(k,f)=>k+"="+P.map(f).join(",");
-  const u="https://api.open-meteo.com/v1/forecast?"+[q("latitude",p=>p.lat),q("longitude",p=>p.lon),q("elevation",p=>p.elevationFt==null?"nan":Math.round(p.elevationFt/3.281)),"daily=temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,precipitation_probability_max,precipitation_sum,snowfall_sum","past_days=7&forecast_days=16&timezone=America%2FLos_Angeles&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch"].join("&");
+  const u="https://api.open-meteo.com/v1/forecast?"+[q("latitude",p=>p.lat),q("longitude",p=>p.lon),q("elevation",p=>p.elevationFt==null?"nan":Math.round(p.elevationFt/3.281)),"daily=temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,precipitation_probability_max,precipitation_sum,snowfall_sum,uv_index_max,wind_speed_10m_max","past_days=7&forecast_days=16&timezone=America%2FLos_Angeles&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch"].join("&");
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),r=await fetch(u,{signal:c.signal});clearTimeout(t);
     if(!r.ok)throw Error(r.status);
     let j=await r.json();if(!Array.isArray(j))j=[j];if(j.length!==P.length)throw Error("missing places");
-    const places={};P.forEach((p,i)=>{const d=j[i].daily;places[p.id]={time:d.time,high:d.temperature_2m_max,low:d.temperature_2m_min,gust:d.wind_gusts_10m_max,rain:d.precipitation_probability_max,wet:d.precipitation_sum,snow:d.snowfall_sum}});
+    const places={};P.forEach((p,i)=>{const d=j[i].daily;places[p.id]={time:d.time,high:d.temperature_2m_max,low:d.temperature_2m_min,gust:d.wind_gusts_10m_max,rain:d.precipitation_probability_max,wet:d.precipitation_sum,snow:d.snowfall_sum,uv:d.uv_index_max,wind:d.wind_speed_10m_max}});
     FC={savedAt:Date.now(),places};store.set("forecast",FC);failed=false;
   }catch{failed=true}
   loading=false;forget();

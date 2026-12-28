@@ -228,6 +228,41 @@
       "url": "https://maps.campendium.com/us/julian-ca/camping-rv/blair-valley-dispersed-camping"
      }
     ]
+   },
+   "site": {
+    "style": "primitive",
+    "water": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "toilet": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27",
+     "campers": "yes"
+    },
+    "fireRing": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "dogInside": {
+     "state": "yes",
+     "source": "abdspDogs",
+     "checked": "2026-12-27",
+     "quote": "Overnight campers must keep their dog in a tent or vehicle."
+    }
    }
   },
   {
@@ -339,6 +374,41 @@
       "url": "https://thedyrt.com/camping/california/arroyo-salado-campground"
      }
     ]
+   },
+   "site": {
+    "style": "primitive",
+    "water": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "toilet": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27",
+     "campers": "yes"
+    },
+    "fireRing": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "dogInside": {
+     "state": "yes",
+     "source": "abdspDogs",
+     "checked": "2026-12-27",
+     "quote": "Overnight campers must keep their dog in a tent or vehicle."
+    }
    }
   },
   {
@@ -463,7 +533,38 @@
    "office": "Cuyamaca Rancho State Park",
    "phone": "760-765-3020",
    "alertsUrl": "https://www.parks.ca.gov/?page_id=667",
-   "roadUrl": null
+   "roadUrl": null,
+   "site": {
+    "style": "established",
+    "water": {
+     "state": "yes",
+     "source": "cuyamaca",
+     "checked": "2026-12-27",
+     "quote": "Water faucets a located every few campsites."
+    },
+    "toilet": {
+     "state": "yes",
+     "source": "cuyamaca",
+     "checked": "2026-12-27",
+     "quote": "Restrooms with flush toilets and pay showers are in the campground."
+    },
+    "fireRing": {
+     "state": "yes",
+     "source": "cuyamaca",
+     "checked": "2026-12-27",
+     "quote": "Each campsite has a picnic table and a fire ring."
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "cuyamaca",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "cuyamaca",
+     "checked": "2026-12-27"
+    }
+   }
   },
   {
    "id": "cottonwood",
@@ -608,6 +709,37 @@
       "url": "https://thedyrt.com/camping/california/cottonwood-campground-bureau-of-land-management-ca"
      }
     ]
+   },
+   "site": {
+    "style": "established",
+    "water": {
+     "state": "no",
+     "source": "cottonwood",
+     "checked": "2026-12-27",
+     "quote": "There is no cell phone service and no running water."
+    },
+    "toilet": {
+     "state": "yes",
+     "source": "cottonwood",
+     "checked": "2026-12-27",
+     "quote": "Each side of the Campground has 2 unisex double-vault toilets."
+    },
+    "fireRing": {
+     "state": "yes",
+     "source": "cottonwood",
+     "checked": "2026-12-27",
+     "quote": "Each campsite has a fire ring with a grill attachment that is safe to use from a seated position."
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "cottonwood",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "cottonwood",
+     "checked": "2026-12-27"
+    }
    }
   },
   {
@@ -731,7 +863,38 @@
    "office": "San Elijo State Beach",
    "phone": "760-753-5091",
    "alertsUrl": "https://www.parks.ca.gov/?page_id=662",
-   "roadUrl": null
+   "roadUrl": null,
+   "site": {
+    "style": "established",
+    "water": {
+     "state": "yes",
+     "source": "sanElijo",
+     "checked": "2026-12-27",
+     "quote": "Drinking Water Available"
+    },
+    "toilet": {
+     "state": "yes",
+     "source": "sanElijo",
+     "checked": "2026-12-27",
+     "quote": "Restrooms / Showers"
+    },
+    "fireRing": {
+     "state": "yes",
+     "source": "sanElijoMap",
+     "checked": "2026-12-27",
+     "quote": "Wood fires are allowed only in campground fire rings."
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "sanElijo",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "sanElijo",
+     "checked": "2026-12-27"
+    }
+   }
   },
   {
    "id": "culp-valley",
@@ -842,6 +1005,41 @@
       "url": "https://www.hikespeak.com/?p=31498"
      }
     ]
+   },
+   "site": {
+    "style": "primitive",
+    "water": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "toilet": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27",
+     "campers": "yes"
+    },
+    "fireRing": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "dogInside": {
+     "state": "yes",
+     "source": "abdspDogs",
+     "checked": "2026-12-27",
+     "quote": "Overnight campers must keep their dog in a tent or vehicle."
+    }
    }
   },
   {
@@ -959,6 +1157,41 @@
       "url": "https://thedyrt.com/camping/california/mountain-palm-springs-campground"
      }
     ]
+   },
+   "site": {
+    "style": "primitive",
+    "water": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "toilet": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27",
+     "campers": "yes"
+    },
+    "fireRing": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "dogInside": {
+     "state": "yes",
+     "source": "abdspDogs",
+     "checked": "2026-12-27",
+     "quote": "Overnight campers must keep their dog in a tent or vehicle."
+    }
    }
   },
   {
@@ -1075,6 +1308,40 @@
       "url": "https://thedyrt.com/camping/california/coyote-canyon"
      }
     ]
+   },
+   "site": {
+    "style": "roadside",
+    "water": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "toilet": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "fireRing": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "dogInside": {
+     "state": "yes",
+     "source": "abdspDogs",
+     "checked": "2026-12-27",
+     "quote": "Overnight campers must keep their dog in a tent or vehicle."
+    }
    }
   },
   {
@@ -1180,6 +1447,40 @@
       "url": "https://www.sandiegoreader.com/news/1999/feb/04/mine-wash-anza-borrego-desert-state-park/"
      }
     ]
+   },
+   "site": {
+    "style": "roadside",
+    "water": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "toilet": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "fireRing": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "dogInside": {
+     "state": "yes",
+     "source": "abdspDogs",
+     "checked": "2026-12-27",
+     "quote": "Overnight campers must keep their dog in a tent or vehicle."
+    }
    }
   },
   {
@@ -1272,7 +1573,41 @@
    "cons": [
     "No toilet listed",
     "No marked sites"
-   ]
+   ],
+   "site": {
+    "style": "roadside",
+    "water": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "toilet": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "fireRing": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "dogInside": {
+     "state": "yes",
+     "source": "abdspDogs",
+     "checked": "2026-12-27",
+     "quote": "Overnight campers must keep their dog in a tent or vehicle."
+    }
+   }
   },
   {
    "id": "quartz-vein",
@@ -1365,7 +1700,41 @@
    "cons": [
     "No toilet listed",
     "No marked sites"
-   ]
+   ],
+   "site": {
+    "style": "roadside",
+    "water": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "toilet": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "fireRing": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "abdsp",
+     "checked": "2026-12-27"
+    },
+    "dogInside": {
+     "state": "yes",
+     "source": "abdspDogs",
+     "checked": "2026-12-27",
+     "quote": "Overnight campers must keep their dog in a tent or vehicle."
+    }
+   }
   }
  ]
 }
