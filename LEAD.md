@@ -6,11 +6,11 @@ Source of truth for this project. This repository is public: never write names, 
 Turn the live "Where to camp" app into Good Dirt: the approved design, with real weather and rules that can be trusted. It shows where to car camp with a dog on a free weekend, and works with no signal.
 
 ## Priorities
-1. Fix pull request 3's snow gap and the Mountain Palm Springs fee note. **Fixed on the lead branch, waiting for the owner to approve the merge.**
-2. Build Good Dirt with real weather, keeping offline use and the permit and limits already saved on the phone. **In progress.**
-3. Tests for fit, weather and road decisions. **Started: `.github/scripts/logic.test.mjs`.**
-4. Private working preview for the owner to try on an iPhone.
-5. Launch, with a way to roll back. **Needs the owner's yes.**
+1. Fix pull request 3's snow gap and the Mountain Palm Springs fee note. **Live. Merged as 46cfdd3 with the owner's approval, which also completed pull request 3.**
+2. Build Good Dirt with real weather, keeping offline use and the permit and limits already saved on the phone. **Done.**
+3. Tests for fit, weather and road decisions. **Done: `.github/scripts/logic.test.mjs`, run on every pull request.**
+4. Private working preview for the owner to try on an iPhone. **Done. The owner tried it and approved it.**
+5. Launch, with a way to roll back. **Approved by the owner on 2026-12-27. Includes the canvas landscape and the "Before you go" list.**
 
 ## Who owns what
 | Work | Owner |
@@ -28,9 +28,19 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 ## Decisions
 - The owner approved the plan, with this session as the only lead.
 - The owner chose earlier: paved roads count as confirmed without a dated page. Unpaved roads still need an official description from the past 12 months.
-- Lead: the lead branch contains pull request 3's commits plus the fixes, so merging it replaces pull request 3.
 - Lead: on paved roads above 2,000 feet, unknown snow means "call first". Below that, snow isn't a concern.
 - Lead: Good Dirt keeps the app's address, file names and phone storage keys, so the home screen icon, permit and usual limits carry over.
+
+- Merging from here: GitHub's merge endpoint is refused, so approved merges are a normal, never forced, git push to `main`.
+- Lead: a camp counts as fitting only with a full forecast. Otherwise it says "No forecast yet", or "Call first" if a rule also needs a call.
+- Lead: rain marks on the 2 weeks tab show only when rain is likely at half the camps or more.
+- Lead: "Make these my usual limits" stays, because the current app has it and the mockup didn't.
+- Lead: the home screen picture is unchanged.
+- Rollback: revert the launch merge on `main`. Phones pick up the old page the next time they open the app with a signal, and saved data uses the same names in both versions.
+- Lead: the page itself never scrolls. One box inside it does, and in 2 weeks only the grid moves, so a drag can't slide the header or the bottom bar.
+- Lead: tapping a day or a neighbor redraws without moving what was tapped (`keep()` in `index.html`). Notices above it used to push it away.
+- The owner approved the canvas landscape, the smoother redraws and the reorganized camp screen. "Use the flat drawing" at the bottom of This trip turns the canvas off.
+- New phone storage keys: `todo` (ticked checklist items) and `flatScene` (the landscape switch).
 
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
