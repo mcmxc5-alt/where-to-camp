@@ -326,13 +326,17 @@
      "Cell: spotty",
      "Wind: open wash that can blow sand, so face the car into the wind",
      "Toilet: vault toilet",
-     "2WD cars and trailers reported reaching the camp",
+     "2WD cars and trailers reported reaching the camp, including sedans in 2022 and 2025. One Prius got stuck in deep sand in 2021, then got out",
      "Some road noise from S-22, and it fills on weekends"
     ],
     "sources": [
      {
       "name": "Campendium: Arroyo Salado",
       "url": "https://maps.campendium.com/us/borrego-springs-ca/nature/arroyo-salado-borrego-springs"
+     },
+     {
+      "name": "The Dyrt: Arroyo Salado",
+      "url": "https://thedyrt.com/camping/california/arroyo-salado-campground"
      }
     ]
    }
@@ -388,8 +392,9 @@
     "lastCheck": "2026-12-27",
     "result": "ok",
     "quote": "the park is on Highway 79, five miles north of I-8",
-    "meaning": "Reached by a paved highway, but the page has no date, so it doesn't meet your 12-month rule.",
-    "ask": "Is Highway 79 clear to Paso Picacho, and are chains needed?"
+    "meaning": "Reached by a paved highway. In snow, check for closures and whether chains are needed.",
+    "ask": "Is Highway 79 clear to Paso Picacho, and are chains needed?",
+    "short": "Reached by a paved highway"
    },
    "closure": {
     "source": "cuyamaca",
@@ -585,7 +590,25 @@
    "office": "BLM El Centro Field Office",
    "phone": "760-337-4400",
    "alertsUrl": "https://www.blm.gov/office/el-centro-field-office",
-   "roadUrl": null
+   "roadUrl": null,
+   "camper": {
+    "items": [
+     "Cell: none",
+     "Road: an AWD SUV had no trouble in December 2019. Others describe miles of slow washboard",
+     "Campground roads: tight and washed out in January 2023",
+     "Dogs: reports conflict. Campendium lists pets as allowed, but The Dyrt says no pets. Call first"
+    ],
+    "sources": [
+     {
+      "name": "Campendium: Cottonwood",
+      "url": "https://maps.campendium.com/us/boulevard-ca/nature/cottonwood-campground-ca--4"
+     },
+     {
+      "name": "The Dyrt: Cottonwood",
+      "url": "https://thedyrt.com/camping/california/cottonwood-campground-bureau-of-land-management-ca"
+     }
+    ]
+   }
   },
   {
    "id": "san-elijo",
@@ -639,19 +662,20 @@
     "lastCheck": "2026-12-27",
     "result": "ok",
     "quote": "extends along Coast Highway 101",
-    "meaning": "Reached by a paved highway, but the page has no date, so it doesn't meet your 12-month rule.",
+    "meaning": "Reached by a paved highway.",
+    "short": "Reached by a paved highway",
     "ask": "Is the campground entrance open as normal?"
    },
    "closure": {
     "source": "sanElijo",
-    "state": "unknown",
-    "confirms": false,
+    "state": "open",
+    "confirms": true,
     "written": null,
     "lastCheck": "2026-12-27",
     "result": "ok",
     "quote": null,
-    "meaning": "The Current Restrictions box was empty. That could mean no restrictions, or that nothing loaded.",
-    "ask": "Is the campground open on my dates?"
+    "meaning": "The park's page lists no restrictions and shows campsites open for booking.",
+    "short": "None listed"
    },
    "fire": {
     "source": "sanElijoMap",
@@ -917,7 +941,6 @@
    },
    "seasons": "Usually too hot from May to September.",
    "pros": [
-    "Free",
     "Good road rating"
    ],
    "cons": [

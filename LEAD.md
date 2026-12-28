@@ -1,0 +1,44 @@
+# Good Dirt: lead notes
+
+Source of truth for this project. This repository is public: never write names, emails, home locations, trip dates or permit details here.
+
+## Goal
+Turn the live "Where to camp" app into Good Dirt: the approved design, with real weather and rules that can be trusted. It shows where to car camp with a dog on a free weekend, and works with no signal.
+
+## Priorities
+1. Fix pull request 3's snow gap and the Mountain Palm Springs fee note. **Fixed on the lead branch, waiting for the owner to approve the merge.**
+2. Build Good Dirt with real weather, keeping offline use and the permit and limits already saved on the phone. **In progress.**
+3. Tests for fit, weather and road decisions. **Started: `.github/scripts/logic.test.mjs`.**
+4. Private working preview for the owner to try on an iPhone.
+5. Launch, with a way to roll back. **Needs the owner's yes.**
+
+## Who owns what
+| Work | Owner |
+|---|---|
+| Everything in this repository, on branch `claude/quirky-planck-pyw5dp` | Lead session |
+| Weekly rule check: commits `places.json` straight to `main` on Thursdays | Scheduled task, approved by the owner |
+| Good Dirt mockup, pull request 3, safety checks | Earlier sessions, all idle. The lead can't message them. |
+
+## Rules
+- Ask the owner first, one yes/no at a time: merging to `main` (this publishes the app), deleting data, spending money, publishing outside the project, security or credentials, and changes to goal, scope or anything users will clearly notice.
+- Decide without asking: implementation, order, bug fixes in the plan, tests, docs, branches and commits. Log anything notable below.
+- At most 3 workstreams, never two on the same files. Check diffs and run tests before accepting work. After two failures on one problem, rethink.
+- Report only milestones, blockers and decisions, in five lines at most. Silence is never a yes.
+
+## Decisions
+- The owner approved the plan, with this session as the only lead.
+- The owner chose earlier: paved roads count as confirmed without a dated page. Unpaved roads still need an official description from the past 12 months.
+- Lead: the lead branch contains pull request 3's commits plus the fixes, so merging it replaces pull request 3.
+- Lead: on paved roads above 2,000 feet, unknown snow means "call first". Below that, snow isn't a concern.
+- Lead: Good Dirt keeps the app's address, file names and phone storage keys, so the home screen icon, permit and usual limits carry over.
+
+## Open questions
+- Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
+- Arroyo Salado: is the road from S-22 to the camp okay? Needs a call to the park, 760-767-4205.
+- San Elijo: a March 2026 park order may ban fires. The app says "Not confirmed" for fire, which is the safe answer.
+
+## Checks
+```
+node --test .github/scripts/*.test.mjs
+node .github/scripts/check-places.mjs
+```

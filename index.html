@@ -121,6 +121,7 @@ const DEFAULTS={nights:2,drive:240,low:20,high:100,gust:45,rain:80,fee:"both",ro
 const ROADS={paved:0,dirt:1,moderate:2,"4wd":3};
 const ROAD_NAMES={paved:"Paved",dirt:"Dirt",moderate:"Moderate high-clearance","4wd":"4WD needed",rough:"Too rough",unknown:"Not described"};
 const RAIN_INCHES=0.5;
+const SNOW_FEET=2000; // paved roads this high can get snow, so an unknown snow forecast matters
 function nextFriday(today){return addDays(today,(5-toDate(today).getUTCDay()+7)%7)}
 function rule(data,x){return typeof x==="string"?data.sharedRules[x]:x}
 function staleDays(data,today){return daysBetween(data.checkedOn,today)}
@@ -135,7 +136,8 @@ function ruleOK(kind,r,data,today){
     if((kind==="dog"||kind==="fee")&&r.lastConfirmed&&daysBetween(r.lastConfirmed,today)<=90)return{ok:true,why:"The page wouldn't load. Last confirmed "+nice(r.lastConfirmed,true)+"."};
     return{ok:false,why:"The official page wouldn't load at the last check."};
   }
-  if(kind==="road"){
+  // A highway stays paved, so only unpaved roads need a description from the past 12 months.
+  if(kind==="road"&&!data.places.some(p=>p.roadLabel==="paved"&&rule(data,p.road)===r)){
     if(!r.written)return{ok:false,why:r.meaning||"The road description has no date."};
     if(daysBetween(r.written,today)>365)return{ok:false,why:"The road description is more than 12 months old."};
   }
@@ -171,6 +173,13 @@ function comingWet(place,fc,s,today){
   const f=fc&&fc.places&&fc.places[place.id];let wet=0,snow=0;if(!f)return{wet,snow};
   for(let i=1;i<=7;i++){const day=addDays(s.start,-i),k=f.time.indexOf(day);if(day>=today&&k>=0){wet+=f.wet[k]||0;snow+=f.snow[k]||0}}
   return{wet,snow};
+}
+// Any snow, fallen or forecast, from the week before arrival to the end of the trip?
+// Returns "yes", "no" or "unknown". A day with no number is unknown, never clear.
+function snowNear(place,fc,s){
+  const f=fc&&fc.places&&fc.places[place.id];let known=!!f;
+  if(f)for(let i=-7;i<=s.nights;i++){const v=f.snow[f.time.indexOf(addDays(s.start,i))];if(v>0)return"yes";if(v==null)known=false}
+  return known?"no":"unknown";
 }
 function cost(place,data,s){
   const fee=rule(data,place.fee),gas=Math.round(place.miles*2/data.gas.mpg*data.gas.pricePerGallon);
@@ -218,6 +227,10 @@ function judge(place,data,fc,s,today){
   if(place.roadLabel!=="paved"){
     const n=comingWet(place,fc,s,today);
     if(n.wet>=RAIN_INCHES||n.snow>0)check.push({kind:"Road",cause:"coming",why:(n.snow>0?"Snow is":"About "+n.wet.toFixed(1)+" inches of rain is")+" forecast in the week before you arrive.",ask:"Has the weather damaged the road?",phone});
+  }else{
+    const snow=snowNear(place,fc,s),ask=(road&&road.ask)||"Is the road clear, and are chains needed?";
+    if(snow==="yes")check.push({kind:"Road",cause:"snow",why:"Snow fell or is forecast in the week before your trip, or during it.",ask,phone});
+    else if(snow==="unknown"&&place.elevationFt>=SNOW_FEET)check.push({kind:"Road",cause:"nosnow",why:"The forecast doesn't cover this trip and the week before it, so snow on the road isn't known.",ask,phone});
   }
   if(s.dog){if(dog&&dog.state==="banned"&&ruleOK("dog",dog,data,today).ok)out.push({lever:"dog",text:"dogs aren't allowed at camp"});else add("Dogs","dog",dog,"Are dogs allowed at the campsites?")}
   const fo=ruleOK("fire",fire,data,today);
@@ -247,12 +260,12 @@ function whyNone(res,s){
   const total=res.check.length+res.out.length,n={},add=k=>n[k]=(n[k]||0)+1;
   res.out.forEach(x=>new Set(x.out.map(o=>"out-"+o.lever)).forEach(add));
   res.check.forEach(x=>new Set(x.check.map(c=>c.cause||c.kind.toLowerCase())).forEach(add));
-  const T={coming:"have rain or snow forecast in the week before you arrive, which could damage their unpaved roads",past:"had rain or snow in the past week, which could have damaged their unpaved roads",norain:"have unpaved roads, and recent rain isn't known",
+  const T={coming:"have rain or snow forecast in the week before you arrive, which could damage their unpaved roads",past:"had rain or snow in the past week, which could have damaged their unpaved roads",snow:"have recent or forecast snow, which could close their roads or require chains",nosnow:"are in the mountains, and snow on the road isn't known yet",norain:"have unpaved roads, and recent rain isn't known",
    road:"have a road that isn't confirmed",closure:"aren't confirmed as open",dogs:"don't have a confirmed dog rule",fire:"don't have a confirmed fire status, and you want a campfire",fee:"don't have a confirmed fee",
    "out-rain":"are over your "+s.rain+"% rain limit","out-gust":"are over your "+s.gust+" mph wind limit","out-low":"are colder than your "+s.low+"°F limit","out-high":"are hotter than your "+s.high+"°F limit","out-drive":"are past your "+hours(s.drive)+" drive limit",
    "out-road":"have a rougher road than your limit","out-fee":"don't match your free or paid choice","out-dog":"don't allow dogs at camp","out-fire":"have campfires banned","out-closed":"are closed","out-rough":"have a road that's too rough"};
   const ks=Object.keys(n).sort((a,b)=>n[b]-n[a]);
-  const one=(t)=>t.replace(/^are /,"is ").replace(/^aren't /,"isn't ").replace(/^have /,"has ").replace(/^don't /,"doesn't ").replace("their unpaved roads","its unpaved road").replace("unpaved roads","an unpaved road");
+  const one=(t)=>t.replace(/^are /,"is ").replace(/^aren't /,"isn't ").replace(/^have /,"has ").replace(/^don't /,"doesn't ").replace("their unpaved roads","its unpaved road").replace("their roads","its road").replace("unpaved roads","an unpaved road");
   const say=k=>(n[k]===total&&total>1?"All "+total+" places ":n[k]+(n[k]===1?" place ":" places "))+(n[k]===1?one(T[k]):T[k]);
   return{main:say(ks[0])+".",also:ks.slice(1).map(k=>say(k)+".")};
 }
