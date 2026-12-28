@@ -9,7 +9,7 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 1. Fix pull request 3's snow gap and the Mountain Palm Springs fee note. **Fixed on the lead branch, waiting for the owner to approve the merge.**
 2. Build Good Dirt with real weather, keeping offline use and the permit and limits already saved on the phone. **Built on the lead branch. Passes in a phone-sized Chromium browser, not yet tried on a real iPhone.**
 3. Tests for fit, weather and road decisions. **Done: `.github/scripts/logic.test.mjs`, run on every pull request.**
-4. Private working preview for the owner to try on an iPhone.
+4. Private working preview for the owner to try on an iPhone. **Ready, waiting for the owner to try it.**
 5. Launch, with a way to roll back. **Needs the owner's yes.**
 
 ## Who owns what
