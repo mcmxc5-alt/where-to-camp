@@ -2,6 +2,8 @@
 
 **Status:** My Gear is live. Phase 3 is built and waits for the owner's yes before merging. Differences from this plan: camp facts also record that dogs sleep inside at the Anza-Borrego camps (`dogInside`, from the park's dog page), camp style is `established`, `primitive` or `roadside`, and unreadable lists are copied to `backpackTripsUnreadable`.
 
+**2026-12-28:** The packing list now opens from My trip, and gear from My stuff, in the Blend layout. See LEAD.md.
+
 This repository is public. Never add real gear, dog details, trip dates or personal settings here.
 
 ## Context

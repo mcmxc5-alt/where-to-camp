@@ -224,7 +224,7 @@ return { start, mark, add, find, drop, put, write, load, build, view };
 if (typeof module !== "undefined") module.exports = { ...Gear, Trips };
 
 /* ---------- Screens ---------- */
-// They open in Good Dirt's own full-screen page (#sheet) through its sheet() function, and use its esc(), $() and ICON styles.
+// They draw into Good Dirt's own pages through Host in index.html, which also keeps the page's name and Back button, and use its esc() and $().
 if (typeof document !== "undefined") (() => {
   const NAMES = { ratingF: "Temperature rating, °F", ratingType: "Kind of rating", rValue: "R-value", capacityGal: "Holds, in gallons", waterproof: "Waterproof?", fuel: "Fuel", weightLb: "Weight, in pounds", size: "Packed size" };
   const WORDS = { comfort: "Comfort", limit: "Limit, or lower limit", extreme: "Survival, or extreme", unsure: "Not sure", propane: "Propane bottle", canister: "Small gas canister", liquid: "Liquid fuel", wood: "Wood", other: "Other", small: "Small", medium: "Medium", large: "Large" };
@@ -234,10 +234,10 @@ if (typeof document !== "undefined") (() => {
 
   // Some browsers refuse storage outright, so each use has to be able to fail on its own
   const disk = { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
-  const body = html => `<div class="s-body">${html}</div>`;
-  const head = (title, sub, close) => `<header class="s-head">${close}<h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</header>`;
+  const body = html => `<div class="s-body">${html}</div>`, scroll = y => { Host.page().scrollTop = y; };
   const status = () => `<div class="bp-say" role="status">${message ? `<p>${esc(message)}</p>${undo ? '<button data-bp="undo">Undo</button>' : ""}` : ""}</div>`;
-  const show = (html, focus) => { sheet(html, "bp"); if (focus) { const e = $(focus, $("#sheet")); if (e) e.focus({ preventScroll: true }); } };
+  // top: the page's title, a line under it, and what its Back button does when it isn't the usual way back
+  const show = (top, html, focus) => { const p = Host.page(); Host.head(top); p.innerHTML = html; p.scrollTop = 0; if (focus) { const e = $(focus, p); if (e) e.focus({ preventScroll: true }); } };
   // Every change goes through here, so a phone that can't save never looks as if it did
   function commit(next) {
     if (locked) { message = problem; undo = null; return false; }
@@ -245,23 +245,23 @@ if (typeof document !== "undefined") (() => {
     data = next; return true;
   }
   /* Packing lists */
-  let lists = { trips: [] }, listsLocked = false, trip = null, editing = "", back = "home", say = "";
+  let lists = { trips: [] }, listsLocked = false, trip = null, editing = "", say = "";
   function loadLists() { const r = Trips.load(disk); lists = r.data; listsLocked = !!r.locked; return r.problem || ""; }
   const camp = id => DATA.places.find(p => p.id === id), dates = t => `${shortDay(t.start)} to ${shortDay(addDays(t.start, t.nights))}`;
   const listsHTML = () => {
     const L = lists.trips.filter(t => camp(t.camp)).sort((a, b) => a.start < b.start ? -1 : 1);
-    return `<h3>Packing lists</h3>${L.length ? `<ul class="bp-list">${L.map(t => `<li><button data-bp="reopen" data-camp="${esc(t.camp)}" data-day="${t.start}"><b>${esc(camp(t.camp).name)}</b><span>${dates(t)}</span></button></li>`).join("")}</ul>` : "<p>To make one, choose a camp and dates in Good Dirt, then tap Open packing list under Before you go.</p>"}`;
+    return `<h3>Packing lists</h3>${L.length ? `<ul class="bp-list">${L.map(t => `<li><button data-bp="reopen" data-camp="${esc(t.camp)}" data-day="${t.start}"><b>${esc(camp(t.camp).name)}</b><span>${dates(t)}</span></button></li>`).join("")}</ul>` : "<p>To make one, choose a camp and dates, then open Packing in My trip.</p>"}`;
   };
-  function openList(t, from) {
+  function openList(t) {
     refresh(); const trouble = loadLists(), had = Trips.find(lists, t.camp, t.start);
     // The nights come from Good Dirt. Everything else you chose for this list is kept.
-    trip = had ? { ...had, nights: from === "home" ? had.nights : t.nights } : t;
-    back = from; editing = ""; say = trouble || (locked ? problem : "");
-    sheet('<div id="bp-trip"></div>', "bp"); drawList(); $("#sheet").scrollTop = 0;
+    trip = had ? { ...had, nights: t.nights } : t;
+    editing = ""; say = trouble || (locked ? problem : "");
+    Host.page().innerHTML = '<div id="bp-trip"></div>'; drawList();
   }
   function saveList(next) {
     const all = Trips.put(lists, next);
-    if (listsLocked || !Trips.write(disk, all)) { say = "This phone wouldn't save that, so nothing was changed."; $("#sheet").scrollTop = 0; return; }
+    if (listsLocked || !Trips.write(disk, all)) { say = "This phone wouldn't save that, so nothing was changed."; scroll(0); return; }
     lists = all; trip = next; say = "";
   }
   const amount = r => r.unit ? `${r.qty} ${r.qty === 1 ? r.unit.replace(/s$/, "") : r.unit}` : r.qty > 1 ? `${r.qty}` : "";
@@ -279,8 +279,8 @@ if (typeof document !== "undefined") (() => {
     const packed = v.bring.filter(b => b.done).length, need = v.missing.filter(m => m.essential), extra = v.missing.filter(m => !m.essential), seg = (k, now, all) => `<div class="seg" role="group">${all.map(([x, label]) => `<button data-bp="pack-set" data-key="${k}" data-value="${x}" aria-pressed="${String(now) === x}">${label}</button>`).join("")}</div>`;
     const temps = w.source === "forecast" && !w.padded ? `High ${w.high}°, low ${w.low}°, gusts ${w.gust} mph, rain ${w.rain}%.` : w.high != null && w.low != null ? `Planning for ${w.high}° days and ${w.low}° nights.` : "";
     const notes = [...list.notes].sort((a, b) => (b.id === "fire") - (a.id === "fire")), weight = v.weight;
-    put($("#bp-trip"), `${head("Packing list", "", `<button class="close" data-bp="pack-back">${back === "page" ? "Close" : "Back"}</button>`)}<div class="s-body">
-      <h3 class="bp-camp">${esc(p.name)}</h3><p>${dates(trip)}, ${plural(trip.nights, "night", "nights")}</p>
+    Host.head({ title: "Packing", sub: `${p.shortName || p.name}, ${range(trip.start, trip.nights)}` });
+    put($("#bp-trip"), `<div class="s-body">
       <div class="bp-say" role="status">${say ? `<p>${esc(say)}</p>` : ""}</div>
       <div class="bp-wx"><p><b>${esc(w.label)}</b></p>${temps ? `<p>${temps}</p>` : ""}${FC && w.source !== "none" && w.source !== "typical" ? `<p>From the forecast saved ${when()}.</p>` : ""}</div>
       <details${($("#bp-trip details") || {}).open ? " open" : ""}><summary>${plural(trip.people, "person", "people")}, ${trip.dog ? "with a dog" : "no dog"}, ${trip.fire ? "campfire" : "no campfire"}, ${trip.type}</summary>
@@ -291,7 +291,7 @@ if (typeof document !== "undefined") (() => {
         <label class="bp-f">How you sleep<select data-pack="sleeper">${[["unsure", "Not sure"], ["cold", "Cold"], ["average", "Average"], ["warm", "Warm"]].map(([x, l]) => `<option value="${x}"${(data.settings.sleeper || "unsure") === x ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         ${trip.dog ? `<label class="bp-f">Dog's weight, in pounds<input data-pack="dogWeightLb" type="number" inputmode="decimal" min="1" max="250" value="${esc(data.settings.dogWeightLb ?? "")}" placeholder="60 if left blank" autocomplete="off"></label>` : ""}
         <p class="bp-hint">Your sleep setting and dog's weight are used for every list and stay on this phone.</p></details>
-      ${data.gear.length ? "" : `<p class="bp-note">My Gear is empty, so everything shows as missing. <button class="bp-link" data-bp="home">Add your gear</button></p>`}
+      ${data.gear.length ? "" : `<p class="bp-note">My Gear is empty, so everything shows as missing. <button class="bp-link" data-do="gear">Add your gear</button></p>`}
       <h3>Bring <small>${packed} of ${v.bring.length} packed</small></h3><div>${v.bring.map(b => rowHTML(b, "bring")).join("")}</div>
       <label class="bp-f">Add something else<input id="bp-own" type="text" maxlength="100" autocomplete="off" enterkeyhint="done"></label><button class="bp-wide" data-bp="pack-add">Add to this list</button>
       <h3>Missing <small>${v.essentialsLeft ? plural(v.essentialsLeft, "essential", "essentials") + " to get" : "no essentials to get"}</small></h3>
@@ -332,7 +332,7 @@ if (typeof document !== "undefined") (() => {
   const day = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   function home(focus) {
     const n = data.gear.length, last = data.backup && data.backup.at;
-    show(head("My Gear", n ? items(n) + (!last ? ", not backed up" : Gear.needsBackup(data) ? ", changed since backup" : "") : "", '<button class="close" data-close>Close</button>') + body(`${problem ? `<p class="bp-problem" role="alert">${esc(problem)}</p>` : ""}${status()}
+    show({ title: "Gear", sub: n ? items(n) + (!last ? ", not backed up" : Gear.needsBackup(data) ? ", changed since backup" : "") : "" }, body(`${problem ? `<p class="bp-problem" role="alert">${esc(problem)}</p>` : ""}${status()}
       <div class="bp-two"><button class="m" data-bp="add">Add an item</button><button data-bp="quick">Quick checklist</button></div>
       ${lists.trips.length ? listsHTML() : ""}
       ${n ? `<label class="bp-f">Search<input type="search" id="bp-q" value="${esc(query)}" autocomplete="off" enterkeyhint="search"></label>` : ""}
@@ -345,7 +345,7 @@ if (typeof document !== "undefined") (() => {
       ${Gear.previous(disk) ? '<button class="bp-link" data-bp="previous">Put back the gear I had before the last import</button>' : ""}</section>`), focus);
     message = "";
   }
-  const goHome = focus => { const y = keepScroll; home(focus); if (!focus) $("#sheet").scrollTop = message ? 0 : y; };
+  const goHome = focus => { const y = message ? 0 : keepScroll; home(focus); if (!focus) scroll(y); };
 
   /* Adding and editing */
   const select = (id, value, options, blank) => `<select id="${id}">${blank == null ? "" : `<option value="">${blank}</option>`}${options.map(([v, t]) => `<option value="${esc(v)}" ${String(value) === String(v) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
@@ -361,7 +361,7 @@ if (typeof document !== "undefined") (() => {
   const kindHint = () => { const k = Backpack.kindOf(draft); return k ? "" : "Backpack can't tell what this is, so it won't count for a trip unless you choose it here or turn on Always bring."; };
   function form(focus) {
     const old = data.gear.some(i => i.id === draft.id), more = old || draft.openMore;
-    show(head(old ? "Edit item" : "Add an item", "", '<button class="close" data-bp="cancel">Cancel</button>') + body(`${status()}
+    show({ title: old ? "Edit item" : "Add an item", act: "cancel", label: "Cancel" }, body(`${status()}
       ${field("bp-name", "Name", `<input id="bp-name" type="text" value="${esc(draft.name)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="100">`)}
       ${field("bp-category", "Category", select("bp-category", draft.category, Gear.CATEGORIES.map(c => [c, CATEGORY(c)]), "Choose one"))}
       <details id="bp-more" ${more ? "open" : ""}><summary>More details (optional)</summary>
@@ -404,7 +404,7 @@ if (typeof document !== "undefined") (() => {
   const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7" fill="none" stroke="currentColor" stroke-width="3.400"/></svg>';
   function quick() {
     const have = Gear.owned(data);
-    show(head("Quick checklist", "Tap what you own.", '<button class="close" data-bp="home">Done</button>') + body(`${status()}${Gear.CATEGORIES.map(c => { const list = Backpack.KINDS.filter(k => k.category === c); return list.length ? `<h3>${CATEGORY(c)}</h3>${list.map(k => `<button class="bp-tick ${have.has(k.id) ? "done" : ""}" role="checkbox" aria-checked="${have.has(k.id)}" data-bp="tick" data-kind="${k.id}"><span class="tick">${TICK}</span>${k.label}</button>`).join("")}` : ""; }).join("")}<p class="bp-hint">Add ratings, sizes and notes later from My Gear. A sleeping bag's rating matters most.</p><div class="bp-do"><button class="m" data-bp="home">Done</button></div>`));
+    show({ title: "Quick checklist", sub: "Tap what you own", act: "home", label: "Done" }, body(`${status()}${Gear.CATEGORIES.map(c => { const list = Backpack.KINDS.filter(k => k.category === c); return list.length ? `<h3>${CATEGORY(c)}</h3>${list.map(k => `<button class="bp-tick ${have.has(k.id) ? "done" : ""}" role="checkbox" aria-checked="${have.has(k.id)}" data-bp="tick" data-kind="${k.id}"><span class="tick">${TICK}</span>${k.label}</button>`).join("")}` : ""; }).join("")}<p class="bp-hint">Add ratings, sizes and notes later from My Gear. A sleeping bag's rating matters most.</p><div class="bp-do"><button class="m" data-bp="home">Done</button></div>`));
     message = "";
   }
   function tick(b) {
@@ -440,16 +440,13 @@ if (typeof document !== "undefined") (() => {
     if (r.problem) { message = r.problem; return goHome(); }
     incoming = r.data; const m = Gear.merge(data, r.data), n = r.data.gear.length;
     if (!data.gear.length) { undo = null; return bring(r.data, `${items(n)} brought in.`); }
-    show(head("Bring in a backup", `${items(n)}${r.savedAt ? ", saved " + day(r.savedAt) : ""}`, '<button class="close" data-bp="home">Cancel</button>') + body(`<ul class="bp-names">${r.data.gear.slice(0, 12).map(i => `<li>${esc(i.name)}</li>`).join("")}${n > 12 ? `<li>and ${n - 12} more</li>` : ""}</ul>
+    show({ title: "Bring in a backup", sub: `${items(n)}${r.savedAt ? ", saved " + day(r.savedAt) : ""}`, act: "home", label: "Cancel" }, body(`<ul class="bp-names">${r.data.gear.slice(0, 12).map(i => `<li>${esc(i.name)}</li>`).join("")}${n > 12 ? `<li>and ${n - 12} more</li>` : ""}</ul>
       <div class="bp-pick"><button class="m" data-bp="merge">Add to my gear<small>${m.added ? `Adds ${items(m.added)}.` : "You already have all of it."} Keeps everything you have now.</small></button><button data-bp="replace">Replace my gear<small>Swaps your ${items(data.gear.length)} for these ${n}. You can put your old gear back afterward.</small></button></div>`));
   }
   function bring(next, done) { message = !locked && Gear.replaceAll(disk, next) ? done : locked ? problem : "This phone wouldn't save that, so nothing was changed."; incoming = null; undo = null; const keep = problem; refresh(); problem = locked ? keep : ""; goHome(); }
 
   const act = {
-    open() { query = ""; message = ""; undo = null; problem = ""; keepScroll = 0; refresh(); problem = loadLists() || problem; home(); },
-    pack(b) { openList(Trips.start({ camp: b.dataset.id, start: S.start, nights: S.nights, dog: S.dog, fire: S.fire }), $("#sheet").open ? "camp" : "page"); },
-    reopen(b) { const t = Trips.find(lists, b.dataset.camp, b.dataset.day); if (t) { keepScroll = $("#sheet").scrollTop; openList(t, "home"); } },
-    "pack-back"() { if (back === "camp") openPlace(trip.camp, "todo"); else if (back === "home") goHome(); else closeSheet(); },
+    reopen(b) { const t = Trips.find(lists, b.dataset.camp, b.dataset.day); if (t) Host.push("pack", { camp: t.camp, start: t.start, nights: t.nights, dog: t.dog, fire: t.fire }); },
     "pack-tick"(b) { change(b, r => ({ done: r.done ? 0 : r.qty })); },
     "pack-edit"(b) { editing = editing === b.dataset.id ? "" : b.dataset.id; drawList(); },
     "pack-less"(b) { change(b, r => ({ qty: Math.max(1, r.qty - 1) })); }, "pack-more"(b) { change(b, r => ({ qty: r.qty + 1 })); },
@@ -457,10 +454,10 @@ if (typeof document !== "undefined") (() => {
     "pack-people"(b) { saveList({ ...trip, people: Math.min(20, Math.max(1, trip.people + +b.dataset.value)) }); drawList(); },
     "pack-set"(b) { const x = b.dataset.value; saveList({ ...trip, [b.dataset.key]: x === "true" ? true : x === "false" ? false : x }); drawList(); },
     "pack-add"() { addOwn(); },
-    "pack-clear"(b) { if (b.dataset.sure) { const all = Trips.drop(lists, trip.camp, trip.start); if (!listsLocked && Trips.write(disk, all)) { lists = all; trip = { ...trip, marks: {} }; say = "Started over."; } else say = "This phone wouldn't save that, so nothing was changed."; drawList(); $("#sheet").scrollTop = 0; } else { b.dataset.sure = 1; b.textContent = "Clear all your changes and checkmarks?"; } },
+    "pack-clear"(b) { if (b.dataset.sure) { const all = Trips.drop(lists, trip.camp, trip.start); if (!listsLocked && Trips.write(disk, all)) { lists = all; trip = { ...trip, marks: {} }; say = "Started over."; } else say = "This phone wouldn't save that, so nothing was changed."; drawList(); scroll(0); } else { b.dataset.sure = 1; b.textContent = "Clear all your changes and checkmarks?"; } },
     home() { goHome(); }, cancel() { draft = null; goHome(); }, quick() { keepScroll = 0; quick(); },
-    add() { keepScroll = $("#sheet").scrollTop; undo = null; start(); },
-    edit(b) { const i = data.gear.find(x => x.id === b.dataset.id); if (i) { keepScroll = $("#sheet").scrollTop; undo = null; start(i); } },
+    add() { keepScroll = Host.page().scrollTop; undo = null; start(); },
+    edit(b) { const i = data.gear.find(x => x.id === b.dataset.id); if (i) { keepScroll = Host.page().scrollTop; undo = null; start(i); } },
     save() { submit(false); }, "save-more"() { submit(true); },
     delete() { const r = Gear.remove(data, draft.id); if (commit(r.data)) { undo = r.undo; message = `${r.undo.item.name} deleted.`; } draft = null; goHome(); },
     undo() { const u = undo; undo = null; if (u && commit(Gear.putBack(data, u))) message = `${u.item.name} is back.`; goHome(); },
@@ -472,6 +469,32 @@ if (typeof document !== "undefined") (() => {
     replace() { bring(incoming, `Replaced with ${items(incoming.gear.length)}.`); },
     previous() { const ok = !locked && Gear.restorePrevious(disk); refresh(); message = ok ? "Your earlier gear is back." : "This phone wouldn't save that, so nothing was changed."; undo = null; goHome(); },
   };
+  /* What Good Dirt's own pages need from here */
+  Object.assign(Host, {
+    ready: true,
+    // The gear page. Coming back to it keeps a half-filled form.
+    gear(t) {
+      if (t.ready && draft) return;
+      if (!t.ready) { query = ""; message = ""; undo = null; draft = null; problem = ""; keepScroll = t.y || 0; } else keepScroll = t.y || 0;
+      refresh(); problem = loadLists() || problem; goHome();
+    },
+    pack(t) { openList(Trips.start(t.arg)); },
+    packAgain() { drawList(); },
+    gearLine() { refresh(); const n = data.gear.length; return !n ? "Nothing added yet" : items(n) + (!data.backup || !data.backup.at ? ", not backed up" : Gear.needsBackup(data) ? ", changed since backup" : ", backed up"); },
+    // How far along one trip's list is, for My trip
+    packed(t) {
+      refresh(); loadLists();
+      const now = { ...(Trips.find(lists, t.camp, t.start) || Trips.start(t)), nights: t.nights };
+      const v = Trips.view(Backpack.plan(Trips.build({ weather, rule, ruleOK, snowNear, addDays }, { data: DATA, fc: FC, today: TODAY }, now), data.gear, data.settings), now, data.gear);
+      return { done: v.bring.filter(b => b.done).length, of: v.bring.length, missing: v.essentialsLeft };
+    },
+    // A saved list goes along when its trip's dates change, unless there's already one for the new dates
+    move(camp, from, to, nights) {
+      loadLists(); const had = Trips.find(lists, camp, from); if (!had || listsLocked) return;
+      if (from !== to && Trips.find(lists, camp, to)) return;
+      const all = Trips.put(from === to ? lists : Trips.drop(lists, camp, from), { ...had, start: to, nights }); if (Trips.write(disk, all)) lists = all;
+    },
+  });
   const press = b => b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
   document.addEventListener("click", e => { const b = e.target.closest("[data-bp]"); if (b && act[b.dataset.bp]) act[b.dataset.bp](b); });
   document.addEventListener("input", e => {

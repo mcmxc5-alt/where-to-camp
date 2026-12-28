@@ -12,6 +12,8 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 4. Private working preview for the owner to try on an iPhone. **Done. The owner tried it and approved it.**
 5. Launch, with a way to roll back. **Approved by the owner on 2026-12-27. Includes the canvas landscape and the "Before you go" list.**
 
+6. The Blend layout, picked by the owner on 2026-12-28 after a design review of five layouts. **Built on this branch with the packing list (pull request 6) included. Waiting for the owner to try the private preview. Not live.**
+
 ## Who owns what
 | Work | Owner |
 |---|---|
@@ -44,6 +46,17 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 - New phone storage keys: `todo` (ticked checklist items) and `flatScene` (the landscape switch).
 - Backpack's phone storage keys: `backpack` (gear and settings), `backpackPrevious` (gear before the last import) and `backpackUnreadable` (a copy kept if saved gear can't be read). `backpackTrips` holds packing lists, and `backpackTripsUnreadable` a copy kept if they can't be read. Plan: `docs/backpack-plan.md`.
 - iPhone top blur: iOS 26 and later blur the page under the clock unless the top of the page is a fixed, full-width bar in one solid color. `#top` is that bar, so keep it opaque and unfiltered. Don't add the `black-translucent` status bar style. Background: https://github.com/rexdotsh/ios-pwa-top-blur
+
+### The Blend layout (2026-12-28)
+- Three places in the bottom bar. Camps compares camps (Drive, 2 weeks, Compare). My trip is about one planned trip. My stuff is true on every trip (gear, permit, usual limits, about). A new feature goes in one of these three, never as a new button on the first screen.
+- The canvas landscape stays, at the top of Camps, 200 px tall (160 on short phones). `H` sets the height and `V` in `Scene` scales the drawing. My trip shows a still of it.
+- `trip` is the new phone storage key for the planned trip: camp, dates, its own limits and plan B. The search keeps its own dates and limits. `resume` remembers where you were for 30 minutes. After that, a planned trip opens first, and the camps otherwise.
+- Ticks and the packing list move with a trip's dates, unless the new dates already have their own. After the last day the trip says it's over and stops opening first.
+- Pages are drawn by `PAGES`, opened with `push()` and closed with `pop()`. Backpack draws into them through `Host`. Only Backpack's `packed()` numbers are read outside its own pages.
+- `service-worker.js` saves and serves the files as one matched set. A late update waits for the next opening. Any new file must be added to `FILES`.
+- If Open-Meteo refuses the sun and steady wind numbers, the forecast loads without them.
+- "Works" replaced "Fits" on screen. Gone from the old layout: the drive limit's line on the landscape, the skyline over the 2 weeks grid, and the short one-limit panel. The moon moved into Weather.
+- Rollback: revert the merge. The old version reads the same storage keys and ignores `trip` and `resume`.
 
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.

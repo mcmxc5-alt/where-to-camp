@@ -238,4 +238,4 @@ test("Good Dirt asks for UV and steady wind, and saves them", () => {
   assert.match(page, /uv_index_max/); assert.match(page, /wind_speed_10m_max/);
   assert.match(page, /uv:d\.uv_index_max/); assert.match(page, /wind:d\.wind_speed_10m_max/);
 });
-test("the camp checklist opens the packing list", () => assert.match(page, /data-bp="pack"/));
+test("My trip opens the packing list", () => assert.match(page, /push\("pack"/));
