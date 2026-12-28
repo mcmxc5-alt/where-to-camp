@@ -1,0 +1,1327 @@
+{
+ "checkedOn": "2026-12-27",
+ "gas": {
+  "pricePerGallon": 5.28,
+  "mpg": 29,
+  "note": "AAA's San Diego County average for December 17, 2026. 29 mpg is an assumed average for a Crosstrek."
+ },
+ "permitLink": "https://www.readyforwildfire.org/permits",
+ "sources": {
+  "abdsp": {
+   "name": "Anza-Borrego park page",
+   "url": "https://www.parks.ca.gov/?page_id=638"
+  },
+  "abdspRoads": {
+   "name": "Anza-Borrego road conditions",
+   "url": "https://www.parks.ca.gov/?page_id=30308"
+  },
+  "abdspDogs": {
+   "name": "Anza-Borrego dog page",
+   "url": "https://www.parks.ca.gov/?page_id=29292"
+  },
+  "abf": {
+   "name": "Anza-Borrego Foundation, the park's nonprofit partner",
+   "url": "https://theabf.org/about-anza-borrego-foundation/faq/"
+  },
+  "cuyamaca": {
+   "name": "Cuyamaca Rancho park page",
+   "url": "https://www.parks.ca.gov/?page_id=667"
+  },
+  "blmOffice": {
+   "name": "BLM El Centro office page",
+   "url": "https://www.blm.gov/office/el-centro-field-office"
+  },
+  "blmFire": {
+   "name": "BLM fire notice",
+   "url": "https://www.blm.gov/announcement/blm-lifts-seasonal-fire-and-target-shooting-restrictions-southern-california-0"
+  },
+  "cottonwood": {
+   "name": "BLM Cottonwood Campground page",
+   "url": "https://www.blm.gov/visit/cottonwood-campground"
+  },
+  "sanElijo": {
+   "name": "San Elijo park page",
+   "url": "https://www.parks.ca.gov/?page_id=662"
+  },
+  "sanElijoMap": {
+   "name": "San Elijo campground map",
+   "url": "https://www.parks.ca.gov/pages/662/files/SanElijoSBCampMap_11x17_092825_FINAL.pdf"
+  },
+  "abdspOrder": {
+   "name": "Park camping order 940-005-14",
+   "url": "https://www.parks.ca.gov/pages/638/files/ABDSP%202019%20CDD%20Active%20Orders.pdf"
+  },
+  "permit": {
+   "name": "California Campfire Permit wording",
+   "url": "https://www.readyforwildfire.org/permits"
+  }
+ },
+ "sharedRules": {
+  "abdspClosure": {
+   "source": "abdsp",
+   "state": "open",
+   "confirms": true,
+   "written": null,
+   "lastCheck": "2026-12-27",
+   "result": "ok",
+   "quote": "Coyote Canyon Road Closed 5.2 Miles Ahead at 3rd Crossing.",
+   "meaning": "The park's page lists no closure for this camp.",
+   "short": "None listed",
+   "hideQuote": true
+  },
+  "abdspFire": {
+   "source": "abdsp",
+   "state": "unknown",
+   "confirms": false,
+   "written": null,
+   "lastCheck": "2026-12-27",
+   "result": "ok",
+   "quote": "For current fire restrictions please call 760-767-4037",
+   "meaning": "Today's status is by phone only. When fires are allowed, they must be in a metal container with a bottom and sides. During restrictions, open fires are banned at backcountry camps.",
+   "ask": "Are campfires and camp stoves allowed on my dates?",
+   "phone": "760-767-4037"
+  },
+  "abdspFee": {
+   "source": "abf",
+   "confirms": true,
+   "min": 0,
+   "max": 0,
+   "entry": 0,
+   "written": null,
+   "lastCheck": "2026-12-27",
+   "result": "ok",
+   "quote": "Primitive campgrounds are designated first-come, first-served camping areas that offer few if any amenities. Camping is free."
+  },
+  "abdspRoadside": {
+   "source": "abdspOrder",
+   "confirms": true,
+   "written": null,
+   "lastCheck": "2026-12-27",
+   "result": "ok",
+   "quote": "Along the park's designated dirt roads where vehicles must be parked no more than one (1) car length off a given road",
+   "meaning": "Roadside camping is allowed, except where \"No Camping\" signs are posted.",
+   "short": "Roadside, within one car length of the road"
+  },
+  "abdspCamp": {
+   "source": "abdspOrder",
+   "confirms": true,
+   "written": null,
+   "lastCheck": "2026-12-27",
+   "result": "ok",
+   "quote": "In the park's eight (8) designated primitive camps as listed on the park map",
+   "meaning": "This is one of the eight camps listed.",
+   "short": "Official primitive camp"
+  }
+ },
+ "places": [
+  {
+   "id": "blair-valley",
+   "scene": "desert",
+   "name": "Blair Valley",
+   "area": "Anza-Borrego Desert",
+   "type": "Desert",
+   "agency": "California State Parks",
+   "how": "Primitive camping off County Road S2",
+   "lat": 33.03763,
+   "lon": -116.40956,
+   "elevationFt": 2556,
+   "driveMin": 107,
+   "miles": 75,
+   "typicalHigh": [
+    59,
+    61,
+    65,
+    74,
+    80,
+    93,
+    98,
+    97,
+    89,
+    80,
+    68,
+    61
+   ],
+   "typicalLow": [
+    42,
+    43,
+    45,
+    52,
+    56,
+    66,
+    73,
+    73,
+    66,
+    58,
+    49,
+    44
+   ],
+   "why": "Free desert camping on open ground, under two hours away.",
+   "catch": "No reserved sites, so arrive with a backup in mind.",
+   "roadLabel": "dirt",
+   "road": {
+    "source": "abdspRoads",
+    "confirms": true,
+    "written": "2026-10-30",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "First ½ mile of camps ok for 2WD, then sandy.",
+    "meaning": "Stay in the first half mile. It gets sandy after that.",
+    "short": "Dirt. OK for 2WD in the first half mile"
+   },
+   "closure": "abdspClosure",
+   "fire": "abdspFire",
+   "fee": "abdspFee",
+   "dog": {
+    "source": "abdspDogs",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Dogs are allowed in the following campgrounds: … Blair Valley Camp",
+    "meaning": "Leash of 6 feet or less. Not allowed on trails or in the backcountry.",
+    "short": "OK at camp, on a leash up to 6 feet"
+   },
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "seasons": "Usually too hot from June to September.",
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Morteros and Pictograph trails (no dogs), Julian",
+   "pros": [
+    "Free",
+    "Road report dated within the last few months"
+   ],
+   "cons": [
+    "First come, first served",
+    "Few amenities"
+   ],
+   "office": "Anza-Borrego Desert State Park",
+   "phone": "760-767-4205",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=638",
+   "roadUrl": "https://www.parks.ca.gov/?page_id=30308",
+   "camp": "abdspCamp",
+   "camper": {
+    "items": [
+     "Cell: Verizon and AT&T reported by many in 2025, varying by site",
+     "Wind: open valley floor, so tuck in beside brush or a low rise",
+     "Toilet: vault toilet near the start of the road",
+     "Popular, so arrive by midday Saturday",
+     "Military aircraft overhead some nights"
+    ],
+    "sources": [
+     {
+      "name": "Campendium: Blair Valley",
+      "url": "https://maps.campendium.com/us/julian-ca/camping-rv/blair-valley-dispersed-camping"
+     }
+    ]
+   }
+  },
+  {
+   "id": "arroyo-salado",
+   "scene": "badlands",
+   "name": "Arroyo Salado",
+   "area": "Anza-Borrego Desert",
+   "type": "Desert",
+   "agency": "California State Parks",
+   "how": "Primitive camp off Highway S-22",
+   "lat": 33.27961,
+   "lon": -116.14759,
+   "elevationFt": 846,
+   "driveMin": 149,
+   "miles": 102,
+   "typicalHigh": [
+    65,
+    69,
+    74,
+    84,
+    90,
+    101,
+    107,
+    105,
+    97,
+    87,
+    75,
+    66
+   ],
+   "typicalLow": [
+    46,
+    48,
+    51,
+    58,
+    63,
+    74,
+    81,
+    80,
+    73,
+    62,
+    53,
+    47
+   ],
+   "why": "One of the warmer winter options, with badlands scenery, and free.",
+   "catch": "A long drive. Don't go past the camp: the sand gets soft.",
+   "roadLabel": "unknown",
+   "road": {
+    "source": "abdspRoads",
+    "confirms": false,
+    "written": "2026-10-30",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Soft sand starting at primitive camp, rocky, high clearance needed.",
+    "meaning": "This describes the road past the camp. Nothing current describes the stretch from the highway to the camp.",
+    "ask": "Is the road from S-22 to the Arroyo Salado camp okay for a Subaru Crosstrek?"
+   },
+   "closure": "abdspClosure",
+   "fire": "abdspFire",
+   "fee": "abdspFee",
+   "dog": {
+    "source": "abdspDogs",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Dogs are allowed in the following campgrounds: … Arroyo Salado Camp",
+    "meaning": "Leash of 6 feet or less. Not allowed on trails or in the backcountry.",
+    "short": "OK at camp, on a leash up to 6 feet"
+   },
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "seasons": "Usually too hot from May to September.",
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Borrego Badlands. Font's Point is close, but its road is deep sand",
+   "pros": [
+    "Free",
+    "Warmer than the higher camps in winter"
+   ],
+   "cons": [
+    "First come, first served",
+    "Few amenities"
+   ],
+   "office": "Anza-Borrego Desert State Park",
+   "phone": "760-767-4205",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=638",
+   "roadUrl": "https://www.parks.ca.gov/?page_id=30308",
+   "camp": "abdspCamp",
+   "camper": {
+    "items": [
+     "Cell: spotty",
+     "Wind: open wash that can blow sand, so face the car into the wind",
+     "Toilet: vault toilet",
+     "2WD cars and trailers reported reaching the camp",
+     "Some road noise from S-22, and it fills on weekends"
+    ],
+    "sources": [
+     {
+      "name": "Campendium: Arroyo Salado",
+      "url": "https://maps.campendium.com/us/borrego-springs-ca/nature/arroyo-salado-borrego-springs"
+     }
+    ]
+   }
+  },
+  {
+   "id": "paso-picacho",
+   "scene": "mountain",
+   "name": "Paso Picacho",
+   "area": "Cuyamaca Mountains",
+   "type": "Mountain",
+   "agency": "California State Parks",
+   "how": "Developed campground on Highway 79",
+   "lat": 32.95953,
+   "lon": -116.5796,
+   "elevationFt": 4876,
+   "driveMin": 61,
+   "miles": 49,
+   "typicalHigh": [
+    51,
+    52,
+    53,
+    61,
+    66,
+    78,
+    85,
+    84,
+    78,
+    70,
+    60,
+    54
+   ],
+   "typicalLow": [
+    35,
+    35,
+    36,
+    41,
+    44,
+    54,
+    62,
+    62,
+    57,
+    49,
+    42,
+    38
+   ],
+   "why": "Mountain camping about an hour away, with flush toilets and showers.",
+   "catch": "No reservations from December 1 to March 31, so arrive early.",
+   "roadLabel": "paved",
+   "road": {
+    "source": "cuyamaca",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "the park is on Highway 79, five miles north of I-8",
+    "meaning": "Reached by a paved highway, but the page has no date, so it doesn't meet your 12-month rule.",
+    "ask": "Is Highway 79 clear to Paso Picacho, and are chains needed?"
+   },
+   "closure": {
+    "source": "cuyamaca",
+    "state": "open",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "The park is currently Open with restrictions in services and/or facilities.",
+    "meaning": "The park is open with some limits. None are for this campground.",
+    "short": "None listed",
+    "hideQuote": true
+   },
+   "fire": {
+    "source": "cuyamaca",
+    "state": "unknown",
+    "confirms": false,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "For current fire restrictions, please call (760)767-4037",
+    "meaning": "Today's status is by phone only. When fires are allowed, use the provided fire rings only.",
+    "ask": "Are campfires and camp stoves allowed on my dates?",
+    "phone": "760-767-4037"
+   },
+   "fee": {
+    "source": "cuyamaca",
+    "confirms": true,
+    "min": 40,
+    "max": 40,
+    "entry": 0,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Standard Campsite Fee: CS 1-85 = $40 per night"
+   },
+   "dog": {
+    "source": "cuyamaca",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Yes: Dogs allowed in the campgrounds and on designated paved park roads.",
+    "meaning": "Must be leashed and attended. Not allowed on trails.",
+    "short": "OK in the campground, leashed"
+   },
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "seasons": "Winter nights are often near freezing.",
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Stonewall Peak and Cuyamaca Peak trails (no dogs), Lake Cuyamaca, Julian",
+   "pros": [
+    "Flush toilets and pay showers",
+    "Water, table and fire ring"
+   ],
+   "cons": [
+    "Dogs aren't allowed on trails",
+    "Can be cold or icy"
+   ],
+   "office": "Cuyamaca Rancho State Park",
+   "phone": "760-765-3020",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=667",
+   "roadUrl": null
+  },
+  {
+   "id": "cottonwood",
+   "scene": "oaks",
+   "name": "Cottonwood Campground",
+   "shortName": "Cottonwood",
+   "area": "McCain Valley",
+   "type": "Mountain",
+   "agency": "Bureau of Land Management",
+   "how": "Developed campground on McCain Valley Road",
+   "lat": 32.8002,
+   "lon": -116.33826,
+   "elevationFt": 4321,
+   "driveMin": 110,
+   "miles": 78,
+   "driveNote": "Estimated. The last 10 miles are on McCain Valley Road, and mapping data disagrees about how slow it is.",
+   "typicalHigh": [
+    53,
+    55,
+    57,
+    67,
+    72,
+    85,
+    91,
+    89,
+    82,
+    73,
+    63,
+    56
+   ],
+   "typicalLow": [
+    38,
+    38,
+    39,
+    45,
+    49,
+    60,
+    68,
+    67,
+    61,
+    54,
+    46,
+    41
+   ],
+   "why": "A $6 campground among live oaks, with a written, dated fire status.",
+   "catch": "No cell service and no running water. The campground's inner road sometimes washes out.",
+   "roadLabel": "unknown",
+   "road": {
+    "source": "cottonwood",
+    "confirms": false,
+    "written": "2025-02-01",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "the road that connects the campsites to the toilets sometimes gets washed out by the rain",
+    "meaning": "Nothing describes the surface of McCain Valley Road, and the page is from February 2025.",
+    "ask": "Is McCain Valley Road okay for a Subaru Crosstrek all the way to Cottonwood?"
+   },
+   "closure": {
+    "source": "blmOffice",
+    "state": "open",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Osborne Overlook closed to overnight camping on select holiday weekends",
+    "meaning": "The BLM office's notices don't name this campground, but no page says it's open today.",
+    "short": "None listed",
+    "hideQuote": true
+   },
+   "fire": {
+    "source": "blmFire",
+    "state": "allowed",
+    "confirms": true,
+    "written": "2026-11-17",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "has lifted seasonal fire restrictions, effective Oct. 29",
+    "meaning": "Campfires are suspended during Red Flag Warnings and Fire Weather Watches.",
+    "phone": "760-337-4400",
+    "short": "Allowed, except during Red Flag Warnings and Fire Weather Watches"
+   },
+   "fee": {
+    "source": "cottonwood",
+    "confirms": true,
+    "min": 6,
+    "max": 6,
+    "entry": 0,
+    "written": "2025-02-01",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "A $6.00 per campsite fee is required for camping at all BLM campsites."
+   },
+   "dog": {
+    "source": "cottonwood",
+    "state": "unknown",
+    "confirms": false,
+    "written": "2025-02-01",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": null,
+    "meaning": "The page doesn't mention dogs.",
+    "ask": "Are dogs allowed at the campsites?"
+   },
+   "permit": {
+    "needed": "unknown",
+    "coversStove": true,
+    "source": "cottonwood",
+    "quote": "A campfire permit may be required.",
+    "meaning": "The California permit covers BLM land and counts camp stoves too. BLM requires one outside developed campgrounds. This campground has developed sites, so ask.",
+    "covered": true
+   },
+   "seasons": "Winter can drop below freezing, with occasional snow.",
+   "cell": "None",
+   "wind": "Unknown",
+   "nearby": "Pepperwood Trail and Sombrero Peak Trail",
+   "pros": [
+    "Cheap",
+    "Fire rings, tables and vault toilets"
+   ],
+   "cons": [
+    "No running water",
+    "First come, first served"
+   ],
+   "office": "BLM El Centro Field Office",
+   "phone": "760-337-4400",
+   "alertsUrl": "https://www.blm.gov/office/el-centro-field-office",
+   "roadUrl": null
+  },
+  {
+   "id": "san-elijo",
+   "scene": "coast",
+   "name": "San Elijo State Beach",
+   "shortName": "San Elijo",
+   "area": "Cardiff",
+   "type": "Coast",
+   "agency": "California State Parks",
+   "how": "Developed campground on Coast Highway 101",
+   "lat": 33.0225,
+   "lon": -117.2864,
+   "elevationFt": null,
+   "driveMin": 34,
+   "miles": 26,
+   "typicalHigh": [
+    63,
+    64,
+    63,
+    66,
+    67,
+    71,
+    75,
+    77,
+    76,
+    74,
+    69,
+    64
+   ],
+   "typicalLow": [
+    48,
+    48,
+    51,
+    54,
+    58,
+    61,
+    65,
+    66,
+    65,
+    60,
+    53,
+    49
+   ],
+   "why": "The closest and mildest option, above the beach.",
+   "catch": "The most expensive option, and dogs can't go on the beach.",
+   "roadLabel": "paved",
+   "road": {
+    "source": "sanElijo",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "extends along Coast Highway 101",
+    "meaning": "Reached by a paved highway, but the page has no date, so it doesn't meet your 12-month rule.",
+    "ask": "Is the campground entrance open as normal?"
+   },
+   "closure": {
+    "source": "sanElijo",
+    "state": "unknown",
+    "confirms": false,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": null,
+    "meaning": "The Current Restrictions box was empty. That could mean no restrictions, or that nothing loaded.",
+    "ask": "Is the campground open on my dates?"
+   },
+   "fire": {
+    "source": "sanElijoMap",
+    "state": "unknown",
+    "confirms": false,
+    "written": "2025-09-28",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Wood fires are allowed only in campground fire rings.",
+    "meaning": "This is the standing rule. It doesn't give today's fire status.",
+    "ask": "Are campfires allowed on my dates?"
+   },
+   "fee": {
+    "source": "sanElijoMap",
+    "confirms": true,
+    "min": 50,
+    "max": 95,
+    "entry": 0,
+    "written": "2025-09-28",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "INLAND CAMPSITE $50 … OCEAN HOOKUP $95",
+    "meaning": "Any booking fee isn't included."
+   },
+   "dog": {
+    "source": "sanElijo",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Yes: Dogs allowed only in campground. Dogs not allowed on beach.",
+    "short": "OK in the campground, not on the beach"
+   },
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "seasons": "Mild all year.",
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Beach, surfing, reef, camp store",
+   "pros": [
+    "Showers and drinking water",
+    "Short drive"
+   ],
+   "cons": [
+    "Dogs aren't allowed on the beach",
+    "Popular, so weekends can fill"
+   ],
+   "office": "San Elijo State Beach",
+   "phone": "760-753-5091",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=662",
+   "roadUrl": null
+  },
+  {
+   "id": "culp-valley",
+   "area": "Anza-Borrego Desert",
+   "type": "Desert",
+   "agency": "California State Parks",
+   "lat": 33.22302,
+   "lon": -116.45515,
+   "driveMin": 111,
+   "miles": 76,
+   "elevationFt": 3330,
+   "typicalHigh": [
+    56,
+    58,
+    61,
+    71,
+    77,
+    89,
+    95,
+    94,
+    86,
+    77,
+    66,
+    58
+   ],
+   "typicalLow": [
+    41,
+    42,
+    43,
+    49,
+    52,
+    63,
+    71,
+    70,
+    64,
+    57,
+    49,
+    43
+   ],
+   "roadLabel": "dirt",
+   "closure": "abdspClosure",
+   "fire": "abdspFire",
+   "fee": "abdspFee",
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Borrego Springs and the visitor center",
+   "office": "Anza-Borrego Desert State Park",
+   "phone": "760-767-4205",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=638",
+   "roadUrl": "https://www.parks.ca.gov/?page_id=30308",
+   "name": "Culp Valley",
+   "scene": "desert",
+   "how": "Primitive camp off Highway S-22, on the Montezuma grade",
+   "camp": "abdspCamp",
+   "why": "High desert camp that stays cooler, with big views over Borrego Valley.",
+   "catch": "Pick a site near the entrance. The upper road is rutted.",
+   "road": {
+    "source": "abdspRoads",
+    "confirms": true,
+    "written": "2026-10-30",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Upper road is rutted, lower OK",
+    "meaning": "Rated good and OK for 2WD.",
+    "short": "Dirt. Lower road OK, upper road rutted"
+   },
+   "dog": {
+    "source": "abdspDogs",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Dogs are allowed in the following campgrounds: … Culp Valley Camp",
+    "meaning": "Leash of 6 feet or less. Not allowed on trails or in the backcountry.",
+    "short": "OK at camp, on a leash up to 6 feet"
+   },
+   "seasons": "Cooler than the low desert, but still hot in summer.",
+   "pros": [
+    "Free",
+    "Good road rating"
+   ],
+   "cons": [
+    "First come, first served",
+    "Colder than the low desert"
+   ],
+   "camper": {
+    "items": [
+     "Cell: weak to none",
+     "Wind: often very windy at night. Sites between boulders are calmer",
+     "Toilet: vault toilet",
+     "One camper reported 28°F on a December night",
+     "Reports of late-night parties on weekends"
+    ],
+    "sources": [
+     {
+      "name": "Campendium: Culp Valley",
+      "url": "https://maps.campendium.com/us/borrego-springs-ca/nature/culp-valley-campground"
+     },
+     {
+      "name": "Hikespeak: Culp Valley",
+      "url": "https://www.hikespeak.com/?p=31498"
+     }
+    ]
+   }
+  },
+  {
+   "id": "mountain-palm-springs",
+   "area": "Anza-Borrego Desert",
+   "type": "Desert",
+   "agency": "California State Parks",
+   "lat": 32.86273,
+   "lon": -116.21621,
+   "driveMin": 122,
+   "miles": 104,
+   "elevationFt": 761,
+   "typicalHigh": [
+    65,
+    68,
+    73,
+    84,
+    89,
+    101,
+    107,
+    105,
+    97,
+    86,
+    74,
+    66
+   ],
+   "typicalLow": [
+    48,
+    50,
+    53,
+    60,
+    65,
+    75,
+    83,
+    82,
+    75,
+    65,
+    56,
+    50
+   ],
+   "roadLabel": "dirt",
+   "closure": "abdspClosure",
+   "fire": "abdspFire",
+   "fee": "abdspFee",
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Palm grove trails (no dogs)",
+   "office": "Anza-Borrego Desert State Park",
+   "phone": "760-767-4205",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=638",
+   "roadUrl": "https://www.parks.ca.gov/?page_id=30308",
+   "name": "Mountain Palm Springs",
+   "shortName": "Mtn. Palm Springs",
+   "scene": "desert",
+   "how": "Primitive camp off County Road S2, in the south of the park",
+   "camp": "abdspCamp",
+   "why": "One of the warmer winter options, close to native palm groves.",
+   "catch": "A sandy road in, and far from town.",
+   "road": {
+    "source": "abdspRoads",
+    "confirms": true,
+    "written": "2026-10-30",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Sandy.",
+    "meaning": "Rated good and OK for 2WD.",
+    "short": "Dirt. Sandy, OK for 2WD"
+   },
+   "dog": {
+    "source": "abdspDogs",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Dogs are allowed in the following campgrounds: … Mt. Palm Springs Camp",
+    "meaning": "Leash of 6 feet or less. Not allowed on trails or in the backcountry.",
+    "short": "OK at camp, on a leash up to 6 feet"
+   },
+   "seasons": "Usually too hot from May to September.",
+   "pros": [
+    "Free",
+    "Good road rating"
+   ],
+   "cons": [
+    "First come, first served",
+    "Sandy road"
+   ],
+   "camper": {
+    "items": [
+     "Toilet: vault toilet, no water",
+     "One camper would worry about the sand road in a sedan",
+     "One review mentions paying by envelope, but the park's partner says primitive camps are free. Bring some cash"
+    ],
+    "sources": [
+     {
+      "name": "The Dyrt: Mountain Palm Springs",
+      "url": "https://thedyrt.com/camping/california/mountain-palm-springs-campground"
+     }
+    ]
+   }
+  },
+  {
+   "id": "coyote-canyon",
+   "area": "Anza-Borrego Desert",
+   "type": "Desert",
+   "agency": "California State Parks",
+   "lat": 33.35895,
+   "lon": -116.39204,
+   "driveMin": 152,
+   "miles": 94,
+   "elevationFt": 1014,
+   "typicalHigh": [
+    64,
+    68,
+    72,
+    83,
+    88,
+    100,
+    105,
+    104,
+    96,
+    86,
+    74,
+    66
+   ],
+   "typicalLow": [
+    48,
+    49,
+    51,
+    58,
+    63,
+    74,
+    81,
+    80,
+    73,
+    63,
+    55,
+    49
+   ],
+   "roadLabel": "dirt",
+   "closure": {
+    "source": "abdsp",
+    "state": "open",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Coyote Canyon closed to vehicle traffic at the Third crossing",
+    "meaning": "The closure is farther up the canyon than Desert Garden.",
+    "short": "Road closed farther up, at Third Crossing"
+   },
+   "fire": "abdspFire",
+   "fee": "abdspFee",
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Borrego Springs",
+   "office": "Anza-Borrego Desert State Park",
+   "phone": "760-767-4205",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=638",
+   "roadUrl": "https://www.parks.ca.gov/?page_id=30308",
+   "name": "Coyote Canyon",
+   "scene": "badlands",
+   "how": "Roadside camping on Coyote Canyon Road, up to Desert Garden",
+   "camp": "abdspRoadside",
+   "why": "Roadside desert camping with a remote feel, not far from Borrego Springs.",
+   "catch": "Stop at Desert Garden. The road needs 4WD after that, then closes.",
+   "road": {
+    "source": "abdspRoads",
+    "confirms": true,
+    "written": "2026-10-30",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "To Desert Garden",
+    "meaning": "Marked OK for 2WD up to here. The report doesn't rate its condition as good or poor.",
+    "short": "Dirt. OK for 2WD to Desert Garden"
+   },
+   "dog": {
+    "source": "abdspDogs",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "The following is a list of designated dirt roads dogs are allowed on: … Coyote Canyon Rd",
+    "meaning": "Stay beside the road. Overnight, your dog must be in the tent or car. Not allowed on trails or in the backcountry.",
+    "short": "OK beside the road. In the tent or car overnight"
+   },
+   "seasons": "Usually too hot from May to September.",
+   "pros": [
+    "Free",
+    "Close to town supplies"
+   ],
+   "cons": [
+    "No toilet listed",
+    "No marked sites"
+   ],
+   "camper": {
+    "items": [
+     "Cell: no reports found",
+     "Wind: partly sheltered by canyon walls",
+     "Toilet: none, so bring wag bags",
+     "Fewer people than the main camps"
+    ],
+    "sources": [
+     {
+      "name": "The Dyrt: Coyote Canyon",
+      "url": "https://thedyrt.com/camping/california/coyote-canyon"
+     }
+    ]
+   }
+  },
+  {
+   "id": "mine-wash",
+   "area": "Anza-Borrego Desert",
+   "type": "Desert",
+   "agency": "California State Parks",
+   "lat": 33.13299,
+   "lon": -116.33398,
+   "driveMin": 113,
+   "miles": 79,
+   "elevationFt": 1243,
+   "typicalHigh": [
+    63,
+    67,
+    71,
+    81,
+    86,
+    98,
+    104,
+    103,
+    95,
+    85,
+    73,
+    65
+   ],
+   "typicalLow": [
+    46,
+    48,
+    50,
+    57,
+    61,
+    71,
+    79,
+    78,
+    71,
+    62,
+    53,
+    48
+   ],
+   "roadLabel": "dirt",
+   "closure": "abdspClosure",
+   "fire": "abdspFire",
+   "fee": "abdspFee",
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Kumeyaay village site with grinding holes",
+   "office": "Anza-Borrego Desert State Park",
+   "phone": "760-767-4205",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=638",
+   "roadUrl": "https://www.parks.ca.gov/?page_id=30308",
+   "name": "Mine Wash",
+   "scene": "badlands",
+   "how": "Roadside camping on Mine Wash Road, off Highway 78",
+   "camp": "abdspRoadside",
+   "why": "Free roadside camping just off Highway 78, near a historic village site.",
+   "catch": "Stay in the first half mile, and don't camp at or disturb the village site.",
+   "road": {
+    "source": "abdspRoads",
+    "confirms": true,
+    "written": "2026-10-30",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "First ½ mile ok for 2WD, mix of hard pack earth & rock.",
+    "meaning": "Rated good as far as the village site. Soft sand and rock after that.",
+    "short": "Dirt. OK for 2WD in the first half mile"
+   },
+   "dog": {
+    "source": "abdspDogs",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "The following is a list of designated dirt roads dogs are allowed on: … Mine Wash Rd",
+    "meaning": "Stay beside the road. Overnight, your dog must be in the tent or car. Not allowed on trails or in the backcountry.",
+    "short": "OK beside the road. In the tent or car overnight"
+   },
+   "seasons": "Usually too hot from May to September.",
+   "pros": [
+    "Free",
+    "Off the highway, with a good road rating"
+   ],
+   "cons": [
+    "No toilet listed",
+    "No marked sites"
+   ],
+   "camper": {
+    "items": [
+     "The sign on Highway 78 is small and easy to miss",
+     "Campsites are limited",
+     "This is from a 1999 article, so expect changes"
+    ],
+    "sources": [
+     {
+      "name": "San Diego Reader: Mine Wash",
+      "url": "https://www.sandiegoreader.com/news/1999/feb/04/mine-wash-anza-borrego-desert-state-park/"
+     }
+    ]
+   }
+  },
+  {
+   "id": "nude-wash",
+   "area": "Anza-Borrego Desert",
+   "type": "Desert",
+   "agency": "California State Parks",
+   "lat": 33.13954,
+   "lon": -116.28961,
+   "driveMin": 118,
+   "miles": 82,
+   "elevationFt": 938,
+   "typicalHigh": [
+    64,
+    68,
+    73,
+    83,
+    88,
+    100,
+    106,
+    104,
+    96,
+    86,
+    74,
+    66
+   ],
+   "typicalLow": [
+    47,
+    49,
+    52,
+    59,
+    63,
+    74,
+    81,
+    81,
+    74,
+    64,
+    55,
+    49
+   ],
+   "roadLabel": "dirt",
+   "closure": "abdspClosure",
+   "fire": "abdspFire",
+   "fee": "abdspFee",
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Unknown",
+   "office": "Anza-Borrego Desert State Park",
+   "phone": "760-767-4205",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=638",
+   "roadUrl": "https://www.parks.ca.gov/?page_id=30308",
+   "name": "Nude Wash",
+   "scene": "desert",
+   "how": "Roadside camping on Nude Wash Road, off Highway 78",
+   "camp": "abdspRoadside",
+   "why": "A short, free roadside spot just off Highway 78.",
+   "catch": "Soft sand, so stop where the ground is firm.",
+   "road": {
+    "source": "abdspRoads",
+    "confirms": true,
+    "written": "2026-10-30",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Soft sand.",
+    "meaning": "Rated good and OK for 2WD.",
+    "short": "Dirt. Soft sand, OK for 2WD"
+   },
+   "dog": {
+    "source": "abdspDogs",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "The following is a list of designated dirt roads dogs are allowed on: … Nude Wash Rd",
+    "meaning": "Stay beside the road. Overnight, your dog must be in the tent or car. Not allowed on trails or in the backcountry.",
+    "short": "OK beside the road. In the tent or car overnight"
+   },
+   "seasons": "Usually too hot from May to September.",
+   "pros": [
+    "Free",
+    "Off the highway, with a good road rating"
+   ],
+   "cons": [
+    "No toilet listed",
+    "No marked sites"
+   ]
+  },
+  {
+   "id": "quartz-vein",
+   "area": "Anza-Borrego Desert",
+   "type": "Desert",
+   "agency": "California State Parks",
+   "lat": 33.13137,
+   "lon": -116.30045,
+   "driveMin": 116,
+   "miles": 81,
+   "elevationFt": 1053,
+   "typicalHigh": [
+    64,
+    68,
+    72,
+    82,
+    88,
+    100,
+    105,
+    104,
+    96,
+    86,
+    73,
+    65
+   ],
+   "typicalLow": [
+    47,
+    49,
+    52,
+    59,
+    63,
+    73,
+    81,
+    80,
+    73,
+    63,
+    55,
+    49
+   ],
+   "roadLabel": "dirt",
+   "closure": "abdspClosure",
+   "fire": "abdspFire",
+   "fee": "abdspFee",
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Unknown",
+   "office": "Anza-Borrego Desert State Park",
+   "phone": "760-767-4205",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=638",
+   "roadUrl": "https://www.parks.ca.gov/?page_id=30308",
+   "name": "Quartz Vein Wash",
+   "shortName": "Quartz Vein",
+   "scene": "badlands",
+   "how": "Roadside camping on Quartz Vein Road, off Highway 78",
+   "camp": "abdspRoadside",
+   "why": "Another free roadside spot just off Highway 78.",
+   "catch": "Soft sand and rock, so stop where the ground is firm.",
+   "road": {
+    "source": "abdspRoads",
+    "confirms": true,
+    "written": "2026-10-30",
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "Soft sand & rock.",
+    "meaning": "Rated good and OK for 2WD.",
+    "short": "Dirt. Soft sand and rock, OK for 2WD"
+   },
+   "dog": {
+    "source": "abdspDogs",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-27",
+    "result": "ok",
+    "quote": "The following is a list of designated dirt roads dogs are allowed on: … Quartz Vein Rd",
+    "meaning": "Stay beside the road. Overnight, your dog must be in the tent or car. Not allowed on trails or in the backcountry.",
+    "short": "OK beside the road. In the tent or car overnight"
+   },
+   "seasons": "Usually too hot from May to September.",
+   "pros": [
+    "Free",
+    "Off the highway, with a good road rating"
+   ],
+   "cons": [
+    "No toilet listed",
+    "No marked sites"
+   ]
+  }
+ ]
+}
