@@ -228,7 +228,7 @@ function plan(trip, gear, settings = {}) {
 
   /* Rain, snow and cold */
   const Q = RULES.rain, snow = w.snow > 0, wet = snow || w.rain >= Q.essential || w.wet >= Q.inches, wetUnknown = !wet && (w.rain == null || !w.sure);
-  needIf(wet || wetUnknown || w.rain >= Q.nice, "rainJacket", snow ? "Snow is forecast." : wetUnknown ? "Rain isn't known for the whole trip, so plan for it." : `${w.rain}% chance of rain${w.wet >= Q.inches ? `, up to ${w.wet} inches in a day` : ""}.`,
+  needIf(wet || wetUnknown || w.rain >= Q.nice, "rainJacket", snow ? "Snow is forecast." : wetUnknown ? "Rain isn't known for the whole trip, so plan for it." : `${w.rain}% chance of rain${w.wet >= Q.inches ? `, up to ${tidy(w.wet)} inches in a day` : ""}.`,
     { qty: n, essential: wet || wetUnknown, grade: i => detail(i).waterproof === false ? `${i.name} isn't waterproof.` : "" }, "No rain is likely.");
   needIf(snow || low == null || low <= C.layers, "warmLayer", snow ? "Snow is forecast." : lowText, { qty: n, essential: true }, "The nights aren't cold enough to need it.");
   needIf(snow || low == null || low <= C.freezing, "hatGloves", snow ? "Snow is forecast." : lowText, { qty: n, essential: true }, "No freezing night is expected.");
