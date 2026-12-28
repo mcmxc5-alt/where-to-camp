@@ -55,6 +55,14 @@
   "permit": {
    "name": "California Campfire Permit wording",
    "url": "https://www.readyforwildfire.org/permits"
+  },
+  "mccainRoad": {
+   "name": "San Diego County traffic study, October 2015",
+   "url": "https://www.sandiegocounty.gov/content/dam/sdc/pds/ceqa/Soitec-Documents/RFPEIR/3.1.8%20Transportation%20and%20Traffic.pdf"
+  },
+  "blmAnimals": {
+   "name": "Federal rule for developed BLM recreation sites, 43 CFR 8365.2-1",
+   "url": "https://www.ecfr.gov/current/title-43/subtitle-B/chapter-II/subchapter-H/part-8360/subpart-8365"
   }
  },
  "sharedRules": {
@@ -497,15 +505,15 @@
    ],
    "why": "A $6 campground among live oaks, with a written, dated fire status.",
    "catch": "No cell service and no running water. The campground's inner road sometimes washes out.",
-   "roadLabel": "unknown",
+   "roadLabel": "dirt",
    "road": {
-    "source": "cottonwood",
+    "source": "mccainRoad",
     "confirms": false,
-    "written": "2025-02-01",
+    "written": "2015-10-01",
     "lastCheck": "2026-12-27",
     "result": "ok",
-    "quote": "the road that connects the campsites to the toilets sometimes gets washed out by the rain",
-    "meaning": "Nothing describes the surface of McCain Valley Road, and the page is from February 2025.",
+    "quote": "at the entrance to Bureau of Land Management managed lands it becomes a dirt road.",
+    "meaning": "McCain Valley Road is paved for about 1.8 miles north of I-8, then dirt. This is from 2015, and nothing official says what shape the road is in now or which cars can use it.",
     "ask": "Is McCain Valley Road okay for a Subaru Crosstrek all the way to Cottonwood?"
    },
    "closure": {
@@ -544,14 +552,14 @@
     "quote": "A $6.00 per campsite fee is required for camping at all BLM campsites."
    },
    "dog": {
-    "source": "cottonwood",
+    "source": "blmAnimals",
     "state": "unknown",
     "confirms": false,
-    "written": "2025-02-01",
+    "written": null,
     "lastCheck": "2026-12-27",
     "result": "ok",
-    "quote": null,
-    "meaning": "The page doesn't mention dogs.",
+    "quote": "Bring an animal into such an area unless the animal is on a leash not longer than 6 feet",
+    "meaning": "This is from a list of things you can't do at developed BLM sites, so a dog must be on a leash of 6 feet or less. No official page says outright that dogs are allowed at this campground.",
     "ask": "Are dogs allowed at the campsites?"
    },
    "permit": {
