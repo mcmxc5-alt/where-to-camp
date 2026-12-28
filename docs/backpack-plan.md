@@ -20,7 +20,7 @@ Good Dirt tells you where to camp. Backpack will tell you what to bring from the
 | Phase | What you get | How you try it on your iPhone |
 |---|---|---|
 | 1. Rules | Packing rules and automated tests. No change to any screen. | A private page showing the sample trips and the list each one produces |
-| **Pause** | You launch Good Dirt, or tell me to build on its branch instead | |
+| **Pause** | Over: Good Dirt launched before phase 1 was finished | |
 | 2. My Gear | Add, edit, delete and search gear, "always bring", quick-start checklist, export and import | Private preview, like the Good Dirt one |
 | 3. Packing list | Lists for real camps and weather: Bring, Missing, Leave home | Private preview |
 | 4. Offline and polish | Saved lists without signal, "what changed" after a new forecast, final checks | Private preview, then your home screen app after you approve launch |
@@ -115,6 +115,15 @@ Anything beyond this, I'll ask first. If the design with the checklist isn't the
 | Trip ends more than 7 days out | Plan 5°F colder and label it "Early look" | 7 days matches the app. The 5°F is my judgment |
 | Beyond the forecast, or it covers only some nights | Use the camp's usual month, 15°F colder at night and 10°F hotter by day, clearly labeled | My judgment. Culp Valley's usual December low is 44°F, but a camper reported 28°F |
 | Weather won't load, no saved copy | Say so, and show no forecast numbers. Usual-month temperatures appear only with that label | Your rule |
+
+### Added while building phase 1, not approved yet
+| Rule | Value | Basis |
+|---|---|---|
+| Firewood | 1 bundle a night | My judgment |
+| Steady wind: "consider another date" | 25 mph coast, 30 desert, 35 mountains | Sourced: the same NWS San Diego table as the gusts |
+| Power bank | Nice to have on trips of 2 nights or more | My judgment |
+| Dog bedding | Low of 45°F or less, or where dogs must sleep inside | Same number as warm layers |
+| Dog coat | Nice to have at a low of 32°F or less | Same number as hat and gloves |
 
 ### Place rules
 - **Campfire:** firewood and fire gear go on the list only if you want a fire and it's confirmed as allowed today. Otherwise it says "Unknown, check before you go", with the official link, phone number and date last checked.
