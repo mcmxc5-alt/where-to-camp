@@ -93,11 +93,11 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - Descriptions that gave the distance from San Diego ("under two hours away") lost that part, since the drive is shown beside them.
 - Gear is the fourth tab, asked for by the owner. The campfire permit sits at the top of it. The link at the bottom of Trip now opens the setup answers.
 
-## Map zoom (private preview, NOT live)
+## Map zoom (live 2026-12-30, approved by the owner)
 - The map zooms to 32x instead of 8x, asked for by the owner. Highways are drawn from both of their sides in more detail, because the single simplified line showed gaps up close. Closer than 32x the roads and pins would look more exact than they are. map.js is about 100 KB more to download.
 - Fixed: a redraw while the map was open (a forecast refresh, for example) put the zoom buttons before the drawing and broke the map.
 
-## Stage 5: the Plan tab (private preview, NOT live)
+## Stage 5: the Plan tab (live 2026-12-30, approved by the owner)
 - Asked for by the owner. The Plan tab holds one chosen trip. Storage key `plan` = `{id, s}`, where `s` is the arrival day, nights and the filters it was chosen with, so looking at other dates or changing filters never changes the plan. `inPlan(f)` runs `f` with those in place.
 - A place's page is for deciding: summary, call first, fire and stove reminders, "Add to my plan", then directions, cost, rules and about. The packing list, shopping list and "Don't forget" are on Plan only. The dog and campfire switches for the plan sit in its packing list.
 - "Add to my plan", not "Plan this trip", which sounded like booking in earlier tests, with "This doesn't book anything" under it.
