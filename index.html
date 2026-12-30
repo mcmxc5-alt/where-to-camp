@@ -105,6 +105,9 @@ select.from{-webkit-appearance:none;appearance:none;width:100%;min-height:56px;m
 .go.plan,.line.plan{margin-top:20px}.when .link{flex:none}.when{display:flex;align-items:center;justify-content:space-between;gap:12px}.heed{margin-top:14px}.heed p+p{margin-top:6px}
 .said{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:var(--r);padding:6px 14px;min-height:56px;margin-bottom:14px}.said .link{flex:none}
 .sides{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}#top .sides button{justify-content:center;min-height:46px;padding:0 6px;font-size:17px;border-bottom:4px solid transparent;color:var(--soft)}#top .sides [aria-pressed=true]{border-color:var(--ac);color:var(--i)}
+/* The night sky: a round chart of the stars over the camp */
+#sky{display:block;width:100%;max-width:350px;aspect-ratio:1;margin:14px auto 4px}.skyat{margin-top:6px}.skyat .step output{width:84px;font-size:19px}.body>.sum+p{margin-top:14px}
+.backup{list-style:none;padding:0;margin-top:8px;border-bottom:1.5px solid var(--rule)}.backup li{border-top:1.5px solid var(--rule)}.backup button{display:block;width:100%;padding:10px 0;min-height:52px;line-height:1.3}.backup b{display:block}
 /* Filters */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgb(20 32 26/.55)}
 #filters{width:100%;max-width:430px;max-height:calc(100dvh - env(safe-area-inset-top) - 12px);margin:auto auto 0;border-radius:20px 20px 0 0;background:var(--card);overflow:hidden}
@@ -825,6 +828,41 @@ const sumHTML=(v,F)=>{const p=v.p,b=F.find(f=>f.k==="booking");return`<dl class=
 const fireHTML=v=>v.x.notes.map(t=>`<p class="warn">${esc(t.text)}${t.phone?` <a href="${telHref(t.phone)}">${esc(t.phone)}</a>`:""}</p>`).join("");
 const daysPart=v=>v.x.w.days.length?part("days","Day by day","",v.x.w.days.map(d=>`<p><b>${shortDay(d.date)}</b><br>${d.high}° day, ${d.low}° night, ${d.rain}% rain, gusts to ${d.gust} mph</p>`).join("")):"";
 const endHTML=()=>`<div class="fine">${S.dog?"<p>Mild weather doesn't make a parked car safe for a dog.</p>":""}<p>${FRESH()}</p></div>`;
+/* The night sky over the camp on the first night, and when to leave so the tent goes up in daylight */
+const clock=t=>new Date(t).toLocaleTimeString("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"});
+const nightAt=memo((id,start)=>{const p=place(id);return Sky.night(start,p.lat,p.lon)});
+const SETUP_MIN=60; // time to pitch a tent and cook before the light goes
+const leaveBy=(p,n)=>Math.floor((n.sunset-(SETUP_MIN+p.driveMin)*6e4)/3e5)*3e5;
+const daylight=p=>{const n=S.start&&nightAt(p.id,S.start);return n?`<p>Sunset on ${md(S.start)} is ${clock(n.sunset)}. Leave ${esc(DATA.from)} by <b>${clock(leaveBy(p,n))}</b> to set up in daylight.</p>`:""};
+let skyHour=null; // which hour of the night the chart shows. null is the app's pick.
+const skyHours=n=>{const a=[];for(let t=Math.ceil(n.dark/36e5)*36e5;t<=n.dawn;t+=36e5)a.push(t);return a.length?a:[n.dark]};
+// The app's pick: the first whole hour with no moon, or the first dark hour
+const skyPick=(n,H)=>Math.max(0,H.findIndex(t=>t>=(n.from||n.dark)));
+const moonWords=n=>{const m=n.moon,full=n.dawn-n.dark;return n.moonless*36e5>=full-18e5?"Dark all night, with no moon to wash out the stars.":n.moonless>=1?`No moon from ${clock(n.from)} to ${clock(n.to)}. Those are the best hours for stars.`:`The moon is up most of the night, ${Math.round(m.lit*100)}% lit.${m.lit>.5?" Only the brighter stars will show.":""}`};
+const skyShort=n=>n.moonless*36e5>=n.dawn-n.dark-18e5?"No moon":n.moonless>=1?(n.from>n.dark+6e5?"Dark after "+clock(n.from):"Dark until "+clock(n.to)):n.moon.lit>.5?"Bright moon":"Some moon";
+function skyHTML(p){
+  const n=nightAt(p.id,S.start);if(!n)return"<p>The sky couldn't be worked out for this date.</p>";
+  const H=skyHours(n),i=Math.max(0,Math.min(H.length-1,skyHour??skyPick(n,H))),t=H[i],D=Sky.dome(t,p.lat,p.lon),up=[...(D.moon?["the Moon"]:[]),...D.planets.map(x=>x.name)],m=n.moon,hr=clock(t).replace(":00","");
+  return`<p><b>${moonWords(n)}</b></p>${n.shower?`<p>The ${n.shower} meteor shower peaks around this night. Look up after midnight.</p>`:""}
+  <dl class="sum"><dt>Sunset</dt><dd>${clock(n.sunset)}</dd><dt>Fully dark</dt><dd>${clock(n.dark)} to ${clock(n.dawn)}</dd><dt>Moon</dt><dd>${m.name}, ${Math.round(m.lit*100)}% lit<small>${m.set?"Sets "+clock(m.set):m.rise?"Rises "+clock(m.rise):m.upAtDark?"Up all night":"Down all night"}</small></dd><dt>Sunrise</dt><dd>${n.sunrise?clock(n.sunrise):"Unknown"}</dd></dl>
+  <canvas id="sky" data-t="${t}" data-lat="${p.lat}" data-lon="${p.lon}" role="img" aria-label="Star chart for ${hr} on ${md(S.start)}. ${up.length?"Up: "+listWords(up)+".":""}"></canvas>
+  <div class="row skyat"><span id="skl">Sky at</span><div class="step" role="group" aria-labelledby="skl"><button data-sky="-1" aria-label="An hour earlier" ${i<1?"disabled":""}>−</button><output aria-live="polite">${hr}</output><button data-sky="1" aria-label="An hour later" ${i>=H.length-1?"disabled":""}>+</button></div></div>
+  <p>${up.length?`Up at ${hr}: ${listWords(up)}.`:`No moon or bright planets are up at ${hr}.`}</p>
+  <p class="small">Hold the phone over your head with N toward north. This is for ${md(S.start)}, your first night. Clouds and city glow aren't counted, so near a city you'll see fewer stars than this.</p>`}
+const skyPart=p=>{const n=S.start&&nightAt(p.id,S.start);return n?part("sky","Night sky",skyShort(n),openParts().has("sky")?skyHTML(p):""):""};
+const paintSky=()=>{const c=$("#sky");if(c)Sky.paint(c,still())};
+/* If the camp is full or closed: real places that suit the same trip and don't need a reservation */
+function backupHTML(p){
+  const B=Extras.backups(DATA,FC,Object.fromEntries([...KEYS,"start"].map(k=>[k,S[k]])),TODAY,p.id);if(!B.length)return"";
+  return`<h3>If it's full or closed</h3><ul class="backup">${B.map(b=>`<li><button data-backup="${b.place.id}"><b>${esc(b.place.shortName||b.place.name)}</b>About ${b.miles} miles from here in a straight line. ${esc(b.why)}${b.status==="check"?". Call first":""}</button></li>`).join("")}</ul>`}
+// The trip as a text message: where, when, the map, who to call, and when to expect you back
+let sentSay="Where you'll be, when you'll be back and who to call.";
+async function sendTrip(){
+  const text=inPlan(()=>{const p=place(plan.id),n=nightAt(p.id,S.start);return Extras.message(DATA,{place:p,start:S.start,nights:S.nights,leaveBy:n?clock(leaveBy(p,n)):null,dark:n?clock(n.sunset):null,from:DATA.from})});
+  const say=t=>{sentSay=t;const e=$("#sent");if(e)e.textContent=t};
+  try{if(navigator.share){await navigator.share({text});return say("Sent to your phone's share sheet.")}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text);say("Copied. Paste it into a message.")}catch{say("This phone wouldn't share or copy it.")}
+}
 // One place, for deciding
 function drawPlace(){
   const v=find(pick),p=v.p,F=facts(v),mine=plan&&plan.id===p.id;
@@ -832,7 +870,8 @@ function drawPlace(){
   ${sumHTML(v,F)}${v.x.notes.length?`<div class="heed">${fireHTML(v)}</div>`:""}
   ${planned(p.id)?'<button class="line plan" data-nav="plan">In your plan. Open it</button>':`<button class="go plan" data-a="add">${mine?"Move my plan to "+span():"Add to my plan"}</button><p class="small lead">${mine?`Your plan has ${span(plan.s.start,plan.s.nights)} now.`:"This doesn't book anything."}</p>`}
   <div class="parts">
-  ${part("there","Getting there","",thereHTML(p))}
+  ${part("there","Getting there","",thereHTML(p)+daylight(p)+backupHTML(p))}
+  ${skyPart(p)}
   ${part("cost","What it costs",v.cost,costHTML(v))}
   ${part("rules","Rules","",rulesHTML(F))}
   ${part("about","About this place","",aboutHTML(p))}
@@ -851,17 +890,19 @@ function drawPlan(){
     ${part("forget","Don't forget",left(v)?`${left(v)} left`:"All done",`${fireHTML(v)}${notes.map(t=>`<p class="warn">${esc(t.text)}</p>`).join("")}${fire?`<p class="small">${esc(fire.text)}</p>`:""}${todoHTML(v)}`)}
     ${part("bring","What to bring",n.packed===n.bring&&n.bring?"All packed":`${n.packed} of ${n.bring} packed`,open.has("bring")?Pack.bring():"")}
     ${part("buy","What to buy",n.buy?`${n.buy} to get`:"All set",open.has("buy")?Pack.buy():"")}
-    ${part("there","Getting there","",thereHTML(p))}
+    ${part("there","Getting there","",thereHTML(p)+daylight(p)+backupHTML(p))}
+    ${skyPart(p)}
     ${part("cost","What it costs",v.cost,costHTML(v))}
     ${part("rules","Rules","",rulesHTML(F))}
     ${part("about","About this place","",aboutHTML(p))}
     ${daysPart(v)}</div>
-    <button class="link plan" data-a="offplan">Remove from my plan</button>
+    <button class="line plan" data-a="send">Send this trip to someone</button><p class="small lead" id="sent" role="status">${esc(sentSay)}</p>
+    <button class="link" data-a="offplan">Remove from my plan</button>
     ${endHTML()}</article>`);
   });
 }
 // Remember which parts are open. The two lists are drawn only once they're opened.
-document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.part;if(!k||openParts().has(k)===e.target.open)return;e.target.open?openParts().add(k):openParts().delete(k);if(view==="plan")render()},true);
+document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.part;if(!k||openParts().has(k)===e.target.open)return;e.target.open?openParts().add(k):openParts().delete(k);if(view==="plan"||k==="sky")render()},true);
 
 /* Gear: what you own, and the campfire permit. Backpack draws the list. */
 const drawGear=()=>put($("#app"),`<h1 tabindex="-1">My gear</h1><div class="bp">${Pack.home(`<button class="mypermit" data-permit><b>My campfire permit</b><span>${esc(permitText())}</span></button>`)}</div>`);
@@ -884,6 +925,7 @@ function render(){
   put($("#top"),view==="place"?`<div><button data-a="back">${ARROW(-1,"Places")}</button><span>${span()}</span></div>`:view==="setup"&&(ask||solo)?`<div><button data-a="setback">${ARROW(-1,solo?"Trip":"Back")}</button></div>`:view==="info"?`<div><button data-a="back">${ARROW(-1,"All places")}</button></div>`:view==="results"||view==="all"?switchHTML():"<div><span>Good Dirt</span></div>");
   ({trip:drawTrip,results:drawResults,place:drawPlace,all:drawAll,info:drawInfo,gear:drawGear,plan:drawPlan,setup:drawSetup})[view]();
   if($("#filters").open)drawFilters();
+  paintSky();
 }
 const update=()=>{save();render()};
 // Screens replace each other. The new one slides in from the side it lives on.
@@ -901,7 +943,9 @@ document.addEventListener("click",e=>{
   else if(d.day){setStart(d.day);update();if("quick" in d)showTrip(true)}
   else if(d.nights){S.nights=Math.max(1,Math.min(7,S.nights+ +d.nights));update()}
   else if(d.near){setStart(d.near);all=false;update();$("#scroll").scrollTop=0}
-  else if(d.place){listY=$("#scroll").scrollTop;pick=d.place;OPEN.place=new Set(["there"]);goTo("place")}
+  else if(d.sky){const n=nightAt(view==="plan"?plan.id:pick,view==="plan"?plan.s.start:S.start),H=skyHours(n);skyHour=Math.max(0,Math.min(H.length-1,(skyHour??skyPick(n,H))+ +d.sky));render()}
+  else if(d.backup){if(view==="plan"){S.start=plan.s.start;S.nights=plan.s.nights}else listY=$("#scroll").scrollTop;pick=d.backup;skyHour=null;OPEN.place=new Set(["there"]);goTo("place")}
+  else if(d.place){skyHour=null;listY=$("#scroll").scrollTop;pick=d.place;OPEN.place=new Set(["there"]);goTo("place")}
   else if(d.info){listY=$("#scroll").scrollTop;pick=d.info;goTo("info")}
   else if(d.show){onMap=d.show==="map";pins=[];render()}
   else if(d.num){const f=F[d.num],S=chosen(),v=S[d.num];undo=null;S[d.num]=Math.max(f.min,Math.min(f.max,+d.by>0?Math.floor(v/f.by)*f.by+f.by:Math.ceil(v/f.by)*f.by-f.by));update()}
@@ -916,6 +960,7 @@ document.addEventListener("click",e=>{
   else if(d.nav)navTo(d.nav);
   else if(d.a==="plan"){want=pick;goTo("trip")}
   else if(d.a==="add")addPlan();
+  else if(d.a==="send")sendTrip();
   else if(d.a==="redate"){want=plan.id;S.start=plan.s.start;S.nights=plan.s.nights;planSay="";planWas=null;goTo("trip")}
   else if(d.a==="offplan"){planWas=plan;setPlan(null);planSay=`Removed ${shortName(planWas.id)}. Its packing ticks are saved.`;goTo("plan")}
   else if(d.a==="unplan"){const p=planWas;planWas=null;setPlan(p);planSay=`Back to ${shortName(p.id)}, ${span(p.s.start,p.s.nights)}.`;goTo("plan")}
@@ -939,7 +984,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{if(e.target.id!=="drive")return;const i=e.target;if(+i.value<30)i.value=30;S.drive=+i.value;keepAway();soon(render)});
 document.addEventListener("change",e=>{if(e.target.id==="drive")update()});
 $("#sheet").addEventListener("close",()=>{if(DATA)render()}); // gear or the permit may have changed
-addEventListener("resize",()=>{if(DATA&&view==="trip")soon(render)});
+addEventListener("resize",()=>{if(DATA&&view==="trip")soon(render);else paintSky()});
 addEventListener("pointerdown",()=>document.body.classList.add("touching"),true);addEventListener("keydown",()=>document.body.classList.remove("touching"),true);
 document.addEventListener("touchstart",()=>{},{passive:true}); // iPhone Safari shows a pressed button only when something listens for touches
 
@@ -985,6 +1030,8 @@ async function setUpOffline(isTrial){
     if(!e&&(!FC||failed||Date.now()-FC.savedAt>3600000))getForecast()});
 })();
 </script>
+<script src="sky.js"></script>
+<script src="extras.js"></script>
 <script src="backpack-rules.js"></script>
 <script src="map.js"></script>
 <script src="drives.js"></script>
