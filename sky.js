@@ -76,7 +76,7 @@ const Sky=(()=>{
   function frame(c,t,lat,lon){
     const w=c.clientWidth;if(!w)return;const k=Math.min(3,window.devicePixelRatio||1);
     if(c.width!==Math.round(w*k))c.width=c.height=Math.round(w*k);
-    const g=c.getContext("2d"),D=dome(t,lat,lon),r=w/2-21,X=p=>w/2+p.x*r,Y=p=>w/2+p.y*r,glare=D.moon?D.moon.lit:0,faintest=4.6-2.2*glare;
+    const g=c.getContext("2d"),D=dome(t,lat,lon),r=w/2-28,X=p=>w/2+p.x*r,Y=p=>w/2+p.y*r,glare=D.moon?D.moon.lit:0,faintest=4.6-2.2*glare;
     g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,w);
     const bg=g.createRadialGradient(w/2,w/2,0,w/2,w/2,r);bg.addColorStop(0,glare>.5?"#1b2f3c":"#0e1c26");bg.addColorStop(.75,glare>.5?"#22394a":"#132734");bg.addColorStop(1,"#2c4a4f");
     g.beginPath();g.arc(w/2,w/2,r,0,7);g.fillStyle=bg;g.fill();g.save();g.clip();
@@ -87,17 +87,17 @@ const Sky=(()=>{
     for(const s of D.stars){if(s.mag>faintest)continue;g.globalAlpha=Math.min(1,.45+(faintest-s.mag)*.3);g.fillStyle=TINT(s.bv);g.beginPath();g.arc(X(s),Y(s),Math.max(.55,2.7-.5*s.mag),0,7);g.fill()}
     g.globalAlpha=1;g.textAlign="center";g.font="600 11px Optima,Candara,'Segoe UI',sans-serif";
     // Names are placed so they never sit on top of each other: the first to claim a spot keeps it
-    const used=[],say=(text,x,y,color)=>{const tw=g.measureText(text).width/2+3;x=Math.max(w/2-r+tw,Math.min(w/2+r-tw,x));if(Math.hypot(x-w/2,y-w/2)>r-10||used.some(u=>Math.abs(u.x-x)<u.w+tw&&Math.abs(u.y-y)<13))return false;used.push({x,y,w:tw});g.fillStyle=color;g.fillText(text,x,y);return true};
-    if(D.moon){const m=D.moon,x=X(m),y=Y(m),R0=9;g.fillStyle="#3c5360";g.beginPath();g.arc(x,y,R0,0,7);g.fill();
+    const used=[],say=(text,x,y,color)=>{const tw=g.measureText(text).width/2+3;x=Math.max(w/2-r+tw,Math.min(w/2+r-tw,x));if(Math.hypot(Math.abs(x-w/2)+tw,y-w/2)>r-3||used.some(u=>Math.abs(u.x-x)<u.w+tw&&Math.abs(u.y-y)<13))return false;used.push({x,y,w:tw});g.fillStyle=color;g.fillText(text,x,y);return true};
+    if(D.moon){const m=D.moon,x=X(m),y=Y(m),R0=9,halo=g.createRadialGradient(x,y,R0,x,y,R0+34*m.lit);halo.addColorStop(0,`rgba(251,246,220,${(.4*m.lit).toFixed(2)})`);halo.addColorStop(1,"rgba(251,246,220,0)");g.fillStyle=halo;g.beginPath();g.arc(x,y,R0+34*m.lit,0,7);g.fill();g.fillStyle="#3c5360";g.beginPath();g.arc(x,y,R0,0,7);g.fill();
       // The lit part: half a disc, plus or minus an oval, on the side facing the sun
-      g.save();g.translate(x,y);if(!m.growing)g.scale(-1,1);g.fillStyle="#fbf6dc";g.beginPath();g.arc(0,0,R0,-Math.PI/2,Math.PI/2);g.ellipse(0,0,Math.abs(1-2*m.lit)*R0,R0,0,Math.PI/2,-Math.PI/2,m.lit>.5);g.fill();g.restore();
+      g.save();g.translate(x,y);if(!m.growing)g.scale(-1,1);g.fillStyle="#fbf6dc";g.beginPath();g.arc(0,0,R0,-Math.PI/2,Math.PI/2);g.ellipse(0,0,Math.abs(1-2*m.lit)*R0,R0,0,Math.PI/2,-Math.PI/2,m.lit<.5);g.fill();g.restore();
       say("Moon",x,y+R0+13,"#fbf6dc")}
     for(const p of D.planets){g.fillStyle=p.name==="Mars"?"#ffb38a":"#fff3c4";g.beginPath();g.arc(X(p),Y(p),p.name==="Venus"||p.name==="Jupiter"?4:3.2,0,7);g.fill();say(p.name,X(p),Y(p)-8,"#ffe9a8")||say(p.name,X(p),Y(p)+17,"#ffe9a8")||say(p.name,X(p)+26,Y(p)+4,"#ffe9a8")}
     for(const s of D.stars)if(s.name&&s.mag<=faintest)say(s.name,X(s),Y(s)+15,"rgba(236,242,250,.85)");
-    g.font="italic 11px Optima,Candara,'Segoe UI',sans-serif";for(const s of D.cons)say(s.name,X(s),Y(s),"rgba(170,200,214,.8)");
+    g.font="italic 11px Optima,Candara,'Segoe UI',sans-serif";for(const s of D.cons.sort((a,b)=>b.alt-a.alt).slice(0,w<330?4:7))say(s.name,X(s),Y(s),"rgba(170,200,214,.8)");
     g.restore();g.strokeStyle="#1d2f26";g.lineWidth=2;g.beginPath();g.arc(w/2,w/2,r,0,7);g.stroke();
     g.font="700 14px Optima,Candara,'Segoe UI',sans-serif";g.fillStyle="#1d2f26";g.textBaseline="middle";
-    [["N",0,-1],["E",-1,0],["S",0,1],["W",1,0]].forEach(([l,x,y])=>g.fillText(l,w/2+x*(r+12),w/2+y*(r+12)));g.textBaseline="alphabetic";
+    [["N",0,-1],["E",-1,0],["S",0,1],["W",1,0]].forEach(([l,x,y])=>g.fillText(l,w/2+x*(r+14),w/2+y*(r+14)));g.textBaseline="alphabetic";
   }
   // Paints the sky the canvas asks for. A change of hour turns the sky to it instead of jumping.
   function paint(c,still){

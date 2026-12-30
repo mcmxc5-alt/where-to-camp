@@ -56,6 +56,8 @@ h1{font-size:33px}
 #days{height:198px;overflow:hidden auto;overscroll-behavior:contain;padding:0 10px;scrollbar-width:none}#days::-webkit-scrollbar{display:none}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .grid button{height:44px;text-align:center}.grid small{display:block;font-size:13px;font-weight:700;line-height:1;margin-bottom:-1px}.grid button:disabled{opacity:.35;cursor:default}
+.grid button{position:relative}.grid .new::after,.grid .full::after,.moons span::before{content:"";position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:currentColor;border:1.5px solid currentColor}.grid .full::after,.moons .full::before{background:none}
+.moons{display:flex;flex-wrap:wrap;gap:2px 18px;padding:7px 14px 9px;font-size:14px;color:var(--soft);border-top:1.5px solid var(--rule)}.moons span::before{position:static;display:inline-block;margin-right:6px}
 .grid .in{background:#eec6a6}.grid .first{background:var(--i);color:var(--o);border-radius:10px 0 0 10px;font-weight:700;opacity:1}.grid .last{border-radius:0 10px 10px 0}
 .step{display:flex;align-items:center}.step button{width:48px;height:48px;border:2px solid var(--i);border-radius:var(--r);text-align:center;font-size:25px;line-height:1;flex:none;font-weight:700}.step button:disabled{opacity:.3;cursor:default}.step output{width:54px;text-align:center;font-size:22px;font-weight:700}
 .big{font-size:20px;font-weight:700;white-space:nowrap}
@@ -686,13 +688,14 @@ function hills(w){
   ${spots.map(s=>`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${R}" fill="${s.on?"#ec8752":"#f9faf1"}" stroke="#1d2f26" stroke-width="${R>4?2:1.2}"/>`).join("")}</svg>`}
 const mix=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),p=h(a),q=h(b);return"#"+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,"0")).join("")};
 const monthName=m=>toDate(m+"-01").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"});
-const calWeeks=memo(from=>{const sun=addDays(from,-toDate(from).getUTCDay());return Array.from({length:57*7},(_,i)=>{const d=addDays(sun,i),n=+d.slice(8);return{d,n,say:nice(d),mon:n===1?toDate(d).toLocaleDateString("en-US",{month:"short",timeZone:"UTC"}):""}})});
+const calWeeks=memo(from=>{const sun=addDays(from,-toDate(from).getUTCDay());return Array.from({length:57*7},(_,i)=>{const d=addDays(sun,i),n=+d.slice(8);const lit=k=>Sky.phase(Date.parse(addDays(d,k)+"T04:00:00Z")+DAY).lit,m=lit(0),moon=m<.06&&m<=lit(-1)&&m<lit(1)?"new":m>.94&&m>=lit(-1)&&m>lit(1)?"full":""; // the evening of that day, Pacific time
+  return{d,n,moon,say:nice(d)+(moon?`, ${moon} moon`:""),mon:n===1?toDate(d).toLocaleDateString("en-US",{month:"short",timeZone:"UTC"}):""}})});
 const calFrom=()=>S.start&&S.start<TODAY?S.start:TODAY;
 let calRow=0; // the week at the top of the calendar
 const calName=()=>monthName(calWeeks(calFrom())[Math.min(56,calRow)*7+3].d.slice(0,7)); // most of that week's days are in this month
 function calendar(){
   const end=S.start&&addDays(S.start,S.nights);
-  return`<div class="cal"><div id="mon" aria-hidden="true">${calName()}</div><div class="wk" aria-hidden="true">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<span>${d}</span>`).join("")}</div><div id="days"><div class="grid">${calWeeks(calFrom()).map(({d,n,say,mon})=>`<button data-day="${d}" class="${!S.start||d<S.start||d>end?"":d===S.start?"in first":d===end?"in last":"in"}" ${d<TODAY?"disabled":""} aria-pressed="${d===S.start}" aria-label="Arrive ${say}">${mon?`<small>${mon}</small>`:""}${n}</button>`).join("")}</div></div></div>`}
+  return`<div class="cal"><div id="mon" aria-hidden="true">${calName()}</div><div class="wk" aria-hidden="true">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<span>${d}</span>`).join("")}</div><div id="days"><div class="grid">${calWeeks(calFrom()).map(({d,n,say,mon,moon})=>`<button data-day="${d}" class="${!S.start||d<S.start||d>end?"":d===S.start?"in first":d===end?"in last":"in"} ${moon}" ${d<TODAY?"disabled":""} aria-pressed="${d===S.start}" aria-label="Arrive ${say}">${mon?`<small>${mon}</small>`:""}${n}</button>`).join("")}</div></div><p class="moons" aria-hidden="true"><span class="new">New moon, the darkest nights</span><span class="full">Full moon</span></p></div>`}
 document.addEventListener("scroll",e=>{if(e.target.id!=="days")return;const k=Math.round(e.target.scrollTop/44);if(k!==calRow){calRow=k;$("#mon").textContent=calName()}},{capture:true,passive:true});
 // Bring the trip's week to the top of the calendar
 function showTrip(smooth){const c=$("#days"),b=c&&S.start&&$(`#days [data-day="${S.start}"]`);if(b)c.scrollTo({top:c.scrollTop+b.getBoundingClientRect().top-c.getBoundingClientRect().top,behavior:smooth&&!still()?"smooth":"auto"})}
@@ -832,14 +835,14 @@ const endHTML=()=>`<div class="fine">${S.dog?"<p>Mild weather doesn't make a par
 const clock=t=>new Date(t).toLocaleTimeString("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"});
 const nightAt=memo((id,start)=>{const p=place(id);return Sky.night(start,p.lat,p.lon)});
 const SETUP_MIN=60; // time to pitch a tent and cook before the light goes
-const leaveBy=(p,n)=>Math.floor((n.sunset-(SETUP_MIN+p.driveMin)*6e4)/3e5)*3e5;
-const daylight=p=>{const n=S.start&&nightAt(p.id,S.start);return n?`<p>Sunset on ${md(S.start)} is ${clock(n.sunset)}. Leave ${esc(DATA.from)} by <b>${clock(leaveBy(p,n))}</b> to set up in daylight.</p>`:""};
+const leaveBy=(p,n)=>Math.floor((n.sunset-(SETUP_MIN+p.driveMin)*6e4)/9e5)*9e5;
+const daylight=p=>{const n=S.start&&nightAt(p.id,S.start);return n?`<p>Sunset on ${md(S.start)} is ${clock(n.sunset)}. Leave ${esc(DATA.from)} by about <b>${clock(leaveBy(p,n))}</b> to set up in daylight.</p>`:""};
 let skyHour=null; // which hour of the night the chart shows. null is the app's pick.
 const skyHours=n=>{const a=[];for(let t=Math.ceil(n.dark/36e5)*36e5;t<=n.dawn;t+=36e5)a.push(t);return a.length?a:[n.dark]};
 // The app's pick: the first whole hour with no moon, or the first dark hour
 const skyPick=(n,H)=>Math.max(0,H.findIndex(t=>t>=(n.from||n.dark)));
 const moonWords=n=>{const m=n.moon,full=n.dawn-n.dark;return n.moonless*36e5>=full-18e5?"Dark all night, with no moon to wash out the stars.":n.moonless>=1?`No moon from ${clock(n.from)} to ${clock(n.to)}. Those are the best hours for stars.`:`The moon is up most of the night, ${Math.round(m.lit*100)}% lit.${m.lit>.5?" Only the brighter stars will show.":""}`};
-const skyShort=n=>n.moonless*36e5>=n.dawn-n.dark-18e5?"No moon":n.moonless>=1?(n.from>n.dark+6e5?"Dark after "+clock(n.from):"Dark until "+clock(n.to)):n.moon.lit>.5?"Bright moon":"Some moon";
+const skyShort=n=>n.moonless*36e5>=n.dawn-n.dark-18e5?"No moon":n.moonless>=1?(n.from>n.dark+6e5?"No moon after "+clock(n.from):"No moon until "+clock(n.to)):n.moon.lit>.5?"Bright moon":"Some moon";
 function skyHTML(p){
   const n=nightAt(p.id,S.start);if(!n)return"<p>The sky couldn't be worked out for this date.</p>";
   const H=skyHours(n),i=Math.max(0,Math.min(H.length-1,skyHour??skyPick(n,H))),t=H[i],D=Sky.dome(t,p.lat,p.lon),up=[...(D.moon?["the Moon"]:[]),...D.planets.map(x=>x.name)],m=n.moon,hr=clock(t).replace(":00","");
@@ -848,13 +851,13 @@ function skyHTML(p){
   <canvas id="sky" data-t="${t}" data-lat="${p.lat}" data-lon="${p.lon}" role="img" aria-label="Star chart for ${hr} on ${md(S.start)}. ${up.length?"Up: "+listWords(up)+".":""}"></canvas>
   <div class="row skyat"><span id="skl">Sky at</span><div class="step" role="group" aria-labelledby="skl"><button data-sky="-1" aria-label="An hour earlier" ${i<1?"disabled":""}>−</button><output aria-live="polite">${hr}</output><button data-sky="1" aria-label="An hour later" ${i>=H.length-1?"disabled":""}>+</button></div></div>
   <p>${up.length?`Up at ${hr}: ${listWords(up)}.`:`No moon or bright planets are up at ${hr}.`}</p>
-  <p class="small">Hold the phone over your head with N toward north. This is for ${md(S.start)}, your first night. Clouds and city glow aren't counted, so near a city you'll see fewer stars than this.</p>`}
+  <p class="small">Hold the phone overhead, screen down, with N pointing north. This is for ${md(S.start)}, your first night. Clouds and city glow aren't counted, so near a city you'll see fewer stars than this.</p>`}
 const skyPart=p=>{const n=S.start&&nightAt(p.id,S.start);return n?part("sky","Night sky",skyShort(n),openParts().has("sky")?skyHTML(p):""):""};
 const paintSky=()=>{const c=$("#sky");if(c)Sky.paint(c,still())};
 /* If the camp is full or closed: real places that suit the same trip and don't need a reservation */
 function backupHTML(p){
   const B=Extras.backups(DATA,FC,Object.fromEntries([...KEYS,"start"].map(k=>[k,S[k]])),TODAY,p.id);if(!B.length)return"";
-  return`<h3>If it's full or closed</h3><ul class="backup">${B.map(b=>`<li><button data-backup="${b.place.id}"><b>${esc(b.place.shortName||b.place.name)}</b>About ${b.miles} miles from here in a straight line. ${esc(b.why)}${b.status==="check"?". Call first":""}</button></li>`).join("")}</ul>`}
+  return`<h3>If it's full or closed</h3><ul class="backup">${B.map(b=>`<li><button data-backup="${b.place.id}"><b>${esc(b.place.shortName||b.place.name)}</b>Roughly ${b.miles} miles from here. ${esc(b.why)}.${b.status==="check"?'<span class="call">Call first</span>':""}</button></li>`).join("")}</ul>`}
 // The trip as a text message: where, when, the map, who to call, and when to expect you back
 let sentSay="Where you'll be, when you'll be back and who to call.";
 async function sendTrip(){
