@@ -2,7 +2,7 @@
 // The files are always saved and served as one matched set, so a new page can never run with an old file, or the other way round.
 // With a signal, opening the app gets the newest set first. If that's slow or fails, the last complete set opens instead,
 // and a set that finishes late waits for the next opening.
-const FILES = ["./", "places.json", "manifest.json", "icon-180.png", "icon-512.png", "backpack-rules.js", "backpack.js", "backpack.css"];
+const FILES = ["./", "places.json", "manifest.json", "icon-180.png", "icon-512.png", "backpack-rules.js", "backpack.js", "backpack.css", "map.js"];
 const WAIT_MS = 2500, SET = "where-to-camp-set-", META = "where-to-camp-meta";
 const full = f => new URL(f, self.registration.scope).href;
 

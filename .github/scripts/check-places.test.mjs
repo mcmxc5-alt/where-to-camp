@@ -18,7 +18,7 @@ const place = (id, extra) => ({
   lat: 33, lon: -116, elevationFt: 100, driveMin: 60, miles: 50,
   typicalHigh: Array(12).fill(70), typicalLow: Array(12).fill(40),
   why: "Why", catch: "Catch", roadLabel: "dirt", road: rule({ written: "2026-10-30" }),
-  closure: "openRule", fire: rule({ state: "unknown", confirms: false }), fee: rule({ min: 0, max: 0, entry: 0 }), dog: rule({ state: "allowed" }),
+  closure: "openRule", fire: rule({ state: "unknown", confirms: false }), fee: rule({ min: 0, max: 0, entry: 0 }), dog: rule({ state: "allowed" }), booking: rule({ state: "first" }),
   permit: { needed: "unknown" }, seasons: "S", cell: "C", wind: "W", nearby: "N", pros: [], cons: [],
   office: "Office", phone: "760-555-0100", alertsUrl: "https://example.org/",
   site: { style: "primitive", water: fact("no"), toilet: fact("unknown", { campers: "yes" }), fireRing: fact("yes"), shade: fact(), foodStorage: fact() }, ...extra,
@@ -72,6 +72,16 @@ for (const [name, change, pattern] of [
   ["very old date", d => d.places[0].road.written = "0206-10-30", /road.*written/],
   ["bad checkedAt", d => d.checkedAt = "yesterday", /checkedAt/],
   ["future checkedAt", d => d.checkedAt = "2026-12-29T00:00:00Z", /checkedAt.*future/],
+  ["place with nothing about reservations", d => delete d.places[0].booking, /one booking/],
+  ["bookable place with no booking page", d => d.places[0].booking.state = "required", /one booking.*booking page/],
+  ["booking page that isn't an https address", d => d.places[0].booking.book = "book here", /one booking.*https/],
+  ["confirmed reservation answer without the words behind it", d => d.places[0].booking.quote = null, /one booking.*quote/],
+  ["unconfirmed reservation answer without a question", d => d.places[0].booking.confirms = false, /one booking.*question/],
+  ["booking season without dates", d => Object.assign(d.places[0].booking, { state: "season", book: "https://example.org/" }), /one booking.*bookFrom/],
+  ["yearly rule on an impossible day", d => d.places[0].fire.yearly = [{ state: "banned", from: "02-30", to: "10-01", text: "T" }], /one fire.*yearly from/],
+  ["yearly rule the app can't read", d => d.places[0].fire.yearly = [{ state: "closed", from: "06-15", to: "10-01", text: "T" }], /one fire.*yearly state/],
+  ["yearly rule on something that can't have one", d => d.places[0].dog.yearly = [{ state: "banned", from: "06-15", to: "10-01", text: "T" }], /one dog.*yearly state/],
+  ["yearly rule without words", d => d.places[0].fire.yearly = [{ state: "banned", from: "06-15", to: "10-01" }], /one fire.*yearly text/],
   ["closure that ends before it starts", d => Object.assign(d.sharedRules.openRule, { from: "2027-02-01", to: "2027-01-01" }), /openRule.*from/],
 ]) test("file check catches: " + name, () => has(checkFile(edited(change), TODAY), pattern));
 
@@ -102,7 +112,11 @@ test("weekly: checkedAt right after checkedOn passes", () => {
 test("weekly: checkedAt anywhere else fails", () => has(weekly(nothing, d => d.checkedAt = "2026-12-28T00:00:00Z"), /checkedAt/));
 test("weekly: another new top-level key fails", () => has(weekly(nothing, d => d.extra = 1), /top-level/));
 
+const summer = [{ state: "banned", from: "06-15", to: "10-01", text: "T" }];
 for (const [name, before, after, pattern] of [
+  ["a yearly ban taken away", d => d.places[0].fire.yearly = summer, nothing, /one fire.*every year/],
+  ["a yearly ban made shorter", d => d.places[0].fire.yearly = summer, d => d.places[0].fire.yearly = [{ ...summer[0], to: "09-01" }], /one fire.*every year/],
+  ["a reservation that's no longer required", d => Object.assign(d.places[0].booking, { state: "required", book: "https://example.org/" }), nothing, /one booking.*reservations/],
   ["what's at camp", nothing, d => d.places[0].site.water = fact("yes"), /one site/],
   ["closed to open", d => d.places[0].closure = closed(), d => d.places[0].closure = rule({ state: "open" }), /one.*closure/],
   ["closed to unknown", d => d.places[0].closure = closed(), d => d.places[0].closure = rule({ state: "unknown" }), /one.*closure/],

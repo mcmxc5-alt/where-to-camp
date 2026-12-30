@@ -12,8 +12,10 @@ import { fileURLToPath } from "node:url";
 const FILE = "places.json";
 const WEEKLY = /^Weekly rule check\b/i;
 const ROADS = ["paved", "dirt", "moderate", "4wd", "rough"];
-const STATES = { closure: ["open", "closed", "unknown"], fire: ["allowed", "banned", "unknown"], dog: ["allowed", "banned", "unknown"] };
-const RULES = ["closure", "road", "fire", "dog", "fee"]; // every place has these; "camp" is optional
+const STATES = { closure: ["open", "closed", "unknown"], fire: ["allowed", "banned", "unknown"], dog: ["allowed", "banned", "unknown"],
+  booking: ["required", "optional", "first", "season", "bookable", "unknown"] };
+const YEARLY = { closure: ["closed", "part"], fire: ["banned"] }; // what can come back every year
+const RULES = ["closure", "road", "fire", "dog", "fee", "booking"]; // every place has these; "camp" is optional
 const STYLES = ["established", "primitive", "roadside"];
 const SITE = ["water", "toilet", "fireRing", "shade", "foodStorage"]; // what's at camp, for the packing list; "dogInside" is optional
 const RESULTS = ["ok", "changed", "failed"];
@@ -55,6 +57,8 @@ export function checkFile(data, today) {
   }
   const source = (where, key) => { if (!isText(key) || !Object.hasOwn(data.sources, key)) add(`${where}: source ${JSON.stringify(key)} doesn't exist`); };
 
+  // A day that comes every year, such as 06-15
+  const monthDay = (where, v) => { if (typeof v !== "string" || !/^\d{2}-\d{2}$/.test(v) || dateProblem("2023-" + v)) add(`${where} isn't a real MM-DD day: ${JSON.stringify(v)}`); };
   const checkRule = (where, r) => {
     if (!isObject(r)) return add(`${where}: rule is missing or the wrong kind`);
     source(where, r.source);
@@ -65,10 +69,24 @@ export function checkFile(data, today) {
     if (r.written !== null) date(`${where}: written`, r.written, today);
     if (r.lastConfirmed != null) date(`${where}: lastConfirmed`, r.lastConfirmed, today);
     for (const k of ["from", "to"]) if (r[k] != null) date(`${where}: ${k}`, r[k]);
+    if (r.book !== undefined && !isUrl(r.book)) add(`${where}: book isn't an https address`);
+    if (r.yearly !== undefined && (!Array.isArray(r.yearly) || !r.yearly.length)) add(`${where}: yearly must be a list with something in it`);
+    else for (const y of r.yearly ?? []) {
+      for (const k of ["from", "to"]) monthDay(`${where}: yearly ${k}`, y?.[k]);
+      if (!isText(y?.text)) add(`${where}: yearly text is missing`);
+      if (y?.source !== undefined) source(`${where} yearly`, y.source);
+    }
     if (r.from != null && r.to != null && r.from > r.to) add(`${where}: from is after to`);
   };
   const checkKind = (where, kind, r) => {
     if (STATES[kind] && !STATES[kind].includes(r.state)) add(`${where}: state must be one of ${STATES[kind].join(", ")}`);
+    for (const y of Array.isArray(r.yearly) ? r.yearly : []) if (!YEARLY[kind]?.includes(y?.state)) add(`${where}: yearly state must be one of ${(YEARLY[kind] ?? ["nothing, this rule can't be yearly"]).join(", ")}`);
+    if (kind === "booking") {
+      if (["required", "optional", "season", "bookable"].includes(r.state) && !isUrl(r.book)) add(`${where}: needs a booking page`);
+      if (r.state === "season") for (const k of ["bookFrom", "bookTo"]) monthDay(`${where}: ${k}`, r[k]);
+      if (r.confirms && !isText(r.quote)) add(`${where}: a confirmed answer needs a quote from its source`);
+      if (!r.confirms && !isText(r.ask)) add(`${where}: an unconfirmed answer needs a question to ask`);
+    }
     if (kind === "fee") {
       const ok = v => v === null || (Number.isFinite(v) && v >= 0);
       if (!ok(r.min) || !ok(r.max) || (r.min === null) !== (r.max === null) || r.min > r.max) add(`${where}: min and max must be sensible amounts`);
@@ -130,8 +148,11 @@ function roadEasier(a, b) {
 // Only 4wd and rough make the app more careful than unknown does.
 const roadStricter = (a, b) => a === "unknown" ? b === "4wd" || b === "rough" : ROADS.indexOf(b) > ROADS.indexOf(a);
 
+// Yearly rules and reservations aren't part of the weekly check, so it may not touch them.
+const fixed = (r, kind) => JSON.stringify([r?.yearly, ...(kind === "booking" ? ["state", "confirms", "quote", "short", "meaning", "ask", "book", "bookFrom", "bookTo", "source"].map(k => r?.[k]) : [])]);
 function compareRule(where, a, b, stricterRoad) {
-  const problems = [];
+  const kind = where.split(" ").pop(), problems = [];
+  if (fixed(a, kind) !== fixed(b, kind)) problems.push(`${where}: the weekly check may not change ${kind === "booking" ? "reservations" : "a rule that comes back every year"}`);
   if (blocked(a)) {
     if (b?.state !== a.state) problems.push(`${where}: went from ${a.state} to ${b?.state ?? "nothing"}`);
     else {

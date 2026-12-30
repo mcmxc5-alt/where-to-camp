@@ -190,7 +190,7 @@ function build(app, { data, fc, today }, trip) {
     wet: home("wet", highest("wet", nights, R.rain.inches)), snow, uv: round(highest("uv", nights, R.sun.shade)), wind: round(home("wind", highest("wind", nights, R.wind.steady[kind]))),
   };
   const fact = x => x && { state: x.state, checked: x.checked, link: (data.sources[x.source] || {}).url, phone: p.phone, ...(x.campers ? { campers: x.campers } : {}), ...(x.inRain ? { inRain: x.inRain } : {}) };
-  const rule = k => { const r = app.rule(data, p[k]); return r && { state: app.ruleOK(k, r, data, today).ok ? r.state : "unknown", checked: r.lastCheck, link: (data.sources[r.source] || {}).url, phone: r.phone || p.phone, detail: r.meaning }; };
+  const rule = k => { const r = app.rule(data, p[k]), ban = k === "fire" && app.yearlyBan && app.yearlyBan(r, s); return r && { state: ban ? "banned" : app.ruleOK(k, r, data, today).ok ? r.state : "unknown", checked: r.lastCheck, link: (data.sources[r.source] || {}).url, phone: r.phone || p.phone, detail: ban ? ban.text : r.meaning }; };
   const fire = rule("fire"), dog = rule("dog");
   return {
     type: trip.type, people: trip.people, dog: trip.dog, nights: trip.nights, wantFire: trip.fire, darkHours: Rules.darkHours(p.lat, trip.start),
@@ -271,7 +271,7 @@ if (typeof document !== "undefined") (() => {
   function view(camp) {
     if (!loaded) loadAll();
     trip = current(camp);
-    const list = Backpack.plan(Trips.build({ weather, rule, ruleOK, snowNear, addDays }, { data: DATA, fc: FC, today: TODAY }, trip), data.gear, data.settings), v = Trips.view(list, trip, data.gear);
+    const list = Backpack.plan(Trips.build({ weather, rule, ruleOK, snowNear, addDays, yearlyBan }, { data: DATA, fc: FC, today: TODAY }, trip), data.gear, data.settings), v = Trips.view(list, trip, data.gear);
     return now = { list, v, ...Trips.split(v, !data.gear.length) };
   }
   function saveList(next) {
