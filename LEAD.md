@@ -77,7 +77,7 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - When a rule shows "Ask", its official wording is always shown word for word under Rules, or "No official wording found" (asked for by the owner).
 - The weekly check may not touch `booking` or `yearly`. Its instructions don't mention them yet: changing them needs the owner's OK.
 
-- The other 71 researched places are on the working branch only. The owner hasn't approved them for the live site.
+- The other 71 researched places: approved by the owner and live 2026-12-30. Official pages were read twice through a page reader; where the readings disagreed, the stricter answer was kept. Rules shared by three or more places are named `auto...`.
 - Joshua Tree closures and campfires are all "Ask", because its live alerts can't be read automatically. A booking page listing no closure doesn't confirm a Forest Service camp is open.
 - Rules that repeat across three or more places are shared rules named `auto...`, so one update covers them all.
 
