@@ -66,6 +66,15 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - Lead: no store prices and no meal plans.
 - Owner asked for a calendar that scrolls instead of month arrows. It is always on the first screen, in its own scrolling box, so "Choose another date" is gone. It covers 13 months.
 
+## Stage 3 and the first new places (private preview, not live)
+- Four places approved by the owner for a private preview: William Heise, Idyllwild, Jumbo Rocks, Indian Cove. Before they go live: replace the monthly temperatures (`typicalHigh`, `typicalLow`), which are filled in between four real months, and settle how the weekly check reads Joshua Tree's alerts, because its page needs a real browser.
+- `booking` on every place, in the normal rule shape. `state`: `required`, `optional`, `first` (first come), `season` (bookable from `bookFrom` to `bookTo`, first come the rest of the year), `bookable` (a booking page exists, nobody says it's required) or `unknown`. `book` is the booking page. "Bookable" must never read as "required", and an unconfirmed answer is "ask", never a yes.
+- `yearly` on a closure or fire rule: `{state, from: "MM-DD", to: "MM-DD", text}`. `banned` for fires, `closed` or `part` (some sites only) for closures. It counts even when the rest of the rule isn't confirmed, because it only makes the app more careful.
+- Closed with no reopening date: ruled out for trips in the next 14 days, "Call first" for later ones.
+- "See all places": no dates, no weather, its own four filters that start open and aren't saved. "Plan a trip here" asks for a date and goes straight to that plan.
+- `map.js` draws the map on the phone from Natural Earth data (public domain). Nothing is sent to a map company, and it's part of the matched offline set. Tapping where pins overlap shows every place under the finger.
+- The weekly check may not touch `booking` or `yearly`. Its instructions don't mention them yet: changing them needs the owner's OK.
+
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
 - Arroyo Salado: is the road from S-22 to the camp okay? Needs a call to the park, 760-767-4205.

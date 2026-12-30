@@ -61,7 +61,7 @@ h1{font-size:33px}
 input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:48px;margin:0;background:linear-gradient(var(--i),var(--i)) center/100% 3px no-repeat;touch-action:pan-y}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--ac);border:3px solid var(--i)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ac);border:3px solid var(--i)}
-.mine{margin-top:18px}
+.mine{margin-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px}.want{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
 /* Where to go */
 .tripbar{position:sticky;z-index:5;top:0;background:var(--page);padding-bottom:10px;margin-bottom:12px}
 .tripbar button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:var(--i);color:var(--o);border-radius:var(--r);padding:10px 16px;min-height:62px;line-height:1.25;--focus:var(--ac)}.tripbar b{display:block;font-size:20px}.tripbar u{flex:none;font-weight:700;text-underline-offset:4px}
@@ -75,6 +75,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .out{margin-top:8px}.out li{border-top:1.5px solid var(--rule)}.out ul{list-style:none;padding:0}.out li button{display:block;width:100%;padding:10px 0;min-height:48px}.out b{display:block}
 .note{background:var(--al);color:var(--ali);border-radius:var(--r);padding:10px 14px;margin:10px 0 12px;font-weight:700;line-height:1.3}
 .fine{margin-top:26px;font-size:16px;color:var(--soft)}.fine p{margin-top:8px}
+/* The map. Dark pins work, orange ones need a call, pale ones are ruled out. */
+.two-way{margin-top:14px}#map .nm{fill:var(--i);paint-order:stroke;stroke:#e3e6d0;stroke-width:3.5px;stroke-linejoin:round}#map{position:relative;height:min(50vh,430px);margin-top:14px;border-radius:var(--r);overflow:hidden;background:#a9c6bd;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#map.near{touch-action:none}#map svg{display:block;width:100%;height:100%}
+#map .z{position:absolute;right:10px;bottom:10px;display:grid;gap:8px}#map .z button{width:48px;height:48px;border:2px solid var(--i);border-radius:var(--r);background:var(--card);text-align:center;font-size:25px;line-height:1;font-weight:700}#map .z button:disabled{opacity:.45;cursor:default}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:16px}.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;border-radius:50%;border:2px solid var(--i);background:var(--i);vertical-align:-2px}.key .k-call::before{background:var(--ac)}.key .k-out::before{background:var(--page);border-color:#7d8f78}
+.where .plan{margin-top:20px}.sum dd a{font-weight:700;display:inline-block;padding:0 6px}
 /* The trip plan */
 .where h1{margin-top:4px}.where h1+p{margin-top:8px}.where h3{font-size:19px;margin:20px 0 4px}.where h3 small{font-size:16px;font-weight:400}
 .state{margin-top:16px;padding:12px 14px;border-radius:var(--r);background:var(--card)}.state.no{background:var(--al);color:var(--ali)}.state b{display:block}.state .callbtn{margin-top:10px}.state ul{margin:6px 0 0;padding-left:20px}
@@ -164,7 +169,7 @@ const memo=f=>{const m=new Map();return(...a)=>{const k=a.join();if(!m.has(k)){i
 const addDays=memo((s,n)=>iso(new Date(toDate(s).getTime()+n*DAY)));
 const daysBetween=memo((a,b)=>Math.round((toDate(b)-toDate(a))/DAY));
 const nice=(s,y)=>toDate(s).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC",...(y?{year:"numeric"}:{})});
-const DEFAULTS={nights:2,drive:240,low:20,high:100,gust:45,rain:80,fee:"both",road:"moderate",dog:true,fire:false};
+const DEFAULTS={nights:2,drive:240,low:20,high:100,gust:45,rain:80,fee:"both",book:"any",road:"moderate",dog:true,fire:false};
 const ROADS={paved:0,dirt:1,moderate:2,"4wd":3};
 const ROAD_NAMES={paved:"Paved",dirt:"Dirt",moderate:"Moderate high-clearance","4wd":"4WD needed",rough:"Too rough",unknown:"Not described"};
 const RAIN_INCHES=0.5;
@@ -190,6 +195,33 @@ function ruleOK(kind,r,data,today){
   }
   return{ok:true,why:r.meaning||""};
 }
+
+// Rules that come back every year, such as a summer campfire ban. Returns the ones that touch these dates.
+// They count even when the rest of the rule isn't confirmed, because they only ever make the app more careful.
+const YEAR_WORDS=y=>monthDay(y.from)+" to "+monthDay(y.to);
+const monthDay=m=>toDate("2024-"+m).toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"});
+function yearlyOn(r,first,last){
+  const hit=y=>{for(let n=+first.slice(0,4)-1;n<=+last.slice(0,4);n++){const a=n+"-"+y.from,b=(y.to<y.from?n+1:n)+"-"+y.to;if(a<=last&&b>=first)return true}return false};
+  return((r&&r.yearly)||[]).filter(hit);
+}
+// Campfires on these nights, and a closure on any day of the trip
+const yearlyBan=(r,s)=>yearlyOn(r,s.start,addDays(s.start,s.nights-1)).find(y=>y.state==="banned");
+const yearlyShut=(r,s,state)=>yearlyOn(r,s.start,addDays(s.start,s.nights)).find(y=>y.state===state);
+// How a site is reserved on these dates: required, optional, first (first come), bookable (nobody says if it's required) or unknown.
+// Some camps take bookings for part of the year only. With no dates, those stay "season".
+function bookingState(r,s){
+  if(!r)return"unknown";
+  if(r.state!=="season"||!(s&&s.start))return r.state;
+  return yearlyOn({yearly:[{from:r.bookFrom,to:r.bookTo}]},s.start,addDays(s.start,s.nights-1)).length?"bookable":"first";
+}
+// Does a place match the reservation filter? "yes", "no" or "ask". Only a confirmed answer is ever a yes.
+function bookingFits(r,want,s,data,today){
+  if(want==="any")return"yes";
+  const b=bookingState(r,s),ok=ruleOK("booking",r,data,today).ok;
+  if(want==="walkup")return b==="required"?"no":ok&&(b==="first"||b==="optional")?"yes":"ask";
+  return b==="first"?"no":b==="unknown"||!ok&&b!=="bookable"?"ask":"yes";
+}
+const LATER_DAYS=14; // a camp that's closed with no reopening date is only ruled out for trips this soon
 
 const over=(v,limit,step)=>v>limit?Math.ceil((v-limit)/step):0;
 function comfort(d){return over(35,d.low,5)+over(d.low,60,5)+over(65,d.high,5)+over(d.high,80,5)+over(d.gust,15,5)+over(d.rain,20,10)}
@@ -234,11 +266,12 @@ function cost(place,data,s){
   const a=fee.min*s.nights+(fee.entry||0)+gas,b=fee.max*s.nights+(fee.entry||0)+gas;
   return{gas,min:a,max:b,text:a===b?"$"+a:"$"+a+"–$"+b};
 }
+const parkKind=p=>/county/i.test(p.agency)?"county parks":/national park/i.test(p.agency)?"national parks":"state parks";
 function permitNote(place,s,data){
   const p=place.permit||{needed:"unknown"},end=addDays(s.start,s.nights);
   if(!s.fire&&!(p.needed==="yes"&&p.coversStove))return null;
   if(p.needed==="no")return{text:"No campfire permit needed here.",level:"ok"};
-  if(p.covered===false)return{text:"Campfire permit: unknown. The California permit doesn't cover state parks, so ask when you call.",level:"warn"};
+  if(p.covered===false)return{text:"Campfire permit: unknown. The California permit doesn't cover "+parkKind(place)+", so ask when you call.",level:"warn"};
   const what=p.needed!=="yes"?"Permit may be needed":s.fire?"Permit needed":"Permit needed to use a camp stove";
   if(!s.permitDate)return{text:what+". No expiry date saved.",level:"warn"};
   if(s.permitDate<end)return{text:what+". Your permit runs out before this trip ends.",level:"warn"};
@@ -249,7 +282,10 @@ function judge(place,data,fc,s,today){
   const w=weather(place,fc,s,today),r=k=>rule(data,place[k]),out=[],check=[],notes=[],catches=[];
   const c=cost(place,data,s),end=addDays(s.start,s.nights),phone=place.phone;
   const cl=r("closure"),fire=r("fire"),dog=r("dog"),road=r("road"),fee=r("fee");
-  if(cl&&cl.state==="closed"&&(!cl.from||cl.from<=end)&&(!cl.to||cl.to>=s.start))out.push({lever:"closed",text:"closed"+(cl.to?" until "+nice(cl.to,true):"")});
+  const shut=cl&&cl.state==="closed"&&(!cl.from||cl.from<=end)&&(!cl.to||cl.to>=s.start),summer=yearlyShut(cl,s,"closed"),some=yearlyShut(cl,s,"part");
+  if(summer)out.push({lever:"closed",text:"closed every year from "+YEAR_WORDS(summer)});
+  else if(shut&&!cl.to&&(!cl.from||cl.from<=today)&&daysBetween(today,s.start)>=LATER_DAYS)check.push({kind:"Closure",cause:"later",why:"Closed now, with no reopening date.",ask:"When does the camp reopen?",phone});
+  else if(shut)out.push({lever:"closed",text:"closed"+(cl.to?" until "+nice(cl.to,true):"")});
   if(place.roadLabel==="rough")out.push({lever:"rough",text:"road is too rough for the Crosstrek"});
   if(place.driveMin>s.drive)out.push({lever:"drive",need:place.driveMin,text:hours(place.driveMin)+" drive, your limit is "+hours(s.drive)});
   if(place.roadLabel in ROADS&&ROADS[place.roadLabel]>ROADS[s.road]&&!(place.roadLabel==="4wd"&&s.road==="moderate"))out.push({lever:"road",need:place.roadLabel,text:ROAD_NAMES[place.roadLabel].toLowerCase()+" road, your limit is "+ROAD_NAMES[s.road].toLowerCase()});
@@ -263,6 +299,9 @@ function judge(place,data,fc,s,today){
   if(s.fee==="free"){if(fee&&fee.min>0)out.push({lever:"fee",text:"has a camping fee, and you chose free only"});else if(!feeOK)check.push({kind:"Fee",why:"The camping fee isn't confirmed.",ask:"Is camping free here?",phone})}
   else{if(s.fee==="paid"&&fee&&fee.max===0)out.push({lever:"fee",text:"is free, and you chose paid only"});if(!feeOK)notes.push({text:"Camping fee not confirmed.",level:"warn"})}
   const add=(kind,k,rr,ask)=>{const o=ruleOK(k,rr,data,today);if(!o.ok)check.push({kind,why:o.why,ask:(rr&&rr.ask)||ask,phone:(rr&&rr.phone)||phone})};
+  const bk=r("booking"),fits=bookingFits(bk,s.book||"any",s,data,today);
+  if(fits==="no")out.push({lever:"book",text:s.book==="walkup"?"needs a reservation, and you chose no booking":"can't be booked, and you chose places you can book"});
+  if(fits==="ask")check.push({kind:"Reservations",why:"Whether you need a reservation isn't confirmed.",ask:(bk&&bk.ask)||"Do I need a reservation?",phone});
   if(!(cl&&cl.state==="closed"))add("Closure","closure",cl,"Is the camp open on my dates?");
   if(place.roadLabel==="4wd")check.push({kind:"Road",why:"This road needs 4WD. The Crosstrek is all-wheel drive without low range.",ask:"Is the road okay for a Subaru Crosstrek?",phone});
   add("Road","road",road,"Is the road okay for a Subaru Crosstrek?");
@@ -280,8 +319,9 @@ function judge(place,data,fc,s,today){
     else if(snow==="unknown"&&place.elevationFt>=SNOW_FEET)check.push({kind:"Road",cause:"nosnow",why:"The forecast doesn't cover this trip and the week before it, so snow on the road isn't known.",ask,phone});
   }
   if(s.dog){if(dog&&dog.state==="banned"&&ruleOK("dog",dog,data,today).ok)out.push({lever:"dog",text:"dogs aren't allowed at camp"});else add("Dogs","dog",dog,"Are dogs allowed at the campsites?")}
-  const fo=ruleOK("fire",fire,data,today);
-  if(fo.ok&&fire.state==="banned"){if(s.fire)out.push({lever:"fire",text:"campfires banned"});else catches.push("Campfires are banned. "+(fire.meaning||""))}
+  const fo=ruleOK("fire",fire,data,today),ban=yearlyBan(fire,s);
+  if(ban){if(s.fire)out.push({lever:"fire",text:"campfires banned every year from "+YEAR_WORDS(ban)});else{catches.push("Campfires are banned every year from "+YEAR_WORDS(ban)+".");notes.push({text:"Using a camp stove? Call to check fire rules.",phone:(fire&&fire.phone)||phone,level:"quiet"})}}
+  else if(fo.ok&&fire.state==="banned"){if(s.fire)out.push({lever:"fire",text:"campfires banned"});else catches.push("Campfires are banned. "+(fire.meaning||""))}
   else if(!fo.ok){if(s.fire)add("Fire","fire",fire,"Are campfires and camp stoves allowed on my dates?");else notes.push({text:"Using a camp stove? Call to check fire rules.",phone:(fire&&fire.phone)||phone,level:"quiet"})}
   const pn=permitNote(place,s,data);if(pn)notes.push(pn);
   if(w.days.length){
@@ -289,6 +329,7 @@ function judge(place,data,fc,s,today){
     if(w.high>90)catches.push("Hot day: "+w.high+"°F.");
     if(place.roadLabel!=="paved"&&w.days.some(d=>d.wet>=.1||d.rain>=50))catches.push("Rain is forecast, and the road isn't paved.");
   }
+  if(some)catches.push(some.text);
   if(place.catch)catches.push(place.catch);
   return{place,w,cost:c,out,check,notes,catches};
 }
@@ -310,6 +351,18 @@ function evaluate(data,fc,s,today){
   const all=data.places.map(p=>judge(p,data,fc,s,today)),pick=k=>all.filter(x=>status(x)===k);
   return{fits:pick("fits").sort(byRank),wait:pick("wait").sort(byRank),check:pick("check").sort(byRank),out:pick("out")};
 }
+// Every place, with no dates and no weather. Only the four choices here can leave one out, and "ask" lists what isn't confirmed.
+function browse(data,s,today){
+  return data.places.map(place=>{
+    const r=k=>rule(data,place[k]),ok=k=>ruleOK(k,r(k),data,today).ok,no=[],ask=[],fee=r("fee"),book=bookingFits(r("booking"),s.book,null,data,today);
+    if(s.dog){if(!ok("dog"))ask.push("dogs");else if(r("dog").state==="banned")no.push("dog")}
+    if(s.fire){if(!ok("fire"))ask.push("campfires");else if(r("fire").state==="banned")no.push("fire")}
+    if(s.fee==="free"){if(fee&&fee.min>0)no.push("fee");else if(!ok("fee")||fee.min==null)ask.push("the fee")}
+    if(s.fee==="paid"){if(fee&&fee.max===0)no.push("fee");else if(!ok("fee")||fee.min==null)ask.push("the fee")}
+    if(book==="no")no.push("book");else if(book==="ask")ask.push("reservations");
+    return{place,no,ask};
+  }).sort((a,b)=>a.place.driveMin-b.place.driveMin);
+}
 // Is rain likely at half the places or more that day?
 function rainLikely(data,fc,day){
   const n=data.places.filter(p=>{const f=fc&&fc.places&&fc.places[p.id];return!!f&&f.rain[f.time.indexOf(day)]>=50}).length;
@@ -322,13 +375,21 @@ function whyNone(res,s){
   res.out.forEach(x=>new Set(x.out.map(o=>"out-"+o.lever)).forEach(add));
   res.check.forEach(x=>new Set(x.check.map(c=>c.cause||c.kind.toLowerCase())).forEach(add));
   const T={coming:"have rain or snow forecast in the week before you arrive, which could damage their unpaved roads",past:"had rain or snow in the past week, which could have damaged their unpaved roads",snow:"have recent or forecast snow, which could close their roads or require chains",nosnow:"are in the mountains, and snow on the road isn't known yet",norain:"have unpaved roads, and recent rain isn't known",
+   later:"are closed now, with no reopening date",reservations:"don't have confirmed reservation rules",
    road:"have a road that isn't confirmed",closure:"aren't confirmed as open",dogs:"don't have a confirmed dog rule",fire:"don't have a confirmed fire status, and you want a campfire",fee:"don't have a confirmed fee",
    "out-rain":"are over your "+s.rain+"% rain limit","out-gust":"are over your "+s.gust+" mph wind limit","out-low":"are colder than your "+s.low+"°F limit","out-high":"are hotter than your "+s.high+"°F limit","out-drive":"are past your "+hours(s.drive)+" drive limit",
-   "out-road":"have a rougher road than your limit","out-fee":"don't match your free or paid choice","out-dog":"don't allow dogs at camp","out-fire":"have campfires banned","out-closed":"are closed","out-rough":"have a road that's too rough"};
+   "out-road":"have a rougher road than your limit","out-fee":"don't match your free or paid choice","out-dog":"don't allow dogs at camp","out-fire":"have campfires banned","out-closed":"are closed","out-book":"don't match your reservation choice","out-rough":"have a road that's too rough"};
   const ks=Object.keys(n).sort((a,b)=>n[b]-n[a]);
   const one=(t)=>t.replace(/^are /,"is ").replace(/^aren't /,"isn't ").replace(/^have /,"has ").replace(/^don't /,"doesn't ").replace("their unpaved roads","its unpaved road").replace("their roads","its road").replace("unpaved roads","an unpaved road");
   const say=k=>(n[k]===total&&total>1?"All "+total+" places ":n[k]+(n[k]===1?" place ":" places "))+(n[k]===1?one(T[k]):T[k]);
   return{main:say(ks[0])+".",also:ks.slice(1).map(k=>say(k)+".")};
+}
+// Reservations in a few words. "Can be booked" never means it has to be.
+function bookText(r,s,data,today){
+  const b=bookingState(r,s),ok=ruleOK("booking",r,data,today).ok;
+  if(b==="bookable")return{text:"Can be booked. Ask if it's required",ok:false};
+  if(!ok)return{text:b==="required"?"Not confirmed. Plan to book":b==="first"?"Not confirmed. No sites to book":"Not confirmed",ok:false};
+  return{text:b==="required"?"Required":b==="first"?"First come, first served":r.short||"Optional",ok:true};
 }
 // The short answer for a rule. Anything not confirmed today never shows its old answer.
 function headline(kind,r,data,today,label){
@@ -350,14 +411,16 @@ let DATA,FC=store.get("forecast"),failed=false,loading=true,TODAY=localToday(),o
 /* What the person chose. Nights, drive and filters are saved as "usual", the name every version of the app has used. The dates are saved as "trip". */
 const KEYS=Object.keys(DEFAULTS),FKEYS=KEYS.filter(k=>k!=="nights"&&k!=="drive");
 const S={...DEFAULTS,...store.get("usual"),start:null,permitDate:store.get("permitDate")};
-let view="trip",pick=null,all=false,outOpen=false,undo=null,listY=0;
+let view="trip",pick=null,all=false,outOpen=false,undo=null,listY=0,onMap=false,pins=[],want=null;
+// "See all places" has its own four choices, so it always starts with every place and never changes the trip's filters
+const ANY={fee:"both",book:"any",dog:false,fire:false},B={...ANY},chosen=()=>view==="all"?B:S;
 const save=()=>{store.set("usual",Object.fromEntries(KEYS.map(k=>[k,S[k]])));store.set("trip",{version:1,start:S.start,view,pick,at:Date.now()})};
 const tripOver=()=>S.start&&addDays(S.start,S.nights)<TODAY;
 function restore(){
   const t=store.get("trip");if(!t||!/^\d{4}-\d\d-\d\d$/.test(t.start||""))return;
   S.start=t.start;if(tripOver()){S.start=null;return}
   // Back from a call or a map: open where they left off. Otherwise open the list of places for the trip.
-  const recent=Date.now()-t.at<18e5;view=recent&&["trip","place"].includes(t.view)?t.view:"results";
+  const recent=Date.now()-t.at<18e5;view=recent&&["trip","place"].includes(t.view)?t.view:recent&&["all","info"].includes(t.view)?"trip":"results";
   if(view==="place"){pick=t.pick;if(!DATA.places.some(p=>p.id===pick)){view="results";pick=null}}
 }
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -372,7 +435,7 @@ const ICON={fits:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle
  call:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.2 6.6l2 .1 1 2.7-1.300 1.200c.7 1.500 1.800 2.600 3.300 3.300l1.300-1.300 2.700 1.100v2c-5 1.300-10.300-4-9-9.100z" fill="currentColor"/></svg>'};
 const ARROW=(d,l)=>`<svg viewBox="0 0 12 20" aria-hidden="true"><path d="${d<0?"M10 2L2 10l8 8":"M2 2l8 8-8 8"}" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>${l||""}`;
 /* Why a place needs a call, in a few words */
-const CAUSE={past:"recent rain or snow may have damaged the road",coming:"rain or snow on the way could damage the road",norain:"recent rain on the road isn't known",snow:"there may be snow on the road",nosnow:"snow on the road isn't known yet"};
+const CAUSE={past:"recent rain or snow may have damaged the road",coming:"rain or snow on the way could damage the road",norain:"recent rain on the road isn't known",snow:"there may be snow on the road",nosnow:"snow on the road isn't known yet",later:"closed now, with no reopening date"};
 const listWords=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0];
 const callWhy=x=>{const plain=[...new Set(x.check.filter(c=>!CAUSE[c.cause]).map(c=>c.kind.toLowerCase()))],more=[...new Set(x.check.filter(c=>CAUSE[c.cause]).map(c=>CAUSE[c.cause]))];
   return[plain.length?listWords(plain)+" not confirmed":"",...more].filter(Boolean).join(", and ")};
@@ -387,26 +450,31 @@ function results(s=S){
   const key=JSON.stringify(s);if(cache.has(key))return cache.get(key);
   const r=evaluate(DATA,FC,s,TODAY),o={fits:r.fits.map(vm),wait:r.wait.map(vm),call:r.check.map(vm),out:r.out.map(vm).sort((a,b)=>a.p.driveMin-b.p.driveMin),raw:r};
   o.list=[...o.fits,...o.wait,...o.call];o.all=[...o.list,...o.out];if(cache.size>200)forget();cache.set(key,o);return o}
+const place=id=>DATA.places.find(p=>p.id===id);
 const find=id=>results().all.find(v=>v.id===id);
 const wx=v=>v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain${v.gust>=25?`, gusts to ${v.gust} mph`:""}`:`Usually ${v.hi}° day, ${v.lo}° night`;
 // Every rule as a plain answer. ok:false must never be drawn like a confirmed one.
 function facts(v){
-  const p=v.p,R=k=>rule(DATA,p[k]),pm=p.permit,fee=R("fee"),out=[];
+  const p=v.p,x=v.x,R=k=>rule(DATA,p[k]),pm=p.permit,fee=R("fee"),out=[],gas=cost(p,DATA,{nights:1}).gas;
   const put=(k,key,title,label)=>{const r=R(key),h=headline(key,r,DATA,TODAY,label),src=DATA.sources[r.source],o=ruleOK(key,r,DATA,TODAY);
-    const chk=v.x.check.find(c=>c.kind.toLowerCase()===({closure:"closure",road:"road",dog:"dogs",fire:"fire"})[key]);
+    const hit=x&&(key==="fire"?yearlyBan(r,S):key==="closure"&&(yearlyShut(r,S,"closed")||yearlyShut(r,S,"part"))),years=(r.yearly||[]).filter(y=>y!==hit);
+    const chk=x&&x.check.find(c=>c.kind.toLowerCase()===({closure:"closure",road:"road",dog:"dogs",fire:"fire"})[key]);
     // Rain can make a confirmed road uncertain for these dates
-    const ok=h.ok&&!(key==="road"&&chk);
-    out.push({k,title,ok,answer:ok||!h.ok?h.text:"Not confirmed for these dates. "+chk.why,meaning:[r.meaning!==h.text?r.meaning:"",!o.ok&&o.why!==r.meaning?o.why:""].filter(Boolean).join(" "),ask:!ok?((chk&&chk.ask)||r.ask):"",phone:r.phone||p.phone,quote:r.hideQuote?null:r.quote,fresh:r.result==="changed"?r.newQuote:null,src:src.name,url:src.url,written:r.written,checked:r.lastCheck})};
-  put("open","closure","Closures");put("road","road","Road",p.roadLabel==="unknown"?"":ROAD_NAMES[p.roadLabel]);put("dog","dog","Dogs");put("fire","fire","Fire");if(p.camp)put("camp","camp","Camping");
+    const ok=h.ok&&!hit&&!(key==="road"&&chk);
+    out.push({k,title,ok,answer:hit?hit.text:ok||!h.ok?h.text:"Not confirmed for these dates. "+chk.why,more:(r.yearly||[]).filter(y=>y.source).map(y=>DATA.sources[y.source]),meaning:[...years.map(y=>y.text),r.meaning!==h.text?r.meaning:"",!o.ok&&o.why!==r.meaning?o.why:""].filter(Boolean).join(" "),ask:!ok?((chk&&chk.ask)||r.ask):"",phone:r.phone||p.phone,quote:r.hideQuote?null:r.quote,fresh:r.result==="changed"?r.newQuote:null,src:src.name,url:src.url,written:r.written,checked:r.lastCheck})};
+  put("open","closure","Closures");put("road","road","Road",p.roadLabel==="unknown"?"":ROAD_NAMES[p.roadLabel]);put("dog","dog","Dogs");
+  const bk=R("booking"),bt=bookText(bk,x&&S,DATA,TODAY),bs=DATA.sources[bk.source];
+  out.push({k:"booking",title:"Reservations",ok:bt.ok,answer:bt.text+(x&&bk.state==="season"?" on these dates":""),meaning:[bk.state==="season"?bk.short+".":"",bk.meaning].filter(Boolean).join(" "),ask:bt.ok?"":bk.ask,quote:bk.quote,fresh:bk.result==="changed"?bk.newQuote:null,src:bs.name,url:bs.url,book:bk.book,written:bk.written,checked:bk.lastCheck});
+  put("fire","fire","Fire");if(p.camp)put("camp","camp","Camping");
   const ps=pm.source?DATA.sources[pm.source]:DATA.sources.permit;
-  out.push({k:"permit",title:"Campfire permit",ok:pm.needed==="no",answer:pm.needed==="no"?"Not needed":pm.needed==="yes"?"Needed":pm.covered?"Not confirmed. May be needed":"Not confirmed. Yours doesn't cover state parks",meaning:pm.meaning,ask:"Do I need a campfire permit?",phone:p.phone,quote:pm.quote,src:ps.name,url:ps.url,written:null,checked:DATA.checkedOn});
+  out.push({k:"permit",title:"Campfire permit",ok:pm.needed==="no",answer:pm.needed==="no"?"Not needed":pm.needed==="yes"?"Needed":pm.covered?"Not confirmed. May be needed":"Not confirmed. Yours doesn't cover "+parkKind(p),meaning:pm.meaning,ask:"Do I need a campfire permit?",phone:p.phone,quote:pm.quote,src:ps.name,url:ps.url,written:null,checked:DATA.checkedOn});
   const fs=DATA.sources[fee.source];
   const fo=ruleOK("fee",fee,DATA,TODAY),known=fee.min!=null;
-  out.push({k:"cost",title:"Cost",ok:known&&fo.ok,answer:(known?(fo.ok?"":"Not confirmed. ")+(fee.max===0?"Free to camp":`$${fee.min}${fee.max!==fee.min?" to $"+fee.max:""} a night`):"Not confirmed. Fee unknown")+`, plus $${v.x.cost.gas} gas`,meaning:[fee.meaning,!fo.ok&&fo.why!==fee.meaning?fo.why:""].filter(Boolean).join(" "),fresh:fee.result==="changed"?fee.newQuote:null,quote:fee.quote,src:fs.name,url:fs.url,written:fee.written,checked:fee.lastCheck});
+  out.push({k:"cost",title:"Cost",ok:known&&fo.ok,answer:(known?(fo.ok?"":"Not confirmed. ")+(fee.max===0?"Free to camp":`$${fee.min}${fee.max!==fee.min?" to $"+fee.max:""} a night`):"Not confirmed. Fee unknown")+`, plus $${gas} gas`,meaning:[fee.meaning,!fo.ok&&fo.why!==fee.meaning?fo.why:""].filter(Boolean).join(" "),fresh:fee.result==="changed"?fee.newQuote:null,quote:fee.quote,src:fs.name,url:fs.url,written:fee.written,checked:fee.lastCheck});
   return out;
 }
 const dated=f=>`${f.written?"Written "+nice(f.written,true):"The page has no date"}. Checked ${nice(f.checked,true)}.`;
-const proofHTML=f=>`<div class="proof">${f.meaning?`<p>${esc(f.meaning)}</p>`:""}${f.ask?`<p><b>Ask:</b> ${esc(f.ask)}</p>`:""}${f.quote?`<blockquote>“${esc(f.quote)}”</blockquote>`:""}${f.fresh?`<p><b>New wording, not approved yet:</b> “${esc(f.fresh)}”</p>`:""}<p class="src"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.src)}</a><br>${dated(f)}</p></div>`;
+const proofHTML=f=>`<div class="proof">${f.meaning?`<p>${esc(f.meaning)}</p>`:""}${f.ask?`<p><b>Ask:</b> ${esc(f.ask)}</p>`:""}${f.quote?`<blockquote>“${esc(f.quote)}”</blockquote>`:""}${f.fresh?`<p><b>New wording, not approved yet:</b> “${esc(f.fresh)}”</p>`:""}<p class="src"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.src)}</a><br>${(f.more||[]).map(m=>`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a><br>`).join("")}${dated(f)}</p></div>`;
 const asks=v=>{const m=new Map();v.x.check.forEach(c=>{const k=c.ask;if(!m.has(k))m.set(k,c)});return[...m.values()]};
 const callBtn=v=>`<a class="callbtn" href="${telHref(v.p.phone)}">Call ${esc(v.p.phone)}<small>${esc(v.p.office)}</small></a>`;
 const gps=p=>p.lat.toFixed(5)+", "+p.lon.toFixed(5);
@@ -415,11 +483,13 @@ function todos(v){
   const p=v.p,out=[],F=facts(v),link=(u,s)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${s}</a>`,add=(id,title,html)=>out.push({id,title,html});
   const calls=new Map(),ask=(phone,q)=>{if(!q)return;if(!calls.has(phone))calls.set(phone,new Set());calls.get(phone).add(q)};
   asks(v).forEach(c=>{if(c.cause!=="nosnow"||v.st!=="wait")ask(c.phone||p.phone,c.ask)});
-  F.filter(f=>!f.ok&&f.k!=="permit"&&f.k!=="cost").forEach(f=>ask(f.phone||p.phone,f.ask));
+  F.filter(f=>!f.ok&&f.k!=="permit"&&f.k!=="cost"&&f.k!=="booking").forEach(f=>ask(f.phone||p.phone,f.ask));
   const pm=F.find(f=>f.k==="permit");if(pm&&!pm.ok&&calls.size)ask(calls.has(p.phone)?p.phone:[...calls.keys()][0],pm.ask);
   for(const[phone,q]of calls)add("call"+phone,"Call and ask",`<ul>${[...q].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><a class="act" href="${telHref(phone)}">Call ${esc(phone)}</a>`);
-  if(p.camp==="abdspRoadside")add("spot","Plan where you'll park","<p>There are no marked sites. Park within one car length of the road, and have a backup in mind.</p>");
-  else if(p.cons.some(c=>/first come/i.test(c)))add("spot","Get there early","<p>First come, first served, so have a backup in mind.</p>");
+  const bk=rule(DATA,p.booking),bs=bookingState(bk,S);
+  if(bk.book&&bs!=="first")add("spot","Book a site",`<p>${bs==="required"?"You need a reservation.":bs==="optional"?esc(bk.meaning):"Sites can be booked. Ask if you can turn up without one."}</p>${link(bk.book,"Book")}`);
+  else if(p.camp==="abdspRoadside")add("spot","Plan where you'll park","<p>There are no marked sites. Park within one car length of the road, and have a backup in mind.</p>");
+  else if(bs==="first")add("spot","Get there early","<p>First come, first served, so have a backup in mind.</p>");
   else add("spot","Get a site",`<p>${/reserv/i.test(p.catch)?esc(p.catch):"Check the park's page for booking."}</p>${link(p.alertsUrl,"Park page")}`);
   add("alerts",p.roadUrl?"Check alerts and the road":"Check alerts",`<p>Look the day before you leave.</p>${link(p.alertsUrl,"Alerts")}${p.roadUrl?link(p.roadUrl,"Road report"):""}`);
   add("sky","Check the forecast again",`<p>${v.forecast&&!unsure(v.x.w)?"It can still change before you leave.":"There's no full forecast for this trip yet."}</p>`);
@@ -489,7 +559,7 @@ function openPermit(){
   sheet(`<header class="s-head"><button class="close" data-close>Close</button><h2>My campfire permit</h2></header><div class="s-body">
  <div class="permit-view"></div><p class="permit-state"></p><p class="permit-msg" role="status"></p><div class="permit-btns"></div>
  <label class="permit-date">Ends<input type="date" id="p-date"></label>
- <ul class="permit-notes"><li>Stays on this phone. It's never uploaded.</li><li>Covers BLM and Forest Service land.${on.length?" Here, that's only "+esc(on.join(" and "))+".":""}</li><li>Doesn't cover state parks.</li><li>Counts for camp stoves too.</li><li>Never overrides a fire ban.</li></ul>
+ <ul class="permit-notes"><li>Stays on this phone. It's never uploaded.</li><li>Covers BLM and Forest Service land.${on.length?" Here, that's only "+esc(on.join(" and "))+".":""}</li><li>Doesn't cover state, county or national parks.</li><li>Counts for camp stoves too.</li><li>Never overrides a fire ban.</li></ul>
  <a class="permit-link" href="${esc(DATA.permitLink)}" target="_blank" rel="noopener">Get a new permit at readyforwildfire.org</a></div>`,"permit-sheet");
   $("#p-date").onchange=e=>{savePermitDate(e.target.value||null);showPermit()};
   showPermit(canKeep?"":"This copy can't save files. Use the home screen version.");
@@ -552,14 +622,14 @@ function showTrip(smooth){const c=$("#days"),b=c&&S.start&&$(`#days [data-day="$
 function drawTrip(){
   const f1=nextFriday(TODAY),f2=addDays(f1,7),sat=[0,6].includes(toDate(TODAY).getUTCDay()),near=DATA.places.filter(p=>p.driveMin<=S.drive).length;
   const opt=(d,t)=>`<button class="opt" data-day="${d}" data-quick aria-pressed="${S.start===d}"><b>${t}</b>${span(d)}</button>`;
-  put($("#app"),`<h1 tabindex="-1">When are you going?</h1>
+  put($("#app"),`<h1 tabindex="-1">When are you going?</h1>${want?`<p class="want"><span>To <b>${esc(place(want).shortName||place(want).name)}</b></span><button class="link" data-a="anywhere">Any place</button></p>`:""}
   <div class="dates">${opt(f1,sat?"Next weekend":"This weekend")}${opt(f2,sat?"Weekend after":"Next weekend")}</div>${calendar()}
   <section class="q row"><div><h2 id="nl">Nights away</h2><p class="small" id="dates">${S.start?span():""}</p></div><div class="step" role="group" aria-labelledby="nl"><button data-nights="-1" aria-label="One night fewer" ${S.nights<2?"disabled":""}>−</button><output aria-live="polite">${S.nights}</output><button data-nights="1" aria-label="One more night" ${S.nights>6?"disabled":""}>+</button></div></section>
   <section class="q"><div class="row"><h2><label for="drive">Longest drive</label></h2><output class="big" for="drive">${hours(S.drive)}</output></div><div class="land">${hills(Math.min(390,innerWidth-(innerWidth>350?40:32)))}</div><input type="range" id="drive" min="0" max="240" step="15" value="${S.drive}" aria-valuetext="${hours(S.drive)}"><p class="small">${near} of ${DATA.places.length} places are this close</p></section>
-  <p class="mine"><button class="link" data-a="mine">My gear and permit</button></p>`);
+  <p class="mine"><button class="link" data-a="all">See all places</button><button class="link" data-a="mine">My gear and permit</button></p>`);
   if(!$("#days").shown){$("#days").shown=true;showTrip()}
   if(+$("#drive").value!==S.drive)$("#drive").value=S.drive;
-  put($("#bar"),`<button class="go" data-a="find" ${S.start?"":"disabled"}>${S.start?"Find places":"Pick a date first"}</button>`);
+  put($("#bar"),`<button class="go" data-a="find" ${S.start?"":"disabled"}>${S.start?want?"See the plan":"Find places":"Pick a date first"}</button>`);
 }
 
 /* Screen 2: where to go */
@@ -567,7 +637,14 @@ function drawTrip(){
 const isWeekend=d=>{let k=0;for(let i=0;i<S.nights;i++)if([5,6].includes(toDate(addDays(d,i)).getUTCDay()))k++;return k>=Math.min(2,S.nights)};
 // The closest weekend that works, or the closest day when no weekend does. Only days with a full forecast and nothing to call about count.
 const nearest=()=>{const a=Array.from({length:14},(_,i)=>addDays(TODAY,i)).map(d=>({d,n:results({...S,start:d}).fits.length,far:Math.abs(daysBetween(S.start,d))})).filter(x=>x.n&&x.d!==S.start).sort((a,b)=>a.far-b.far);return a.find(x=>isWeekend(x.d))||a[0]};
-const nChanged=()=>FKEYS.filter(k=>S[k]!==DEFAULTS[k]).length;
+const nChanged=()=>view==="all"?Object.keys(ANY).filter(k=>B[k]!==ANY[k]).length:FKEYS.filter(k=>S[k]!==DEFAULTS[k]).length;
+const outRow=v=>`<li><button data-place="${v.id}"><b>${esc(v.short)}</b>${esc(v.why)}</button></li>`;
+// The same places on a map. Tapping a pin shows its row underneath, or a few rows when pins overlap.
+function mapHTML(r){
+  const on=pins.map(id=>r.all.find(v=>v.id===id)).filter(Boolean),ok=on.filter(v=>v.st!=="out"),no=on.filter(v=>v.st==="out"),soft=r.list.some(v=>v.st==="wait");
+  return`<div id="map" role="img" aria-label="Map of the places. The list has the same places."></div>
+  <p class="key"><span class="k-ok">${soft?"Works so far":"Works"}</span><span class="k-call">Call first</span><span class="k-out">Ruled out</span></p>
+  ${on.length?`${ok.length?`<ul class="places">${ok.map(row).join("")}</ul>`:""}${no.length?`<div class="out"><ul>${no.map(outRow).join("")}</ul></div>`:""}`:'<p class="lead">Tap a pin to see the place.</p>'}`}
 const row=v=>`<li><button class="place" data-place="${v.id}"><span class="row"><h2>${esc(v.short)}</h2><span class="cost">${v.cost}</span></span><p>${hours(v.p.driveMin)} drive</p><p>${wx(v)}</p><p class="small">${esc(v.x.catches[0]||v.p.why)}</p>${v.st==="call"?`<p class="call">Call first: ${callWhy(v.x)}</p>`:v.mode==="partial"?'<p class="small">The forecast covers only part of this trip.</p>':""}</button></li>`;
 function noneHTML(r){
   const w=whyNone(r.raw,S),q=nearest(),n={};r.out.forEach(v=>v.bad.forEach(k=>n[k]=(n[k]||0)+1));const far=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]==="drive";
@@ -584,20 +661,46 @@ function drawResults(){
   const r=results(),L=r.list,n=nChanged(),t=lead(L);
   put($("#app"),`<div class="tripbar"><button data-a="trip"><span><b>${span()}</b>${nightsText()}, up to ${hours(S.drive)} away</span><u>Change</u></button></div>
   ${notices()}<div class="headrow"><h1 tabindex="-1">Where to go</h1><button class="fbtn" data-a="filters">Filters${n?` (${n})`:""}</button></div>${t?`<p class="small lead">${t}</p>`:""}
-  ${L.length?`<ul class="places">${(all?L:L.slice(0,3)).map(row).join("")}</ul>${L.length>3?`<button class="link" data-a="more" aria-expanded="${all}">${all?"Show the best 3 only":`Show ${L.length-3} more`}</button>`:""}`:noneHTML(r)}
-  ${r.out.length?`<div class="out"><button class="link" data-a="out" aria-expanded="${outOpen}">${outOpen?`Hide the ${r.out.length} ruled out`:`${r.out.length} ruled out, see why`}</button>${outOpen?`<ul>${r.out.map(v=>`<li><button data-place="${v.id}"><b>${esc(v.short)}</b>${esc(v.why)}</button></li>`).join("")}</ul>`:""}</div>`:""}
+  ${L.length?`<div class="seg two-way" role="group" aria-label="Show as"><button data-show="list" aria-pressed="${!onMap}">List</button><button data-show="map" aria-pressed="${onMap}">Map</button></div>`:""}
+  ${L.length&&onMap?mapHTML(r):`${L.length?`<ul class="places">${(all?L:L.slice(0,3)).map(row).join("")}</ul>${L.length>3?`<button class="link" data-a="more" aria-expanded="${all}">${all?"Show the best 3 only":`Show ${L.length-3} more`}</button>`:""}`:noneHTML(r)}
+  ${r.out.length?`<div class="out"><button class="link" data-a="out" aria-expanded="${outOpen}">${outOpen?`Hide the ${r.out.length} ruled out`:`${r.out.length} ruled out, see why`}</button>${outOpen?`<ul>${r.out.map(outRow).join("")}</ul>`:""}</div>`:""}`}
   <div class="fine"><p>${FIRELINE()}</p><p>Prices are gas and camping for the whole trip. ${CREDIT()}</p><p>${FRESH()} <span id="offline" role="status">${esc(offlineText)}</span></p></div>`);
+  if($("#map"))CampMap.draw($("#map"),r.all.map(v=>({id:v.id,lat:v.p.lat,lon:v.p.lon,st:v.st,on:pins.includes(v.id)})),ids=>{pins=ids;render();$("#app .key+*").scrollIntoView({block:"nearest",behavior:still()?"auto":"smooth"})});
+}
+
+/* Every place, with no dates and no weather */
+const perNight=p=>{const f=rule(DATA,p.fee);return f.min==null||!ruleOK("fee",f,DATA,TODAY).ok?"Ask the fee":f.max===0?"Free":`$${f.min}${f.max!==f.min?" to $"+f.max:""} a night`};
+const shutNow=p=>{const c=rule(DATA,p.closure);return c&&c.state==="closed"?(c.from&&c.from>TODAY?"Closes "+nice(c.from,true):"Closed now")+(c.to?" until "+nice(c.to,true):", with no reopening date")+".":""};
+const yearly=p=>["closure","fire"].flatMap(k=>rule(DATA,p[k]).yearly||[]).map(y=>y.text);
+function drawAll(){
+  const a=browse(DATA,B,TODAY),L=a.filter(x=>!x.no.length),n=nChanged();
+  put($("#app"),`<div class="headrow"><h1 tabindex="-1">All places</h1><button class="fbtn" data-a="filters">Filters${n?` (${n})`:""}</button></div><p class="small lead">${L.length===a.length?`${a.length} places, nearest first.`:`${L.length} of ${a.length} places, nearest first.`} Weather isn't counted here.</p>
+  ${L.length?`<ul class="places">${L.map(({place:p,ask})=>{const b=bookText(rule(DATA,p.booking),null,DATA,TODAY),s=shutNow(p);return`<li><button class="place" data-info="${p.id}"><span class="row"><h2>${esc(p.shortName||p.name)}</h2><span class="cost">${perNight(p)}</span></span><p>${hours(p.driveMin)} drive</p>${b.ok||!ask.includes("reservations")?`<p>${b.ok?({required:"Reservation required",optional:"Reservation optional"})[rule(DATA,p.booking).state]||esc(b.text):b.text.replace(/^Not confirmed.*/,"Ask about reservations")}</p>`:""}${s?`<p class="call">${esc(s)}</p>`:""}${yearly(p).map(t=>`<p class="small">${esc(t)}</p>`).join("")}${ask.length?`<p class="call">Ask about ${listWords(ask)}</p>`:""}</button></li>`}).join("")}</ul>`:`<div class="panel"><h2>No places match</h2><p>Try fewer filters.</p><button class="go" data-a="filters">Change filters</button></div>`}
+  <div class="fine"><p>${FIRELINE()}</p><p>Rules checked ${md(DATA.checkedOn)}. This app can't tell you whether a road is safe today.</p></div>`);
+}
+const rulesHTML=F=>`<div class="rules">${F.map(f=>`<details data-rule="${f.k}"><summary>${f.ok?ICON.fits:ICON.call}<span><b>${f.title}</b>${esc(f.answer)}</span></summary>${proofHTML(f)}</details>`).join("")}</div>`;
+const bookLink=u=>u?` <a href="${esc(u)}" target="_blank" rel="noopener">Book</a>`:"";
+const aboutHTML=(p,c=p.camper)=>`${siteHTML(p)}<h3>Good</h3>${list("yes",p.pros)}<h3>Not so good</h3>${list("not",p.cons)}${p.seasons?`<p>${esc(p.seasons)}</p>`:""}
+  ${c?`<h3>Campers say <small>(not official)</small></h3>${list("",c.items)}<p>${c.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("<br>")}</p>`:p.cell!=="Unknown"?`<h3>Cell signal</h3><p>${esc(p.cell)}</p>`:""}${p.nearby&&p.nearby!=="Unknown"?`<h3>Nearby</h3><p>${esc(p.nearby)}</p>`:""}`;
+const thereHTML=p=>`<p>${esc(p.how)}${p.elevationFt?", "+p.elevationFt.toLocaleString()+" feet up":""}. ${esc(p.driveNote||"")}</p><div class="two"><a class="line" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a><button class="line" data-copy="${gps(p)}">Copy location</button></div><p class="small">${gps(p)}. Approximate, not an exact site.</p>`;
+function drawInfo(){
+  const p=place(pick),F=facts({p}),b=F.find(f=>f.k==="booking"),s=shutNow(p);
+  put($("#app"),`<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><p>${esc(p.why)}</p>${s?`<div class="state no"><b>${esc(s)}</b></div>`:""}
+  <dl class="sum"><dt>Drive</dt><dd>${hours(p.driveMin)}, ${p.miles} miles</dd><dt>Camping</dt><dd>${perNight(p)}</dd><dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd><dt>The catch</dt><dd class="plain">${esc([...yearly(p),p.catch].join(" "))}</dd></dl>
+  <button class="go plan" data-a="plan">Plan a trip here</button>
+  <h3>Getting there</h3>${thereHTML(p)}<h3>Rules</h3>${rulesHTML(F)}${aboutHTML(p)}
+  <div class="fine"><p>Rules checked ${md(DATA.checkedOn)}.</p></div></article>`);
 }
 
 /* The Filters panel */
 const F={low:{t:"Coldest night",min:0,max:60,by:5,u:"°F"},high:{t:"Hottest day",min:50,max:115,by:5,u:"°F"},gust:{t:"Strongest gusts",min:10,max:60,by:5,u:" mph"},rain:{t:"Highest rain chance",min:0,max:100,by:10,u:"%"}};
-const PICK={fee:[["both","Any"],["free","Free only"],["paid","Paid only"]],road:[["paved","Paved"],["dirt","Dirt"],["moderate","High clearance"]]};
+const PICK={book:[["any","Any"],["walkup","Not needed"],["book","Can book"]],fee:[["both","Any"],["free","Free only"],["paid","Paid only"]],road:[["paved","Paved"],["dirt","Dirt"],["moderate","High clearance"]]};
 function drawFilters(){
-  const r=results(),n=r.list.length,cut=k=>{const c=r.out.filter(v=>v.bad.has(k)).length;return c?`<small>Rules out ${plural(c,"place","places")}</small>`:""};
+  const every=view==="all",S=chosen(),r=every?browse(DATA,B,TODAY):results(),n=every?r.filter(x=>!x.no.length).length:r.list.length,cut=k=>{const c=every?r.filter(x=>x.no.includes(k)).length:r.out.filter(v=>v.bad.has(k)).length;return c?`<small>Rules out ${plural(c,"place","places")}</small>`:""};
   const num=k=>`<div class="f"><span id="f-${k}">${F[k].t}${cut(k)}</span><div class="step" role="group" aria-labelledby="f-${k}"><button data-num="${k}" data-by="-1" aria-label="Lower" ${S[k]<=F[k].min?"disabled":""}>−</button><output aria-live="polite">${S[k]}${F[k].u}</output><button data-num="${k}" data-by="1" aria-label="Higher" ${S[k]>=F[k].max?"disabled":""}>+</button></div></div>`;
   const seg=(k,t)=>`<section><h2 id="f-${k}">${t}${cut(k)}</h2><div class="seg" role="group" aria-labelledby="f-${k}">${PICK[k].map(([v,l])=>`<button data-pick="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join("")}</div></section>`;
   const sw=(k,t)=>`<button class="sw" data-sw="${k}" role="switch" aria-checked="${S[k]}"><span>${t}${S[k]?cut(k):""}</span><i></i></button>`;
-  put($("#filters"),`<div class="dh"><h1>Filters</h1>${nChanged()?'<button class="link" data-a="reset">Reset</button>':undo?'<button class="link" data-a="unreset">Undo reset</button>':""}</div><div class="db"><section><h2>Weather</h2>${Object.keys(F).map(num).join("")}</section>${seg("fee","Cost")}${seg("road","Roughest road")}<section><h2>Dog and campfire</h2>${sw("dog","Bringing the dog")}${sw("fire","I want a campfire")}</section></div><div class="df"><button class="go" data-a="done">${n?"Show "+plural(n,"place","places"):"No places match"}</button></div>`);
+  put($("#filters"),`<div class="dh"><h1>Filters</h1>${nChanged()?'<button class="link" data-a="reset">Reset</button>':undo?'<button class="link" data-a="unreset">Undo reset</button>':""}</div><div class="db">${every?"":`<section><h2>Weather</h2>${Object.keys(F).map(num).join("")}</section>`}${seg("fee","Cost")}${seg("book","Reservations")}${every?"":seg("road","Roughest road")}<section><h2>Dog and campfire</h2>${sw("dog",every?"Dogs allowed":"Bringing the dog")}${sw("fire",every?"Campfires allowed":"I want a campfire")}</section></div><div class="df"><button class="go" data-a="done">${n?"Show "+plural(n,"place","places"):"No places match"}</button></div>`);
 }
 
 /* Screen 3: the trip plan for one place. Each part opens and closes, and its heading says what's left. */
@@ -613,20 +716,19 @@ function siteHTML(p){
   const s=p.site,say={water:["Water","Drinking water","None"],toilet:["Toilets","Yes","None"],fireRing:["Fire rings","Yes","None"]};if(!s)return"";
   return`<dl class="sum">${Object.keys(say).map(k=>{const f=s[k],w=say[k];return`<dt>${w[0]}</dt><dd>${f.state==="yes"?w[1]:f.state==="no"?w[2]:f.campers?"Campers report one, not confirmed":"Unknown, plan for none"}${f.inRain?`<small>${esc(f.inRain)}</small>`:""}</dd>`}).join("")}</dl>`}
 function drawPlace(){
-  const v=find(pick),p=v.p,c=p.camper,q=asks(v),days=v.x.w.days,n=Pack.counts(p.id),notes=Pack.notes().filter(t=>t.id!=="fire"),fire=Pack.notes().find(t=>t.id==="fire");
+  const v=find(pick),p=v.p,F=facts(v),b=F.find(f=>f.k==="booking"),q=asks(v),days=v.x.w.days,n=Pack.counts(p.id),notes=Pack.notes().filter(t=>t.id!=="fire"),fire=Pack.notes().find(t=>t.id==="fire");
   const state=v.st==="out"?`<div class="state no"><b>Ruled out for this trip</b>${esc(v.why)}</div>`:v.st==="call"?`<div class="state"><b>Call before you go</b><ul>${q.map(a=>`<li>${esc(a.ask)}${a.phone&&a.phone!==p.phone?` <a href="${telHref(a.phone)}">${esc(a.phone)}</a>`:""}</li>`).join("")}</ul>${callBtn(v)}</div>`:"";
   put($("#app"),`<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><p>${esc(p.why)}</p>${notices()}${state}
-  <dl class="sum"><dt>Drive</dt><dd>${hours(p.driveMin)}, ${p.miles} miles</dd><dt>Weather</dt><dd>${v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain`:wx(v)}</dd>${v.forecast?`<dt>Wind</dt><dd>Gusts to ${v.gust} mph</dd>`:""}${v.x.catches.length?`<dt>The catch</dt><dd class="plain">${v.x.catches.map(esc).join(" ")}</dd>`:""}</dl>
+  <dl class="sum"><dt>Drive</dt><dd>${hours(p.driveMin)}, ${p.miles} miles</dd><dt>Weather</dt><dd>${v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain`:wx(v)}</dd>${v.forecast?`<dt>Wind</dt><dd>Gusts to ${v.gust} mph</dd>`:""}<dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd>${v.x.catches.length?`<dt>The catch</dt><dd class="plain">${v.x.catches.map(esc).join(" ")}</dd>`:""}</dl>
   ${v.mode==="partial"?'<p class="small lead">The forecast covers only part of this trip.</p>':v.mode==="early"?'<p class="small lead">The forecast this far ahead is likely to change.</p>':!v.forecast?'<p class="small lead">'+(FC?"It's too early for a forecast, so this":"There's no forecast, so this")+' is typical weather for the month.</p>':""}
   <div class="parts">
-  ${part("there","Getting there","",`<p>${esc(p.how)}${p.elevationFt?", "+p.elevationFt.toLocaleString()+" feet up":""}. ${esc(p.driveNote||"")}</p><div class="two"><a class="line" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a><button class="line" data-copy="${gps(p)}">Copy location</button></div><p class="small">${gps(p)}. Approximate, not an exact site.</p>`)}
+  ${part("there","Getting there","",thereHTML(p))}
   ${part("cost","What it costs",v.cost,costHTML(v))}
   ${part("bring","What to bring",n.packed===n.bring&&n.bring?"All packed":`${n.packed} of ${n.bring} packed`,openParts.has("bring")?Pack.bring():"")}
   ${part("buy","What to buy",n.buy?`${n.buy} to get`:"All set",openParts.has("buy")?Pack.buy():"")}
   ${part("forget","Don't forget",left(v)?`${left(v)} left`:"All done",`${v.x.notes.map(t=>`<p class="warn">${esc(t.text)}${t.phone?` <a href="${telHref(t.phone)}">${esc(t.phone)}</a>`:""}</p>`).join("")}${notes.map(t=>`<p class="warn">${esc(t.text)}</p>`).join("")}${fire?`<p class="small">${esc(fire.text)}</p>`:""}${todoHTML(v)}`)}
-  ${part("rules","Rules","",`<div class="rules">${facts(v).map(f=>`<details data-rule="${f.k}"><summary>${f.ok?ICON.fits:ICON.call}<span><b>${f.title}</b>${esc(f.answer)}</span></summary>${proofHTML(f)}</details>`).join("")}</div>`)}
-  ${part("about","About this place","",`${siteHTML(p)}<h3>Good</h3>${list("yes",p.pros)}<h3>Not so good</h3>${list("not",p.cons)}${p.seasons?`<p>${esc(p.seasons)}</p>`:""}
-  ${c?`<h3>Campers say <small>(not official)</small></h3>${list("",c.items)}<p>${c.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("<br>")}</p>`:p.cell!=="Unknown"?`<h3>Cell signal</h3><p>${esc(p.cell)}</p>`:""}${p.nearby&&p.nearby!=="Unknown"?`<h3>Nearby</h3><p>${esc(p.nearby)}</p>`:""}`)}
+  ${part("rules","Rules","",rulesHTML(F))}}
+  ${part("about","About this place","",aboutHTML(p))}
   ${days.length?part("days","Day by day","",days.map(d=>`<p><b>${shortDay(d.date)}</b><br>${d.high}° day, ${d.low}° night, ${d.rain}% rain, gusts to ${d.gust} mph</p>`).join("")):""}</div>
   <div class="fine">${S.dog?"<p>Mild weather doesn't make a parked car safe for a dog.</p>":""}<p>${FRESH()}</p></div></article>`);
 }
@@ -635,13 +737,13 @@ document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.datase
 
 function render(){
   document.body.classList.toggle("has-bar",view==="trip");$("#bar").hidden=view!=="trip";
-  put($("#top"),view==="place"?`<div><button data-a="back">${ARROW(-1,"Places")}</button><span>${span()}</span></div>`:"<div><span>Good Dirt</span></div>");
-  ({trip:drawTrip,results:drawResults,place:drawPlace})[view]();
+  put($("#top"),view==="place"?`<div><button data-a="back">${ARROW(-1,"Places")}</button><span>${span()}</span></div>`:view==="all"||view==="info"?`<div><button data-a="${view==="all"?"trip":"back"}">${ARROW(-1,view==="all"?"Trip":"All places")}</button></div>`:"<div><span>Good Dirt</span></div>");
+  ({trip:drawTrip,results:drawResults,place:drawPlace,all:drawAll,info:drawInfo})[view]();
   if($("#filters").open)drawFilters();
 }
 const update=()=>{save();render()};
 // Screens replace each other. The new one slides in from the side it lives on.
-const DEPTH={trip:0,results:1,place:2};
+const DEPTH={trip:0,results:1,all:1,place:2,info:2};
 function goTo(v,y=0){
   const a=$("#app"),back=DEPTH[v]<DEPTH[view];view=v;a.innerHTML="";a.html=null;a.className="";update();
   if(!still()){a.offsetWidth;a.className=back?"back":"fwd"}
@@ -656,23 +758,29 @@ document.addEventListener("click",e=>{
   else if(d.nights){S.nights=Math.max(1,Math.min(7,S.nights+ +d.nights));update()}
   else if(d.near){setStart(d.near);all=false;update();$("#scroll").scrollTop=0}
   else if(d.place){listY=$("#scroll").scrollTop;pick=d.place;openParts=new Set(PARTS);goTo("place")}
+  else if(d.info){listY=$("#scroll").scrollTop;pick=d.info;goTo("info")}
+  else if(d.show){onMap=d.show==="map";pins=[];render()}
   else if(d.num){const f=F[d.num],v=S[d.num];undo=null;S[d.num]=Math.max(f.min,Math.min(f.max,+d.by>0?Math.floor(v/f.by)*f.by+f.by:Math.ceil(v/f.by)*f.by-f.by));update()}
-  else if(d.pick){undo=null;S[d.pick]=d.v;update()}
-  else if(d.sw){undo=null;S[d.sw]=!S[d.sw];update()}
+  else if(d.pick){undo=null;chosen()[d.pick]=d.v;update()}
+  else if(d.sw){undo=null;chosen()[d.sw]=!chosen()[d.sw];update()}
   else if("permit" in d)openPermit();
   else if("pshare" in d)sharePermit();
   else if("premove" in d)removePermit();
   else if("copy" in d)copyText(b);
   else if(d.tick)tickJob(d.for,d.tick);
-  else if(d.a==="find"){all=outOpen=false;goTo("results")}
+  else if(d.a==="find"){all=outOpen=onMap=false;pins=[];if(want){pick=want;want=null;listY=0;openParts=new Set(PARTS);goTo("place")}else goTo("results")}
+  else if(d.a==="all")goTo("all")
+  else if(d.a==="plan"){want=pick;goTo("trip")}
+  else if(d.a==="anywhere"){want=null;render()}
   else if(d.a==="trip")goTo("trip")
-  else if(d.a==="back")goTo("results",listY);
+  else if(d.a==="back")goTo(view==="info"?"all":"results",listY);
   else if(d.a==="more"){all=!all;render()}
   else if(d.a==="out"){outOpen=!outOpen;render()}
   else if(d.a==="filters"){const f=$("#filters");undo=null;drawFilters();f.showModal();$(".db").scrollTop=0}
   else if(d.a==="done"){shut($("#filters"));$("#scroll").scrollTop=0}
+  else if(d.a==="reset"&&view==="all"){undo={...B};Object.assign(B,ANY);update()}
   else if(d.a==="reset"){undo=Object.fromEntries(FKEYS.map(k=>[k,S[k]]));FKEYS.forEach(k=>S[k]=DEFAULTS[k]);update()}
-  else if(d.a==="unreset"){Object.assign(S,undo);undo=null;update()}
+  else if(d.a==="unreset"){Object.assign(chosen(),undo);undo=null;update()}
   else if(d.a==="mine")openMine();
 });
 document.addEventListener("input",e=>{if(e.target.id!=="drive")return;const i=e.target;if(+i.value<30)i.value=30;S.drive=+i.value;soon(render)});
@@ -725,6 +833,7 @@ async function setUpOffline(isTrial){
 })();
 </script>
 <script src="backpack-rules.js"></script>
+<script src="map.js"></script>
 <script src="backpack.js"></script>
 </body>
 </html>

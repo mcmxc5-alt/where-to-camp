@@ -63,6 +63,46 @@
   "blmAnimals": {
    "name": "Federal rule for developed BLM recreation sites, 43 CFR 8365.2-1",
    "url": "https://www.ecfr.gov/current/title-43/subtitle-B/chapter-II/subchapter-H/part-8360/subpart-8365"
+  },
+  "abfFaq": {
+   "name": "Anza-Borrego Foundation questions page",
+   "url": "https://www.theabf.org/faq"
+  },
+  "sdFaq": {
+   "name": "San Diego County parks questions page",
+   "url": "https://www.sdparks.org/content/sdparks/en/AboutUs/FAQs.html"
+  },
+  "sdNotices": {
+   "name": "San Diego County park notices and closures",
+   "url": "https://www.sdparks.org/content/sdparks/en/news-events/news-stories/ParkNoticesandClosures.html"
+  },
+  "heise": {
+   "name": "William Heise park page",
+   "url": "https://www.sdparks.org/content/sdparks/en/park-pages/WilliamHeise.html"
+  },
+  "sanJacinto": {
+   "name": "Mount San Jacinto park page",
+   "url": "https://www.parks.ca.gov/?page_id=636"
+  },
+  "sanJacintoCamping": {
+   "name": "Mount San Jacinto camping page",
+   "url": "https://www.parks.ca.gov/?page_id=30376"
+  },
+  "jotrCamps": {
+   "name": "Joshua Tree campgrounds page",
+   "url": "https://www.nps.gov/jotr/planyourvisit/campgrounds.htm"
+  },
+  "jotrConditions": {
+   "name": "Joshua Tree conditions page",
+   "url": "https://www.nps.gov/jotr/planyourvisit/conditions.htm"
+  },
+  "jotrPets": {
+   "name": "Joshua Tree pets page",
+   "url": "https://www.nps.gov/jotr/planyourvisit/pets.htm"
+  },
+  "jotrSummer": {
+   "name": "Joshua Tree summer restrictions page",
+   "url": "https://www.nps.gov/jotr/planyourvisit/summer-seasonal-closures-and-restrictions.htm"
   }
  },
  "sharedRules": {
@@ -120,6 +160,59 @@
    "quote": "In the park's eight (8) designated primitive camps as listed on the park map",
    "meaning": "This is one of the eight camps listed.",
    "short": "Official primitive camp"
+  },
+  "abdspBooking": {
+   "source": "abfFaq",
+   "state": "first",
+   "confirms": true,
+   "written": null,
+   "lastCheck": "2026-12-29",
+   "result": "ok",
+   "quote": "Primitive campgrounds are designated first-come, first-served camping areas",
+   "short": "First come, first served",
+   "meaning": "No booking. This is from the park's nonprofit partner."
+  },
+  "roadsideBooking": {
+   "source": "abdspOrder",
+   "state": "first",
+   "confirms": false,
+   "written": null,
+   "lastCheck": "2026-12-29",
+   "result": "ok",
+   "quote": null,
+   "meaning": "There are no marked sites to book, but no page says so in words.",
+   "ask": "Do I need a reservation to camp beside the road?"
+  },
+  "jotrFire": {
+   "source": "jotrCamps",
+   "state": "allowed",
+   "confirms": true,
+   "written": "2026-08-16",
+   "lastCheck": "2026-12-29",
+   "result": "ok",
+   "quote": "An annual campfire ban will be in effect from June 15 until October 1.",
+   "short": "Allowed, unless a ban alert is showing",
+   "meaning": "Allowed when the park has no campfire ban alert. None was showing on December 29.",
+   "ask": "Are campfires allowed on my dates?",
+   "yearly": [
+    {
+     "state": "banned",
+     "from": "06-15",
+     "to": "10-01",
+     "text": "Campfires are banned from June 15 to October 1 every year."
+    }
+   ]
+  },
+  "jotrDogs": {
+   "source": "jotrPets",
+   "state": "allowed",
+   "confirms": true,
+   "written": "2024-04-18",
+   "lastCheck": "2026-12-29",
+   "result": "ok",
+   "quote": "Leashed pets are allowed as long as they remain within 100 feet (30.5 m) of roads, picnic areas, and campgrounds.",
+   "short": "OK at camp, on a leash up to 6 feet",
+   "meaning": "Not allowed on hiking trails or in the backcountry."
   }
  },
  "places": [
@@ -263,7 +356,8 @@
      "checked": "2026-12-27",
      "quote": "Overnight campers must keep their dog in a tent or vehicle."
     }
-   }
+   },
+   "booking": "abdspBooking"
   },
   {
    "id": "arroyo-salado",
@@ -409,7 +503,8 @@
      "checked": "2026-12-27",
      "quote": "Overnight campers must keep their dog in a tent or vehicle."
     }
-   }
+   },
+   "booking": "abdspBooking"
   },
   {
    "id": "paso-picacho",
@@ -564,6 +659,21 @@
      "source": "cuyamaca",
      "checked": "2026-12-27"
     }
+   },
+   "booking": {
+    "source": "cuyamaca",
+    "state": "season",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Reservation can be made on Reserve California from April 1 to November 30. First come, first serve from December 1 to March 31.",
+    "short": "Bookable April to November, first come December to March",
+    "meaning": "The page doesn't say whether you can turn up without a booking from April to November.",
+    "ask": "Can I turn up without a reservation?",
+    "book": "https://www.reservecalifornia.com/",
+    "bookFrom": "04-01",
+    "bookTo": "11-30"
    }
   },
   {
@@ -741,6 +851,16 @@
      "source": "cottonwood",
      "checked": "2026-12-27"
     }
+   },
+   "booking": {
+    "source": "cottonwood",
+    "state": "first",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "All sites are available on a first come first served basis.",
+    "short": "First come, first served"
    }
   },
   {
@@ -895,6 +1015,18 @@
      "source": "sanElijo",
      "checked": "2026-12-27"
     }
+   },
+   "booking": {
+    "source": "sanElijo",
+    "state": "bookable",
+    "confirms": false,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": null,
+    "meaning": "Bookable online. The pages don't say whether you can turn up without a booking.",
+    "ask": "Can I turn up without a reservation?",
+    "book": "https://reservecalifornia.com/park/709"
    }
   },
   {
@@ -1041,7 +1173,8 @@
      "checked": "2026-12-27",
      "quote": "Overnight campers must keep their dog in a tent or vehicle."
     }
-   }
+   },
+   "booking": "abdspBooking"
   },
   {
    "id": "mountain-palm-springs",
@@ -1193,7 +1326,8 @@
      "checked": "2026-12-27",
      "quote": "Overnight campers must keep their dog in a tent or vehicle."
     }
-   }
+   },
+   "booking": "abdspBooking"
   },
   {
    "id": "coyote-canyon",
@@ -1343,7 +1477,8 @@
      "checked": "2026-12-27",
      "quote": "Overnight campers must keep their dog in a tent or vehicle."
     }
-   }
+   },
+   "booking": "roadsideBooking"
   },
   {
    "id": "mine-wash",
@@ -1482,7 +1617,8 @@
      "checked": "2026-12-27",
      "quote": "Overnight campers must keep their dog in a tent or vehicle."
     }
-   }
+   },
+   "booking": "roadsideBooking"
   },
   {
    "id": "nude-wash",
@@ -1608,7 +1744,8 @@
      "checked": "2026-12-27",
      "quote": "Overnight campers must keep their dog in a tent or vehicle."
     }
-   }
+   },
+   "booking": "roadsideBooking"
   },
   {
    "id": "quartz-vein",
@@ -1734,6 +1871,643 @@
      "source": "abdspDogs",
      "checked": "2026-12-27",
      "quote": "Overnight campers must keep their dog in a tent or vehicle."
+    }
+   },
+   "booking": "roadsideBooking"
+  },
+  {
+   "id": "william-heise",
+   "scene": "mountain",
+   "name": "William Heise County Park",
+   "shortName": "William Heise",
+   "area": "Julian",
+   "type": "Mountain",
+   "agency": "San Diego County Parks",
+   "how": "Developed campground near Julian",
+   "lat": 33.0401,
+   "lon": -116.5936,
+   "elevationFt": 4200,
+   "driveMin": 91,
+   "miles": 61,
+   "typicalHigh": [
+    53,
+    54,
+    55,
+    63,
+    68,
+    79,
+    86,
+    85,
+    80,
+    72,
+    62,
+    56
+   ],
+   "typicalLow": [
+    36,
+    36,
+    37,
+    42,
+    45,
+    55,
+    63,
+    63,
+    58,
+    50,
+    43,
+    39
+   ],
+   "why": "Oak and pine forest by Julian, with nearly 11 miles of trails.",
+   "catch": "It snows every year, and playground work may be noisy until February 2027.",
+   "roadLabel": "unknown",
+   "road": {
+    "source": "heise",
+    "confirms": false,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": null,
+    "meaning": "The county's pages give an address but don't describe the road.",
+    "ask": "Is the road to the campsites paved and clear?"
+   },
+   "closure": {
+    "source": "sdNotices",
+    "state": "open",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "The playground will remain closed through February 2027 for a full replacement project.",
+    "meaning": "Only the playground is listed as closed.",
+    "short": "None listed for the campground",
+    "hideQuote": true
+   },
+   "fire": {
+    "source": "sdFaq",
+    "state": "unknown",
+    "confirms": false,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Yes, campfires are allowed in designated fire rings between the hours of 7 a.m. and 11 p.m.",
+    "meaning": "This is the county's standing rule, not today's status. A Red Flag Warning bans fires.",
+    "ask": "Are campfires allowed on my dates?"
+   },
+   "fee": {
+    "source": "sdFaq",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "tent sites cost $33",
+    "min": 33,
+    "max": 33,
+    "entry": 0
+   },
+   "dog": {
+    "source": "sdFaq",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Two dogs are allowed in each campsite as part of the site fee.",
+    "short": "OK at camp, on a leash up to 6 feet"
+   },
+   "booking": {
+    "source": "sdFaq",
+    "state": "optional",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "reservations can be made through ranger staff (pending availability)",
+    "short": "Optional, if there's space",
+    "meaning": "Book online, or ask the ranger for a site when you arrive.",
+    "book": "https://parksres.sandiegocounty.gov/reservation/camping/"
+   },
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not county parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "seasons": "Best from April to June and September to November. January and February can be snowy.",
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Julian",
+   "pros": [
+    "Restrooms with coin-operated showers",
+    "Oak, pine and cedar forest"
+   ],
+   "cons": [
+    "Can be cold or snowy",
+    "Playground work until February 2027"
+   ],
+   "office": "William Heise County Park",
+   "phone": "760-765-0650",
+   "alertsUrl": "https://www.sdparks.org/content/sdparks/en/news-events/news-stories/ParkNoticesandClosures.html",
+   "roadUrl": null,
+   "site": {
+    "style": "established",
+    "water": {
+     "state": "unknown",
+     "source": "heise",
+     "checked": "2026-12-29"
+    },
+    "toilet": {
+     "state": "yes",
+     "source": "heise",
+     "checked": "2026-12-29",
+     "quote": "coin-operated showers"
+    },
+    "fireRing": {
+     "state": "unknown",
+     "source": "heise",
+     "checked": "2026-12-29"
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "heise",
+     "checked": "2026-12-29"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "heise",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  {
+   "id": "idyllwild",
+   "scene": "mountain",
+   "name": "Idyllwild Campground",
+   "shortName": "Idyllwild",
+   "area": "San Jacinto Mountains",
+   "type": "Mountain",
+   "agency": "California State Parks",
+   "how": "Developed campground in the town of Idyllwild, on Highway 243",
+   "lat": 33.74863,
+   "lon": -116.71539,
+   "elevationFt": 5456,
+   "driveMin": 138,
+   "miles": 106,
+   "typicalHigh": [
+    49,
+    50,
+    52,
+    60,
+    65,
+    77,
+    84,
+    83,
+    77,
+    69,
+    59,
+    52
+   ],
+   "typicalLow": [
+    34,
+    35,
+    36,
+    42,
+    45,
+    56,
+    64,
+    64,
+    59,
+    51,
+    43,
+    38
+   ],
+   "why": "Pine forest a walk from a real mountain town, with showers.",
+   "catch": "Only 28 sites, and dogs aren't allowed on state park trails.",
+   "roadLabel": "paved",
+   "road": {
+    "source": "sanJacintoCamping",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "accessible from Highway 243",
+    "meaning": "Reached by a paved highway. In snow, check for closures and whether chains are needed.",
+    "short": "Reached by a paved highway",
+    "ask": "Is Highway 243 clear, and are chains needed?"
+   },
+   "closure": {
+    "source": "sanJacinto",
+    "state": "open",
+    "confirms": true,
+    "written": "2026-12-04",
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "12/4/2026: Fire restrictions have been lifted.",
+    "meaning": "This was the only notice on the park's page. It closes nothing.",
+    "short": "None listed",
+    "hideQuote": true
+   },
+   "fire": {
+    "source": "sanJacinto",
+    "state": "allowed",
+    "confirms": true,
+    "written": "2026-12-04",
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Campfires are now permitted in the Idyllwild Campground.",
+    "short": "Allowed in the campground's fire rings",
+    "meaning": "The park can restrict fires suddenly, so check before you go.",
+    "ask": "Are campfires allowed on my dates?"
+   },
+   "fee": {
+    "source": "sanJacintoCamping",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Tent Site: $25.00/night",
+    "min": 25,
+    "max": 25,
+    "entry": 0,
+    "meaning": "Booking online adds $8.25."
+   },
+   "dog": {
+    "source": "sanJacinto",
+    "state": "allowed",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Dogs allowed only in the Idyllwild and Stone Creek Campground.",
+    "short": "OK in the campground, not on trails"
+   },
+   "booking": {
+    "source": "sanJacintoCamping",
+    "state": "bookable",
+    "confirms": false,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Online reservations at ReserveCalifornia.com",
+    "meaning": "Bookable online. The pages don't say whether you can turn up without a booking.",
+    "ask": "Can I turn up without a reservation?",
+    "book": "https://reservecalifornia.com/park/684"
+   },
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not state parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "seasons": "Best in May, June, September and October. Expect ice and snow from December to March.",
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "The town of Idyllwild",
+   "pros": [
+    "Water, flush toilets and showers",
+    "Tables and fire rings"
+   ],
+   "cons": [
+    "Dogs aren't allowed on trails",
+    "Can be icy or snowy"
+   ],
+   "office": "Mount San Jacinto State Park",
+   "phone": "951-659-2607",
+   "alertsUrl": "https://www.parks.ca.gov/?page_id=636",
+   "roadUrl": null,
+   "site": {
+    "style": "established",
+    "water": {
+     "state": "yes",
+     "source": "sanJacintoCamping",
+     "checked": "2026-12-29",
+     "quote": "Water spigots, flush toilets, coin-operated showers"
+    },
+    "toilet": {
+     "state": "yes",
+     "source": "sanJacintoCamping",
+     "checked": "2026-12-29",
+     "quote": "Water spigots, flush toilets, coin-operated showers"
+    },
+    "fireRing": {
+     "state": "yes",
+     "source": "sanJacintoCamping",
+     "checked": "2026-12-29",
+     "quote": "picnic tables, fire rings (subject to seasonal fire restrictions)"
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "sanJacintoCamping",
+     "checked": "2026-12-29"
+    },
+    "foodStorage": {
+     "state": "unknown",
+     "source": "sanJacintoCamping",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  {
+   "id": "jumbo-rocks",
+   "scene": "desert",
+   "name": "Jumbo Rocks Campground",
+   "shortName": "Jumbo Rocks",
+   "area": "Joshua Tree National Park",
+   "type": "Desert",
+   "agency": "National Park Service",
+   "how": "Developed campground on Park Boulevard, in Joshua Tree National Park",
+   "lat": 33.99171,
+   "lon": -116.06419,
+   "elevationFt": 4400,
+   "driveMin": 219,
+   "miles": 165,
+   "typicalHigh": [
+    52,
+    55,
+    59,
+    69,
+    75,
+    87,
+    92,
+    91,
+    82,
+    73,
+    61,
+    54
+   ],
+   "typicalLow": [
+    38,
+    40,
+    42,
+    50,
+    55,
+    65,
+    73,
+    72,
+    65,
+    56,
+    46,
+    41
+   ],
+   "why": "Camp among giant boulders in the middle of Joshua Tree.",
+   "catch": "No water, a long drive, and it books up fast.",
+   "roadLabel": "paved",
+   "road": {
+    "source": "jotrConditions",
+    "confirms": true,
+    "written": "2026-12-18",
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Park Boulevard Open Paved road",
+    "meaning": "Park Boulevard was open.",
+    "short": "Paved"
+   },
+   "closure": {
+    "source": "jotrConditions",
+    "state": "open",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Cholla Cactus Garden Trail & Parking Lot Full Closure",
+    "meaning": "The park's alerts close some trails and parking, not this campground.",
+    "short": "None listed",
+    "hideQuote": true
+   },
+   "fire": "jotrFire",
+   "fee": {
+    "source": "jotrCamps",
+    "confirms": true,
+    "written": "2026-08-16",
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "124 sites. $30 per night.",
+    "min": 30,
+    "max": 30,
+    "entry": 30,
+    "meaning": "Entry is $30 per vehicle, good for 7 days."
+   },
+   "dog": "jotrDogs",
+   "booking": {
+    "source": "jotrCamps",
+    "state": "required",
+    "confirms": true,
+    "written": "2026-08-16",
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Reservations are required at the following campgrounds: Indian Cove, Black Rock, Jumbo Rocks, Ryan, Cottonwood",
+    "short": "Required",
+    "meaning": "Book up to six months ahead.",
+    "book": "https://www.recreation.gov/camping/campgrounds/272300"
+   },
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not national parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "seasons": "Best from October to April. Hot from June to September.",
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Joshua Tree National Park trails (no dogs)",
+   "pros": [
+    "Pit toilets, tables and fire grates",
+    "Reserved sites, so no racing for a spot"
+   ],
+   "cons": [
+    "No water at camp",
+    "Dogs aren't allowed on trails"
+   ],
+   "office": "Joshua Tree National Park",
+   "phone": "760-367-5500",
+   "alertsUrl": "https://www.nps.gov/jotr/planyourvisit/conditions.htm",
+   "roadUrl": "https://www.nps.gov/jotr/planyourvisit/conditions.htm",
+   "site": {
+    "style": "established",
+    "water": {
+     "state": "no",
+     "source": "jotrCamps",
+     "checked": "2026-12-29",
+     "quote": "Pit toilets, tables, and fire grates. No water."
+    },
+    "toilet": {
+     "state": "yes",
+     "source": "jotrCamps",
+     "checked": "2026-12-29",
+     "quote": "Pit toilets, tables, and fire grates. No water."
+    },
+    "fireRing": {
+     "state": "yes",
+     "source": "jotrCamps",
+     "checked": "2026-12-29",
+     "quote": "Pit toilets, tables, and fire grates. No water."
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "jotrCamps",
+     "checked": "2026-12-29"
+    },
+    "foodStorage": {
+     "state": "yes",
+     "source": "jotrCamps",
+     "checked": "2026-12-29",
+     "quote": "please protect these from the wildlife in a secure container or your vehicle"
+    }
+   }
+  },
+  {
+   "id": "indian-cove",
+   "scene": "desert",
+   "name": "Indian Cove Campground",
+   "shortName": "Indian Cove",
+   "area": "Joshua Tree National Park",
+   "type": "Desert",
+   "agency": "National Park Service",
+   "how": "Developed campground off Highway 62, in Joshua Tree National Park",
+   "lat": 34.09348,
+   "lon": -116.16018,
+   "elevationFt": 3200,
+   "driveMin": 198,
+   "miles": 156,
+   "typicalHigh": [
+    56,
+    59,
+    65,
+    75,
+    81,
+    93,
+    98,
+    96,
+    88,
+    78,
+    66,
+    58
+   ],
+   "typicalLow": [
+    39,
+    41,
+    44,
+    52,
+    57,
+    68,
+    76,
+    74,
+    65,
+    55,
+    46,
+    41
+   ],
+   "why": "Tucked against rock walls, warmer than Jumbo Rocks and closer to shops.",
+   "catch": "No water at camp, and a long drive.",
+   "roadLabel": "paved",
+   "road": {
+    "source": "jotrConditions",
+    "confirms": true,
+    "written": "2026-12-18",
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Indian Cove Road Open Paved road",
+    "meaning": "Indian Cove Road was open.",
+    "short": "Paved"
+   },
+   "closure": {
+    "source": "jotrConditions",
+    "state": "open",
+    "confirms": true,
+    "written": null,
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Cholla Cactus Garden Trail & Parking Lot Full Closure",
+    "meaning": "The park's alerts close some trails and parking, not this campground.",
+    "short": "None listed",
+    "hideQuote": true,
+    "yearly": [
+     {
+      "state": "part",
+      "from": "06-01",
+      "to": "08-28",
+      "text": "Sites 40 to 101 close from June 1 to August 28.",
+      "source": "jotrSummer"
+     }
+    ]
+   },
+   "fire": "jotrFire",
+   "fee": {
+    "source": "jotrCamps",
+    "confirms": true,
+    "written": "2026-08-16",
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "101 sites. $35 per night.",
+    "min": 35,
+    "max": 35,
+    "entry": 30,
+    "meaning": "Entry is $30 per vehicle, good for 7 days."
+   },
+   "dog": "jotrDogs",
+   "booking": {
+    "source": "jotrCamps",
+    "state": "required",
+    "confirms": true,
+    "written": "2026-08-16",
+    "lastCheck": "2026-12-29",
+    "result": "ok",
+    "quote": "Reservations are required at the following campgrounds: Indian Cove, Black Rock, Jumbo Rocks, Ryan, Cottonwood",
+    "short": "Required",
+    "meaning": "Book up to six months ahead.",
+    "book": "https://www.recreation.gov/camping/campgrounds/232472"
+   },
+   "permit": {
+    "needed": "unknown",
+    "coversStove": null,
+    "covered": false,
+    "meaning": "The California permit covers BLM and Forest Service land, not national parks. The park's pages don't mention a permit, so ask when you call."
+   },
+   "seasons": "Best from October to April. Hot from June to September.",
+   "cell": "Unknown",
+   "wind": "Unknown",
+   "nearby": "Joshua Tree National Park trails (no dogs)",
+   "pros": [
+    "Pit toilets, tables and fire grates",
+    "Reserved sites, so no racing for a spot"
+   ],
+   "cons": [
+    "No water at camp",
+    "Dogs aren't allowed on trails"
+   ],
+   "office": "Joshua Tree National Park",
+   "phone": "760-367-5500",
+   "alertsUrl": "https://www.nps.gov/jotr/planyourvisit/conditions.htm",
+   "roadUrl": "https://www.nps.gov/jotr/planyourvisit/conditions.htm",
+   "site": {
+    "style": "established",
+    "water": {
+     "state": "no",
+     "source": "jotrCamps",
+     "checked": "2026-12-29",
+     "quote": "Pit toilets, tables, and fire grates. No water."
+    },
+    "toilet": {
+     "state": "yes",
+     "source": "jotrCamps",
+     "checked": "2026-12-29",
+     "quote": "Pit toilets, tables, and fire grates. No water."
+    },
+    "fireRing": {
+     "state": "yes",
+     "source": "jotrCamps",
+     "checked": "2026-12-29",
+     "quote": "Pit toilets, tables, and fire grates. No water."
+    },
+    "shade": {
+     "state": "unknown",
+     "source": "jotrCamps",
+     "checked": "2026-12-29"
+    },
+    "foodStorage": {
+     "state": "yes",
+     "source": "jotrCamps",
+     "checked": "2026-12-29",
+     "quote": "please protect these from the wildlife in a secure container or your vehicle"
     }
    }
   }
