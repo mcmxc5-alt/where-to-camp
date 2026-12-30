@@ -64,6 +64,7 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - A new arrival day moves the lists and ticks to it, unless that day already has its own.
 - The day of driving home counts for rain and wind.
 - Lead: no store prices and no meal plans.
+- Owner asked for a calendar that scrolls instead of month arrows. It is always on the first screen, in its own scrolling box, so "Choose another date" is gone. It covers 13 months.
 
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
