@@ -56,6 +56,16 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - When nothing works, the app offers the nearest dates with a full forecast and nothing to call about. It never offers to relax a safety rule.
 - An earlier layout that was never released (Blend) is on branch `claude/quirky-planck-pyw5dp` at `33d7ad4`: saved plan, packing list, a service worker that updates files as one set. That branch contains, then undoes, pull request 6, so stage 1 was squashed into `main`. To roll back, revert that one commit.
 
+## Stage 2: the trip plan (live 2026-12-29 Pacific, approved by the owner)
+- Tapping a place opens one page of parts that open and close: Getting there, What it costs, What to bring, What to buy, Don't forget, then Rules, About this place and Day by day. Only Getting there and Don't forget start open, so the page stays short. "Call before you go" stays above everything.
+- The packing list from pull request 6 is absorbed here. Its separate sheet is gone: `backpack.js` hands the plan two lists through `Pack` (`counts`, `bring`, `buy`, `notes`, `move`).
+- A missing item carries a `cause`. No item, one that isn't warm enough, one that needs repair or too few go to What to buy. An item with no rating saved is "Look at these first", never a purchase. With no gear saved, everything goes on the bring list.
+- `got` (bought) and `done` (packed) are separate marks. Bought gear joins the bring list.
+- A new arrival day moves the lists and ticks to it, unless that day already has its own.
+- The day of driving home counts for rain and wind.
+- Lead: no store prices and no meal plans.
+- Owner asked for a calendar that scrolls instead of month arrows. It is always on the first screen, in its own scrolling box, so "Choose another date" is gone. It covers 13 months.
+
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
 - Arroyo Salado: is the road from S-22 to the camp okay? Needs a call to the park, 760-767-4205.

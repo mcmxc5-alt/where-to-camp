@@ -1,5 +1,7 @@
 # Backpack phase 3: the packing list for a real camp (plan approved 2026-12-28)
 
+**Status:** My Gear is live. Phase 3 is built and waits for the owner's yes before merging. Differences from this plan: camp facts also record that dogs sleep inside at the Anza-Borrego camps (`dogInside`, from the park's dog page), camp style is `established`, `primitive` or `roadside`, and unreadable lists are copied to `backpackTripsUnreadable`.
+
 This repository is public. Never add real gear, dog details, trip dates or personal settings here.
 
 ## Context
@@ -76,7 +78,7 @@ Tests are written first and seen failing.
 Reverting the phase 3 merge brings back the old "Pack for this camp" item. Your gear and saved lists stay on your phone.
 
 ## What the official pages said on 2026-12-28
-Nothing here is in `places.json` yet.
+These are now in the `site` part of each camp in `places.json`.
 
 | Camp | Fact | Source |
 |---|---|---|
