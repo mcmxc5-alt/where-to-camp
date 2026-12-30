@@ -93,6 +93,10 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - Descriptions that gave the distance from San Diego ("under two hours away") lost that part, since the drive is shown beside them.
 - Gear is the fourth tab, asked for by the owner. The campfire permit sits at the top of it. The link at the bottom of Trip now opens the setup answers.
 
+## Map zoom (private preview, NOT live)
+- The map zooms to 32x instead of 8x, asked for by the owner. Highways are drawn from both of their sides in more detail, because the single simplified line showed gaps up close. Closer than 32x the roads and pins would look more exact than they are. map.js is about 100 KB more to download.
+- Fixed: a redraw while the map was open (a forecast refresh, for example) put the zoom buttons before the drawing and broke the map.
+
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
 - Arroyo Salado: is the road from S-22 to the camp okay? Needs a call to the park, 760-767-4205.
