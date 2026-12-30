@@ -155,7 +155,7 @@ const find = (data, camp, day) => data.trips.find(t => same(t, camp, day));
 const drop = (data, camp, day) => ({ ...data, trips: data.trips.filter(t => !same(t, camp, day)) });
 const put = (data, trip) => { const at = data.trips.findIndex(t => same(t, trip.camp, trip.start)), trips = [...data.trips]; if (at < 0) trips.push(trip); else trips[at] = trip; return { ...data, trips }; };
 // New dates keep the lists: each one moves to the new arrival day, unless that day already has its own
-const move = (data, from, to) => ({ ...data, trips: data.trips.map(t => t.start === from && !find(data, t.camp, to) ? { ...t, start: to } : t) });
+const move = (data, from, to, camp) => ({ ...data, trips: data.trips.map(t => t.start === from && (!camp || t.camp === camp) && !find(data, t.camp, to) ? { ...t, start: to } : t) });
 const write = (storage, data) => { try { storage.setItem(KEY, JSON.stringify(data)); return true; } catch { return false; } };
 function load(storage) {
   const none = { version: VERSION, trips: [] };
@@ -307,7 +307,7 @@ if (typeof document !== "undefined") (() => {
         <b>Going by</b>${seg("type", trip.type, [["car", "Car"], ["motorcycle", "Motorcycle"]])}
         <label class="bp-f">How you sleep<select data-pack="sleeper">${[["unsure", "Not sure"], ["cold", "Cold"], ["average", "Average"], ["warm", "Warm"]].map(([x, l]) => `<option value="${x}"${(data.settings.sleeper || "unsure") === x ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         ${trip.dog ? `<label class="bp-f">Dog's weight, in pounds<input data-pack="dogWeightLb" type="number" inputmode="decimal" min="1" max="250" value="${esc(data.settings.dogWeightLb ?? "")}" placeholder="60 if left blank" autocomplete="off"></label>` : ""}
-        <p class="small">The dog and campfire settings are in Filters. All of this stays on your phone.</p></details>
+        ${["dog", "fire"].map(k => `<button class="sw" data-psw="${k}" role="switch" aria-checked="${!!trip[k]}"><span>${k === "dog" ? "Bringing the dog" : "I want a campfire"}</span><i></i></button>`).join("")}<p class="small">All of this stays on your phone.</p></details>
         ${list.weather.sure && !list.weather.padded ? "" : `<p class="small">${esc(list.weather.label)}</p>`}
         ${rows(now.bring, "bring")}${adder("bring", "Bring something else")}
         ${v.leave.length ? `<details class="bp-left"><summary><span>${plural(v.leave.length, "thing", "things")} staying home</span></summary><ul class="bp-rows">${v.leave.map(l => `<li class="bp-row left"><div><b>${esc(l.name)}</b><p>${esc(l.reason)}</p></div><button data-bp="on" data-id="${esc(l.id)}" aria-label="Bring ${esc(l.name)} anyway">Bring</button></li>`).join("")}</ul></details>` : ""}
@@ -319,8 +319,10 @@ if (typeof document !== "undefined") (() => {
       return `${told()}<p class="small">Tick what you've bought or already have at home.${data.gear.length ? " Missing gear you tick joins the bring list." : ""}</p>${rows(n.buy, "buy")}
         ${n.look.length ? `<h3>Look at yours first</h3>${rows(n.look, "buy")}` : ""}${n.nice.length ? `<h3>Nice to have</h3>${rows(n.nice, "buy")}` : ""}${adder("buy", "Buy something else")}`;
     },
-    // New arrival day: the lists come along
-    move(from, to) { if (!loaded) loadAll(); if (listsLocked) return; const next = Trips.move(lists, from, to); if (Trips.write(disk, next)) lists = next; },
+    // Camps with a packing list someone has worked on for that arrival day
+    started(day) { if (!loaded) loadAll(); return lists.trips.filter(t => t.start === day && Object.keys(t.marks).length).map(t => t.camp); },
+    // New arrival day: that camp's list comes along
+    move(camp, from, to) { if (!loaded) loadAll(); if (listsLocked) return; const next = Trips.move(lists, from, to, camp); if (Trips.write(disk, next)) lists = next; },
   };
   const findRow = b => [...now.v.bring, ...now.v.missing, ...now.v.leave, ...now.v.removed].find(x => x.id === b.dataset.id);
   const change = (b, edit) => { const r = findRow(b); if (r) saveList(Trips.mark(trip, r, edit(r))); render(); };

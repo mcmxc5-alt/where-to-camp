@@ -282,3 +282,7 @@ test("Cottonwood in rain: a few wag bags, because the way to the toilets can was
   assert.match(bring(listFor("cottonwood", { fc: forecast({ rain: 80, wet: .6 }) }), "supply:wagBags").reason, /washes out/);
   assert.equal(bring(listFor("cottonwood"), "supply:wagBags"), undefined);
 });
+test("moving one camp's list leaves another camp's list for the same day alone", () => {
+  const a = Trips.start({ camp: "blair-valley", start: FRIDAY, nights: 2 }), b = Trips.start({ camp: "cottonwood", start: FRIDAY, nights: 2 });
+  assert.deepEqual(Trips.move({ version: 1, trips: [a, b] }, FRIDAY, "2027-01-08", "blair-valley").trips.map(t => t.camp + t.start), ["blair-valley2027-01-08", "cottonwood" + FRIDAY]);
+});
