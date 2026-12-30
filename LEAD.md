@@ -45,6 +45,17 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 - Backpack's phone storage keys: `backpack` (gear and settings), `backpackPrevious` (gear before the last import) and `backpackUnreadable` (a copy kept if saved gear can't be read). Plan: `docs/backpack-plan.md`.
 - iPhone top blur: iOS 26 and later blur the page under the clock unless the top of the page is a fixed, full-width bar in one solid color. `#top` is that bar, so keep it opaque and unfiltered. Don't add the `black-translucent` status bar style. Background: https://github.com/rexdotsh/ios-pwa-top-blur
 
+## Stage 1: one question per screen (live 2026-12-29, approved by the owner)
+The owner's new direction, replacing every earlier layout. Four stages, each needing the owner's OK before the next: 1 trip screen, results and filters. 2 trip plan with packing and shopping lists. 3 map. 4 one-time setup for friends. Publish nothing without the owner's OK.
+- Flow: **When are you going?** (dates, nights, longest drive), **Where to go** (best three rows, Show more, one Filters panel), then one place. Say "filters", never "levers".
+- Built from the live app. `<script id="logic">` is unchanged, so ranking and safety rules are the same. The canvas landscape, camp signs, 2 weeks grid and limits tray are gone.
+- `hills()` draws the small, still picture. Each camp's dot sits at its drive time and lines up with the slider.
+- Weather filters use minus and plus buttons, because sliders move by accident when a thumb scrolls past them.
+- Filters, nights and drive save themselves under `usual`. New storage key `trip`: arrival day, screen and place. After the trip ends the app asks for dates again. Within 30 minutes it reopens where it was. `flatScene` is no longer used.
+- My Gear and the permit are behind one link at the bottom of the first screen until stage 2.
+- When nothing works, the app offers the nearest dates with a full forecast and nothing to call about. It never offers to relax a safety rule.
+- An earlier layout that was never released (Blend) is on branch `claude/quirky-planck-pyw5dp` at `33d7ad4`: saved plan, packing list, a service worker that updates files as one set. That branch contains, then undoes, pull request 6, so stage 1 was squashed into `main`. To roll back, revert that one commit.
+
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
 - Arroyo Salado: is the road from S-22 to the camp okay? Needs a call to the park, 760-767-4205.
