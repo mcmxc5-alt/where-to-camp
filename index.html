@@ -38,7 +38,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 body.has-bar #scroll{bottom:calc(120px + var(--nav))}
 #app{max-width:430px;margin:0 auto;padding:6px 20px 28px}
 #bar{position:fixed;z-index:8;left:0;right:0;bottom:0;background:var(--page);padding:0 20px var(--nav);touch-action:pinch-zoom}#bar>*{max-width:390px;margin:0 auto}#bar .go{margin:7px auto 0}
-#bar nav{display:grid;grid-template-columns:repeat(3,1fr);height:56px;padding-top:4px;border-top:1.5px solid var(--rule)}#bar .go+nav{border-top:0}#bar nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:1.2;font-weight:700;color:var(--soft)}#bar nav svg{width:24px;height:24px}#bar nav [aria-current]{color:var(--i)}#bar nav [aria-current] svg{background:var(--i);color:var(--o);box-shadow:0 0 0 3px var(--i),-9px 0 0 3px var(--i),9px 0 0 3px var(--i);border-radius:3px}#bar nav button:disabled{opacity:.45;cursor:default}
+#bar nav{display:grid;grid-template-columns:repeat(4,1fr);height:56px;padding-top:4px;border-top:1.5px solid var(--rule)}#bar .go+nav{border-top:0}#bar nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:1.2;font-weight:700;color:var(--soft)}#bar nav svg{width:24px;height:24px}#bar nav [aria-current]{color:var(--i)}#bar nav [aria-current] svg{background:var(--i);color:var(--o);box-shadow:0 0 0 3px var(--i),-9px 0 0 3px var(--i),9px 0 0 3px var(--i);border-radius:3px}#bar nav button:disabled{opacity:.45;cursor:default}
 h1{font-size:33px}
 .small{font-size:16px;color:var(--soft)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -63,7 +63,10 @@ h1{font-size:33px}
 input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:48px;margin:0;background:linear-gradient(var(--i),var(--i)) center/100% 3px no-repeat;touch-action:pan-y}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--ac);border:3px solid var(--i)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ac);border:3px solid var(--i)}
-.mine{margin-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px}.want{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.mine{margin-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px}.pick{display:grid;gap:10px;margin-top:16px}.pick.from{grid-template-columns:1fr 1fr}.pick button{min-height:60px;padding:9px 14px;border:2px solid var(--i);border-radius:var(--r);line-height:1.25}.pick b,.pick small{display:block}.pick small{font-size:16px}.pick [aria-pressed=true]{background:var(--i);color:var(--o)}
+select.from{-webkit-appearance:none;appearance:none;width:100%;min-height:56px;margin-top:10px;padding:0 40px 0 14px;border:2px solid var(--i);border-radius:var(--r);font-weight:700;background:linear-gradient(45deg,transparent 50%,var(--i) 50%) right 20px center/8px 8px no-repeat,linear-gradient(-45deg,transparent 50%,var(--i) 50%) right 12px center/8px 8px no-repeat}#bar[hidden]{display:none}
+.mypermit{display:block;width:100%;margin-top:14px;padding:11px 16px;border:2px solid var(--i);border-radius:var(--r);line-height:1.25}.mypermit+.bp-say:not(:empty){margin-top:12px}.pick+.small+.go{margin-top:16px}.mypermit b,.mypermit span{display:block}
+.want{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
 /* Where to go */
 .tripbar{padding-bottom:10px;margin-bottom:12px}
 .tripbar button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:var(--i);color:var(--o);border-radius:var(--r);padding:10px 16px;min-height:62px;line-height:1.25;--focus:var(--ac)}.tripbar b{display:block;font-size:20px}.tripbar u{flex:none;font-weight:700;text-underline-offset:4px}
@@ -113,7 +116,6 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink)}dialog::backdrop
 #sheet{position:fixed;inset:0;margin:0 auto;width:100%;max-width:430px;height:100dvh;max-height:none;overflow:hidden auto;overscroll-behavior:none}
 .s-head{padding:calc(12px + env(safe-area-inset-top)) 20px 14px}.s-head h2{font-size:33px}.s-head p{font-weight:600;margin-top:6px}.s-body{padding:0 20px calc(40px + env(safe-area-inset-bottom))}.s-body>p{margin:10px 0}
 .close{min-height:48px;padding:0 16px;border:2px solid var(--i);border-radius:var(--r);font-weight:700;float:right;margin-left:12px}
-.mines{display:grid;gap:12px;margin-top:8px}.mines button{min-height:76px;padding:12px 16px;border:2px solid var(--i);border-radius:var(--r);line-height:1.25}.mines b{display:block;font-size:21px}
 .callbtn{display:block;min-height:56px;padding:9px 16px;text-decoration:none;font-weight:700;font-size:20px;border-radius:var(--r);background:var(--i);color:var(--o);line-height:1.2}.callbtn small{display:block;font-size:15px;font-weight:400}
 .permit-pic{min-height:170px;background:var(--card);border:2px dashed var(--i);display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px;gap:6px;border-radius:var(--r)}.permit-pic b{font-size:20px}
 .permit-view img,.permit-view iframe{display:block;width:100%;border:0;background:var(--card);border-radius:10px}.permit-view iframe{height:66vh}
@@ -173,6 +175,26 @@ const addDays=memo((s,n)=>iso(new Date(toDate(s).getTime()+n*DAY)));
 const daysBetween=memo((a,b)=>Math.round((toDate(b)-toDate(a))/DAY));
 const nice=(s,y)=>toDate(s).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC",...(y?{year:"numeric"}:{})});
 const DEFAULTS={nights:2,drive:240,low:20,high:100,gust:45,rain:80,away:0,fee:"both",book:"any",road:"moderate",dog:true,fire:false};
+// The one-time setup: starting city and vehicle. Phones from before the setup keep San Diego and the Crosstrek.
+const CARS={car:{name:"Regular car",about:"Front or rear-wheel drive, normal height",it:"a regular car",mpg:30},awd:{name:"All-wheel drive",about:"Like a Subaru Crosstrek",it:"a Subaru Crosstrek"},"4x4":{name:"High-clearance 4x4",about:"Four-wheel drive with low range",it:"a high-clearance 4x4",mpg:20}};
+const HOME_CITY="San Diego";
+// The list of places as this person sees it: their drives, their gas mileage and their vehicle in the questions to ask. Rules never change.
+function personal(raw,drives,setup){
+  const d=JSON.parse(JSON.stringify(raw)),car=CARS[setup.car]?setup.car:"awd",names=Object.keys(drives.cities),from=names.includes(setup.from)?setup.from:HOME_CITY,at=drives.cities[from];
+  d.car=car;d.from=from;d.start=at;if(CARS[car].mpg)d.gas.mpg=CARS[car].mpg;
+  if(from!==HOME_CITY){const i=names.indexOf(from)-1;for(const p of d.places){
+    // A camp added since the drives were worked out gets a slow guess from its distance
+    const t=drives.to[p.id],far=Math.hypot((p.lat-at[0])*69,(p.lon-at[1])*57.7)*1.5;[p.driveMin,p.miles]=t?t[i]:[Math.ceil(far/35*12)*5,Math.round(far)]}}
+  if(car!=="awd")(function words(o){for(const k in o)if(k==="ask"&&typeof o[k]==="string")o[k]=o[k].replace(/\ba (Subaru )?Crosstrek( without low range)?/g,CARS[car].it);else if(o[k]&&typeof o[k]==="object")words(o[k])})(d);
+  return d;
+}
+// Why this vehicle means a call about the road, whatever else is known. Empty when it doesn't.
+function carRoad(place,data){
+  const car=data.car||"awd",l=place.roadLabel;
+  if(l==="4wd")return car==="4x4"?"This road needs 4WD, so check its condition first.":car==="car"?"This road needs 4WD, and you drive a regular car.":"This road needs 4WD. The Crosstrek is all-wheel drive without low range.";
+  return car==="car"&&l!=="paved"&&l!=="unknown"?(l==="moderate"?"This road needs high clearance, and you drive a regular car.":"This road isn't paved, and you drive a regular car."):"";
+}
+const okay=data=>`Is the road okay for ${CARS[data.car||"awd"].it}?`;
 const ROADS={paved:0,dirt:1,moderate:2,"4wd":3};
 const ROAD_NAMES={paved:"Paved",dirt:"Dirt",moderate:"Moderate high-clearance","4wd":"4WD needed",rough:"Too rough",unknown:"Not described"};
 const RAIN_INCHES=0.5;
@@ -289,7 +311,7 @@ function judge(place,data,fc,s,today){
   if(summer)out.push({lever:"closed",text:"closed every year from "+YEAR_WORDS(summer)});
   else if(shut&&!cl.to&&(!cl.from||cl.from<=today)&&daysBetween(today,s.start)>=LATER_DAYS)check.push({kind:"Closure",cause:"later",why:"Closed now, with no reopening date.",ask:"When does the camp reopen?",phone});
   else if(shut)out.push({lever:"closed",text:"closed"+(cl.to?" until "+nice(cl.to,true):"")});
-  if(place.roadLabel==="rough")out.push({lever:"rough",text:"road is too rough for the Crosstrek"});
+  if(place.roadLabel==="rough")out.push({lever:"rough",text:"road is too rough for "+(data.car==="car"?"a regular car":data.car==="4x4"?"most vehicles":"the Crosstrek")});
   if(place.driveMin>s.drive)out.push({lever:"drive",need:place.driveMin,text:hours(place.driveMin)+" drive, your limit is "+hours(s.drive)});
   if(place.driveMin<(s.away||0))out.push({lever:"away",text:hours(place.driveMin)+" drive, you asked for at least "+hours(s.away)});
   if(place.roadLabel in ROADS&&ROADS[place.roadLabel]>ROADS[s.road]&&!(place.roadLabel==="4wd"&&s.road==="moderate"))out.push({lever:"road",need:place.roadLabel,text:ROAD_NAMES[place.roadLabel].toLowerCase()+" road, your limit is "+ROAD_NAMES[s.road].toLowerCase()});
@@ -307,8 +329,8 @@ function judge(place,data,fc,s,today){
   if(fits==="no")out.push({lever:"book",text:s.book==="walkup"?"needs a reservation, and you chose no booking":"can't be booked, and you chose places you can book"});
   if(fits==="ask")check.push({kind:"Reservations",why:"Whether you need a reservation isn't confirmed.",ask:(bk&&bk.ask)||"Do I need a reservation?",phone});
   if(!(cl&&cl.state==="closed"&&cl.confirms))add("Closure","closure",cl,"Is the camp open on my dates?");
-  if(place.roadLabel==="4wd")check.push({kind:"Road",why:"This road needs 4WD. The Crosstrek is all-wheel drive without low range.",ask:"Is the road okay for a Subaru Crosstrek?",phone});
-  add("Road","road",road,"Is the road okay for a Subaru Crosstrek?");
+  const hard=carRoad(place,data);if(hard)check.push({kind:"Road",why:hard,ask:okay(data),phone});
+  add("Road","road",road,okay(data));
   if(place.roadLabel!=="paved"&&daysBetween(today,s.start)<=7){
     const p=pastWet(place,fc,today);
     if(!p)check.push({kind:"Road",cause:"norain",why:"Recent rain isn't known, so the road's condition isn't either.",ask:"Has rain damaged the road?",phone});
@@ -420,20 +442,27 @@ const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const localToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-let DATA,FC=store.get("forecast"),failed=false,loading=true,TODAY=localToday(),offlineText="";
+let RAW,DATA,FC=store.get("forecast"),failed=false,loading=true,TODAY=localToday(),offlineText="";
 /* What the person chose. Nights, drive and filters are saved as "usual", the name every version of the app has used. The dates are saved as "trip". */
 const KEYS=Object.keys(DEFAULTS),FKEYS=KEYS.filter(k=>k!=="nights"&&k!=="drive");
 const S={...DEFAULTS,...store.get("usual"),start:null,permitDate:store.get("permitDate")};
+// The answers to the setup questions stay on this phone. `ask` is the question on screen, `solo` a single answer being changed.
+let setup=store.get("setup"),ask=0,solo=false;
+const OLD=["usual","trip","todo","backpack","permitDate","sort"].some(k=>{try{return localStorage.getItem(k)!=null}catch{return false}});
+if(!setup&&OLD)store.set("setup",setup={from:HOME_CITY,car:"awd"}); // used before the setup existed, so nothing changes and nothing is asked
+const base=()=>({...DEFAULTS,dog:setup&&"dog"in setup?setup.dog:DEFAULTS.dog});
+const personalize=()=>{DATA=personal(RAW,DRIVES,setup||{});forget()};
+const drive=p=>(DATA.from===HOME_CITY?"":"About ")+hours(p.driveMin);
 let view="trip",pick=null,all=false,outOpen=false,undo=null,listY=0,onMap=false,pins=[],want=null;
 // "See all places" has its own five choices, so it always starts with every place and never changes the trip's filters
 const ANY={away:0,fee:"both",book:"any",dog:false,fire:false},B={...ANY},chosen=()=>view==="all"?B:S;
-const save=()=>{store.set("usual",Object.fromEntries(KEYS.map(k=>[k,S[k]])));store.set("trip",{version:1,start:S.start,view,pick,at:Date.now()})};
+const save=()=>{if(!setup)return;store.set("usual",Object.fromEntries(KEYS.map(k=>[k,S[k]])));store.set("trip",{version:1,start:S.start,view,pick,at:Date.now()})};
 const tripOver=()=>S.start&&addDays(S.start,S.nights)<TODAY;
 function restore(){
   const t=store.get("trip");if(!t||!/^\d{4}-\d\d-\d\d$/.test(t.start||""))return;
   S.start=t.start;if(tripOver()){S.start=null;return}
   // Back from a call or a map: open where they left off. Otherwise open the list of places for the trip.
-  const recent=Date.now()-t.at<18e5;view=recent&&["trip","place"].includes(t.view)?t.view:recent&&["all","info"].includes(t.view)?"trip":"results";
+  const recent=Date.now()-t.at<18e5;view=recent&&["trip","place","gear"].includes(t.view)?t.view:recent&&["all","info"].includes(t.view)?"trip":"results";
   if(view==="place"){pick=t.pick;if(!DATA.places.some(p=>p.id===pick)){view="results";pick=null}}
 }
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -473,8 +502,8 @@ function facts(v){
     const hit=x&&(key==="fire"?yearlyBan(r,S):key==="closure"&&(yearlyShut(r,S,"closed")||yearlyShut(r,S,"part"))),years=(r.yearly||[]).filter(y=>y!==hit);
     const chk=x&&x.check.find(c=>c.kind.toLowerCase()===({closure:"closure",road:"road",dog:"dogs",fire:"fire"})[key]);
     // Rain can make a confirmed road uncertain for these dates
-    const ok=h.ok&&!hit&&!(key==="road"&&chk);
-    out.push({k,title,ok,answer:hit?hit.text:ok||!h.ok?h.text:"Not confirmed for these dates. "+chk.why,more:(r.yearly||[]).filter(y=>y.source).map(y=>DATA.sources[y.source]),meaning:[...years.map(y=>y.text),r.meaning!==h.text?r.meaning:"",!o.ok&&o.why!==r.meaning?o.why:""].filter(Boolean).join(" "),ask:!ok?((chk&&chk.ask)||r.ask):"",phone:r.phone||p.phone,quote:r.hideQuote&&ok?null:r.quote,fresh:r.result==="changed"?r.newQuote:null,src:src.name,url:src.url,written:r.written,checked:r.lastCheck})};
+    const hard=key==="road"?carRoad(p,DATA):"",ok=h.ok&&!hit&&!(key==="road"&&chk)&&!hard;
+    out.push({k,title,ok,answer:hit?hit.text:ok||!h.ok?h.text:hard?"Call first. "+hard:"Not confirmed for these dates. "+chk.why,more:(r.yearly||[]).filter(y=>y.source).map(y=>DATA.sources[y.source]),meaning:[...years.map(y=>y.text),r.meaning!==h.text?r.meaning:"",!o.ok&&o.why!==r.meaning?o.why:""].filter(Boolean).join(" "),ask:!ok?((chk&&chk.ask)||r.ask||(hard&&okay(DATA))):"",phone:r.phone||p.phone,quote:r.hideQuote&&ok?null:r.quote,fresh:r.result==="changed"?r.newQuote:null,src:src.name,url:src.url,written:r.written,checked:r.lastCheck})};
   put("open","closure","Closures");put("road","road","Road",p.roadLabel==="unknown"?"":ROAD_NAMES[p.roadLabel]);put("dog","dog","Dogs");
   const bk=R("booking"),bt=bookText(bk,x&&S,DATA,TODAY),bs=DATA.sources[bk.source];
   out.push({k:"booking",title:"Reservations",ok:bt.ok,answer:bt.text+(x&&bk.state==="season"?" on these dates":""),meaning:[bk.state==="season"?bk.short+".":"",bk.meaning].filter(Boolean).join(" "),ask:bt.ok?"":bk.ask,quote:bk.quote,fresh:bk.result==="changed"?bk.newQuote:null,src:bs.name,url:bs.url,book:bk.book,written:bk.written,checked:bk.lastCheck});
@@ -558,8 +587,6 @@ const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 function shut(d){if(!d.open||still())return d.close();d.classList.add("leave");const end=()=>{if(d.classList.contains("leave")){d.classList.remove("leave");d.close()}};d.addEventListener("animationend",end,{once:true});setTimeout(end,240)}
 const closeSheet=()=>shut($("#sheet"));
 function sheet(html,cls=""){const d=$("#sheet");d.className=cls;d.innerHTML=html;if(!d.open)d.showModal();d.scrollTop=0;const c=$("[data-close]",d);if(c)c.focus({preventScroll:true})}
-function openMine(){
-  sheet(`<header class="s-head"><button class="close" data-close>Close</button><h2>My gear and permit</h2></header><div class="s-body"><div class="mines"><button data-bp="open"><b>My gear</b>What you own, for your packing lists</button><button data-permit><b>My campfire permit</b>${esc(permitText())}</button></div></div>`)}
 const permitText=()=>!S.permitDate?"No end date saved":S.permitDate<TODAY?"Expired "+nice(S.permitDate,true):S.start&&S.permitDate<addDays(S.start,S.nights)?"Ends "+md(S.permitDate)+", before this trip does":"Good through "+nice(S.permitDate,true);
 const permitBad=()=>!S.permitDate||S.permitDate<(S.start?addDays(S.start,S.nights):TODAY);
 // The permit file lives only in this phone's own storage. Nothing here sends it anywhere.
@@ -605,20 +632,20 @@ async function sharePermit(){
 async function copyText(b){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied"}catch{b.textContent="Press and hold the numbers"}}
 
 /* Screen 1: the trip */
-const COAST=34; // minutes to the coast, where the drawing's land begins
 // A small, still picture of the county from the ocean to the desert. Each dot is a camp, placed by its drive time so it lines up with the slider below.
+// Away from San Diego the same drive no longer runs from the coast to the desert, so the picture is plain hills.
 function hills(w){
-  const H=132,X=m=>15+Math.min(m,240)/240*(w-30),K=[[0,8],[26,10],[COAST,16],[61,74],[84,60],[110,50],[122,27],[150,20],[190,25],[250,15]];
+  const sd=DATA.from===HOME_CITY,COAST=sd?34:-20,H=132,X=m=>15+Math.min(m,240)/240*(w-30),K=sd?[[0,8],[26,10],[34,16],[61,74],[84,60],[110,50],[122,27],[150,20],[190,25],[250,15]]:[[0,20],[40,34],[80,52],[115,40],[150,58],[190,38],[250,30]]; // 34 minutes to the coast, where the land begins
   const top=(m,s=1,add=0)=>{let i=K.findIndex(k=>k[0]>=m);if(i<1)i=1;const[a,b]=K[i-1],[c,d]=K[i],t=(m-a)/(c-a),e=t*t*(3-2*t);return H-(b+(d-b)*e)*s-add-(m>COAST?Math.sin(m/3.1)*1.6+Math.sin(m/7.7)*2.2:0)};
   const path=f=>{let d="";for(let x=0;x<=w+4;x+=4)d+=(x?"L":"M")+x+" "+f(Math.max(0,(x-15)/(w-30)*240)).toFixed(1);return d+`V${H}H0Z`};
   const fade=(id,cs,at)=>`<linearGradient id="${id}" x1="0" x2="1">${cs.map((c,i)=>`<stop offset="${at[i]}" stop-color="${c}"/>`).join("")}</linearGradient>`;
   const range=(m,k)=>m<COAST?0:Math.min(1,(m-COAST)/40)*k;
-  const lim=X(S.drive),spots=[],R=DATA.places.length>40?3.2:5.5;
+  const lim=X(S.drive),spots=[],R=DATA.places.length>40?w<330?2.6:3.2:5.5;
   [...DATA.places].sort((a,b)=>a.driveMin-b.driveMin).forEach(p=>{const x=X(p.driveMin);let y=top(p.driveMin)-R*2;while(spots.some(s=>Math.hypot(s.x-x,s.y-y)<R*2.3))y-=1;spots.push({x,y,on:p.driveMin<=S.drive&&p.driveMin>=S.away})});
   return`<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true"><defs>${fade("h0",P.sky,[0,.2,.5,1])}${fade("h1",P.hill[0],[.1,.25,.5,1])}${fade("h2",P.hill[1],[.1,.25,.5,1])}${fade("h3",P.land,[.1,.2,.42,.55,1])}${fade("h4",P.land.map(c=>mix(c,P.dark,.38)),[.1,.2,.42,.55,1])}</defs>
   <rect width="${w}" height="${H}" fill="url(#h0)"/><path d="${path(m=>H-range(m,58+12*Math.sin(m/17)+5*Math.sin(m/6)))}" fill="url(#h1)"/><path d="${path(m=>H-range(m,42+9*Math.sin(m/13+2)+4*Math.sin(m/5)))}" fill="url(#h2)"/>
-  <path d="${path(m=>m>60?H+4:H-17-Math.sin(m/4)*.8)}" fill="${P.sea[0]}"/><path d="${path(m=>m>60?H+4:H-9-Math.sin(m/4+2)*.8)}" fill="${P.sea[1]}"/>
-  <path d="${path(m=>m<24?H+4:top(m))}" fill="url(#h3)"/><path d="${path(m=>m<30?H+4:Math.min(H,top(m,.55)+4))}" fill="url(#h4)"/>
+  ${sd?`<path d="${path(m=>m>60?H+4:H-17-Math.sin(m/4)*.8)}" fill="${P.sea[0]}"/><path d="${path(m=>m>60?H+4:H-9-Math.sin(m/4+2)*.8)}" fill="${P.sea[1]}"/>`:""}
+  <path d="${path(m=>sd&&m<24?H+4:top(m))}" fill="url(#h3)"/><path d="${path(m=>sd&&m<30?H+4:Math.min(H,top(m,.55)+4))}" fill="url(#h4)"/>
   ${S.drive<240?`<rect x="${lim}" width="${w-lim}" height="${H}" fill="#d3dcc6" opacity=".7"/>`:""}
   ${spots.map(s=>`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${R}" fill="${s.on?"#ec8752":"#f9faf1"}" stroke="#1d2f26" stroke-width="${R>4?2:1.2}"/>`).join("")}</svg>`}
 const mix=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),p=h(a),q=h(b);return"#"+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,"0")).join("")};
@@ -643,10 +670,30 @@ function drawTrip(){
   <div class="dates">${opt(f1,sat?"Next weekend":"This weekend")}${opt(f2,sat?"Weekend after":"Next weekend")}</div>${calendar()}
   <section class="q row"><div><h2 id="nl">Nights away</h2><p class="small" id="dates">${S.start?span():""}</p></div><div class="step" role="group" aria-labelledby="nl"><button data-nights="-1" aria-label="One night fewer" ${S.nights<2?"disabled":""}>−</button><output aria-live="polite">${S.nights}</output><button data-nights="1" aria-label="One more night" ${S.nights>6?"disabled":""}>+</button></div></section>
   <section class="q"><div class="row"><h2><label for="drive">Longest drive</label></h2><output class="big" for="drive">${hours(S.drive)}</output></div><div class="land">${hills(Math.min(390,innerWidth-(innerWidth>350?40:32)))}</div><input type="range" id="drive" min="0" max="240" step="15" value="${S.drive}" aria-valuetext="${hours(S.drive)}"><p class="small">${near} of ${DATA.places.length} places are ${S.away?reach():"this close"}</p></section>
-  <p class="mine"><button class="link" data-a="mine">My gear and permit</button></p>`);
+  <p class="mine"><button class="link" data-a="setup">My starting city, vehicle and dog</button></p>`);
   if(!$("#days").shown){$("#days").shown=true;showTrip()}
   if(+$("#drive").value!==S.drive)$("#drive").value=S.drive;
 }
+
+/* The setup: three questions, one per screen, the first time the app opens. Later the same answers open together from the Trip screen. */
+const CITIES=()=>Object.keys(DRIVES.cities);
+const QUESTIONS=[["from","Where do you start from?","Pick the closest city. Drive times count from there."],["car","What do you drive?","This sets the gas cost and the road warnings."],["dog","Is a dog coming?","You can change this for any trip in Filters."]];
+const choices=k=>k==="from"?CITIES().map(c=>[c,c]):k==="car"?Object.entries(CARS).map(([v,c])=>[v,c.name,c.about]):[["yes","Yes"],["no","No"]];
+const answered=k=>k==="dog"?(solo?(S.dog?"yes":"no"):setup0.dog==null?"":setup0.dog?"yes":"no"):(solo?DATA[k]:setup0[k])||"";
+let setup0={}; // answers so far, saved together once all three are in
+const askHTML=k=>`<div class="pick ${k}">${choices(k).map(([v,t,about])=>`<button data-q="${k}" data-v="${esc(v)}" aria-pressed="${answered(k)===v}"><b>${esc(t)}</b>${about?`<small>${esc(about)}</small>`:""}</button>`).join("")}</div>`;
+function drawSetup(){
+  if(solo)return put($("#app"),`<h1 tabindex="-1">Your setup</h1>${QUESTIONS.map(([k,t])=>`<section class="q"><h2>${k==="dog"?"Bringing the dog":k==="car"?"Vehicle":"Starting city"}</h2>${k==="from"?`<select id="from" class="from" aria-label="Starting city">${CITIES().map(c=>`<option${c===DATA.from?" selected":""}>${c}</option>`).join("")}</select>`:askHTML(k)}</section>`).join("")}<p class="small lead">Saved only on this phone.</p><button class="go plan" data-a="setback">Done</button>`);
+  const[k,t,why]=QUESTIONS[ask];
+  put($("#app"),`<p class="small">Question ${ask+1} of 3</p><h1 tabindex="-1">${t}</h1><p class="lead">${why}</p>${askHTML(k)}<p class="small lead">Saved only on this phone.</p>`);
+}
+function answer(k,v){
+  const x=k==="dog"?v==="yes":v;
+  if(solo){setup={...setup,[k]:x};if(k==="dog")S.dog=x;store.set("setup",setup);personalize();return update()}
+  setup0[k]=x;if(ask<2){ask++;return goTo("setup")}
+  setup={...setup0};S.dog=x;store.set("setup",setup);personalize();goTo("trip");
+}
+document.addEventListener("change",e=>{if(e.target.id==="from")answer("from",e.target.value)});
 
 /* Screen 2: where to go */
 // A trip that spends as many Friday and Saturday nights out as its length allows
@@ -659,7 +706,7 @@ const sorted=()=>{const o=ORDER[view],k=(store.get("sort")||{})[view];return o.s
 const sortHTML=()=>`<div class="sort"><label for="sort">Sort by</label><select id="sort">${ORDER[view].map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></div>`;
 const showSort=()=>{const e=$("#sort");if(e)e.value=sorted()};
 document.addEventListener("change",e=>{if(e.target.id!=="sort")return;store.set("sort",{...store.get("sort"),[view]:e.target.value});render()});
-const nChanged=()=>view==="all"?Object.keys(ANY).filter(k=>B[k]!==ANY[k]).length:FKEYS.filter(k=>S[k]!==DEFAULTS[k]).length;
+const nChanged=()=>view==="all"?Object.keys(ANY).filter(k=>B[k]!==ANY[k]).length:FKEYS.filter(k=>S[k]!==base()[k]).length;
 const outRow=v=>`<li><button data-place="${v.id}"><b>${esc(v.short)}</b>${esc(v.why)}</button></li>`;
 // The same places on a map. Tapping a pin shows its row underneath, or a few rows when pins overlap.
 function mapHTML(r){
@@ -667,7 +714,7 @@ function mapHTML(r){
   return`<div id="map" role="img" aria-label="Map of the places. The list has the same places."></div>
   <p class="key"><span class="k-ok">${soft?"Works so far":"Works"}</span><span class="k-call">Call first</span><span class="k-out">Ruled out</span><span class="k-dirt">Unpaved road</span></p>
   ${on.length?`${ok.length?`<ul class="places">${ok.map(row).join("")}</ul>`:""}${no.length?`<div class="out"><ul>${no.map(outRow).join("")}</ul></div>`:""}`:'<p class="lead">Tap a pin to see the place.</p>'}`}
-const row=v=>`<li><button class="place" data-place="${v.id}"><span class="row"><h2>${esc(v.short)}</h2><span class="cost">${v.cost}</span></span><p>${hours(v.p.driveMin)} drive</p><p>${wx(v)}</p><p class="small">${esc(v.x.catches[0]||v.p.why)}</p>${v.st==="call"?`<p class="call">Call first: ${callWhy(v.x)}</p>`:v.mode==="partial"?'<p class="small">The forecast covers only part of this trip.</p>':""}</button></li>`;
+const row=v=>`<li><button class="place" data-place="${v.id}"><span class="row"><h2>${esc(v.short)}</h2><span class="cost">${v.cost}</span></span><p>${drive(v.p)} drive</p><p>${wx(v)}</p><p class="small">${esc(v.x.catches[0]||v.p.why)}</p>${v.st==="call"?`<p class="call">Call first: ${callWhy(v.x)}</p>`:v.mode==="partial"?'<p class="small">The forecast covers only part of this trip.</p>':""}</button></li>`;
 function noneHTML(r){
   const w=whyNone(r.raw,S),q=nearest(),n={};r.out.forEach(v=>v.bad.forEach(k=>n[k]=(n[k]||0)+1));const far=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]==="drive";
   return`<div class="panel"><h2>Nothing works for these dates</h2><p>${esc(w?w.main:"")}</p>${q?`<button class="go" data-near="${q.d}">Try ${span(q.d)}</button><p class="small">${plural(q.n,"place works","places work")} then</p>`:""}<button class="${q?"line":"go"}" data-a="${far?"trip":"filters"}">${far?"Allow a longer drive":"Change filters"}</button></div>`}
@@ -698,7 +745,7 @@ const yearly=p=>["closure","fire"].flatMap(k=>rule(DATA,p[k]).yearly||[]).map(y=
 function drawAll(){
   const a=browse(DATA,B,TODAY),how=sorted(),yes=a.filter(x=>!x.no.length),L=how==="name"?yes.sort((a,b)=>(a.place.shortName||a.place.name).localeCompare(b.place.shortName||b.place.name)):sortBy(yes,how,how==="cost"?x=>{const f=rule(DATA,x.place.fee);return ruleOK("fee",f,DATA,TODAY).ok?f.min:null}:undefined),n=nChanged();
   put($("#app"),`<div class="headrow"><h1 tabindex="-1">All places</h1><button class="fbtn" data-a="filters">Filters${n?` (${n})`:""}</button></div><p class="small lead">${L.length===a.length?`${a.length} places.`:`${L.length} of ${a.length} places.`} Weather isn't counted here.</p>
-  ${L.length>1?sortHTML():""}${L.length?`<ul class="places">${L.map(({place:p,ask})=>{const b=bookText(rule(DATA,p.booking),null,DATA,TODAY),s=shutNow(p);return`<li><button class="place" data-info="${p.id}"><span class="row"><h2>${esc(p.shortName||p.name)}</h2><span class="cost">${perNight(p)}</span></span><p>${hours(p.driveMin)} drive</p>${b.ok||!ask.includes("reservations")?`<p>${b.ok?({required:"Reservation required",optional:"Reservation optional"})[rule(DATA,p.booking).state]||esc(b.text):b.text.replace(/^Not confirmed.*/,"Ask about reservations")}</p>`:""}${s?`<p class="call">${esc(s)}</p>`:""}${yearly(p).map(t=>`<p class="small">${esc(t)}</p>`).join("")}${ask.length?`<p class="call">Ask about ${listWords(ask)}</p>`:""}</button></li>`}).join("")}</ul>`:`<div class="panel"><h2>No places match</h2><p>Try fewer filters.</p><button class="go" data-a="filters">Change filters</button></div>`}
+  ${L.length>1?sortHTML():""}${L.length?`<ul class="places">${L.map(({place:p,ask})=>{const b=bookText(rule(DATA,p.booking),null,DATA,TODAY),s=shutNow(p);return`<li><button class="place" data-info="${p.id}"><span class="row"><h2>${esc(p.shortName||p.name)}</h2><span class="cost">${perNight(p)}</span></span><p>${drive(p)} drive</p>${b.ok||!ask.includes("reservations")?`<p>${b.ok?({required:"Reservation required",optional:"Reservation optional"})[rule(DATA,p.booking).state]||esc(b.text):b.text.replace(/^Not confirmed.*/,"Ask about reservations")}</p>`:""}${s?`<p class="call">${esc(s)}</p>`:""}${yearly(p).map(t=>`<p class="small">${esc(t)}</p>`).join("")}${ask.length?`<p class="call">Ask about ${listWords(ask)}</p>`:""}</button></li>`}).join("")}</ul>`:`<div class="panel"><h2>No places match</h2><p>Try fewer filters.</p><button class="go" data-a="filters">Change filters</button></div>`}
   <div class="fine"><p>${FIRELINE()}</p><p>Rules checked ${md(DATA.checkedOn)}. This app can't tell you whether a road is safe today.</p></div>`);
   showSort();
 }
@@ -710,7 +757,7 @@ const thereHTML=p=>`<p>${esc(p.how)}${p.elevationFt?", "+Math.abs(p.elevationFt)
 function drawInfo(){
   const p=place(pick),F=facts({p}),b=F.find(f=>f.k==="booking"),s=shutNow(p);
   put($("#app"),`<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><p>${esc(p.why)}</p>${s?`<div class="state no"><b>${esc(s)}</b></div>`:""}
-  <dl class="sum"><dt>Drive</dt><dd>${hours(p.driveMin)}, ${p.miles} miles</dd><dt>Camping</dt><dd>${perNight(p)}</dd><dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd><dt>The catch</dt><dd class="plain">${esc([...yearly(p),p.catch].join(" "))}</dd></dl>
+  <dl class="sum"><dt>Drive</dt><dd>${drive(p)}, ${p.miles} miles</dd><dt>Camping</dt><dd>${perNight(p)}</dd><dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd><dt>The catch</dt><dd class="plain">${esc([...yearly(p),p.catch].join(" "))}</dd></dl>
   <button class="go plan" data-a="plan">Plan a trip here</button>
   <h3>Getting there</h3>${thereHTML(p)}<h3>Rules</h3>${rulesHTML(F)}${aboutHTML(p)}
   <div class="fine"><p>Rules checked ${md(DATA.checkedOn)}.</p></div></article>`);
@@ -743,7 +790,7 @@ function drawPlace(){
   const v=find(pick),p=v.p,F=facts(v),b=F.find(f=>f.k==="booking"),q=asks(v),days=v.x.w.days,n=Pack.counts(p.id),notes=Pack.notes().filter(t=>t.id!=="fire"),fire=Pack.notes().find(t=>t.id==="fire");
   const state=v.st==="out"?`<div class="state no"><b>Ruled out for this trip</b>${esc(v.why)}</div>`:v.st==="call"?`<div class="state"><b>Call before you go</b><ul>${q.map(a=>`<li>${esc(a.ask)}${a.phone&&a.phone!==p.phone?` <a href="${telHref(a.phone)}">${esc(a.phone)}</a>`:""}</li>`).join("")}</ul>${callBtn(v)}</div>`:"";
   put($("#app"),`<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><p>${esc(p.why)}</p>${notices()}${state}
-  <dl class="sum"><dt>Drive</dt><dd>${hours(p.driveMin)}, ${p.miles} miles</dd><dt>Weather</dt><dd>${v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain`:wx(v)}</dd>${v.forecast?`<dt>Wind</dt><dd>Gusts to ${v.gust} mph</dd>`:""}<dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd>${v.x.catches.length?`<dt>The catch</dt><dd class="plain">${v.x.catches.map(esc).join(" ")}</dd>`:""}</dl>
+  <dl class="sum"><dt>Drive</dt><dd>${drive(p)}, ${p.miles} miles</dd><dt>Weather</dt><dd>${v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain`:wx(v)}</dd>${v.forecast?`<dt>Wind</dt><dd>Gusts to ${v.gust} mph</dd>`:""}<dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd>${v.x.catches.length?`<dt>The catch</dt><dd class="plain">${v.x.catches.map(esc).join(" ")}</dd>`:""}</dl>
   ${v.mode==="partial"?'<p class="small lead">The forecast covers only part of this trip.</p>':v.mode==="early"?'<p class="small lead">The forecast this far ahead is likely to change.</p>':!v.forecast?'<p class="small lead">'+(FC?"It's too early for a forecast, so this":"There's no forecast, so this")+' is typical weather for the month.</p>':""}
   <div class="parts">
   ${part("there","Getting there","",thereHTML(p))}
@@ -759,22 +806,27 @@ function drawPlace(){
 // Remember which parts are open. The two lists are drawn only once they're opened.
 document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.part;if(!k||openParts.has(k)===e.target.open)return;e.target.open?openParts.add(k):openParts.delete(k);if(view==="place")render()},true);
 
-// The bar at the bottom of every screen: the trip's dates, the places for that trip, and every place
-const NAV=[["trip","Trip",'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',["trip"]],["results","Places",'<path d="M12 4L3 20h18zM12 11l-4.5 9M12 11l4.5 9"/>',["results","place"]],["all","All places",'<path d="M8.5 6H20M8.5 12H20M8.5 18H20M4 6h.01M4 12h.01M4 18h.01"/>',["all","info"]]];
+/* Gear: what you own, and the campfire permit. Backpack draws the list. */
+const drawGear=()=>put($("#app"),`<h1 tabindex="-1">My gear</h1><div class="bp">${Pack.home(`<button class="mypermit" data-permit><b>My campfire permit</b><span>${esc(permitText())}</span></button>`)}</div>`);
+
+// The bar at the bottom of every screen: the trip's dates, the places for that trip, every place, and your gear
+const NAV=[["trip","Trip",'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',["trip"]],["results","Places",'<path d="M12 4L3 20h18zM12 11l-4.5 9M12 11l4.5 9"/>',["results","place"]],["all","All places",'<path d="M8.5 6H20M8.5 12H20M8.5 18H20M4 6h.01M4 12h.01M4 18h.01"/>',["all","info"]],["gear","Gear",'<path d="M6 9.500a6 6 0 0 1 12 0V20H6zM9.500 4.200V3h5v1.200M9 13.500h6V20M9 9.500h6"/>',["gear"]]];
 function navTo(k){
+  if(k==="gear"&&view!=="gear")Pack.open();
   if(k===view)return $("#scroll").scrollTo({top:0,behavior:still()?"auto":"smooth"});
   goTo(k,DEPTH[view]===2&&NAV.find(n=>n[0]===k)[3].includes(view)?listY:0);
 }
 function render(){
   document.body.classList.toggle("has-bar",view==="trip");
+  $("#bar").hidden=view==="setup"&&!solo;document.body.classList.toggle("no-bar",view==="setup"&&!solo);
   put($("#bar"),`${view==="trip"?`<button class="go" data-a="find" ${S.start?"":"disabled"}>${S.start?want?"See the plan":"Find places":"Pick a date first"}</button>`:""}<nav aria-label="Main">${NAV.map(([k,t,i,on])=>`<button data-nav="${k}" ${on.includes(view)?'aria-current="page"':""} ${k==="results"&&!S.start?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${i}</svg>${t}</button>`).join("")}</nav>`);
-  put($("#top"),view==="place"?`<div><button data-a="back">${ARROW(-1,"Places")}</button><span>${span()}</span></div>`:view==="all"||view==="info"?`<div><button data-a="${view==="all"?"trip":"back"}">${ARROW(-1,view==="all"?"Trip":"All places")}</button></div>`:"<div><span>Good Dirt</span></div>");
-  ({trip:drawTrip,results:drawResults,place:drawPlace,all:drawAll,info:drawInfo})[view]();
+  put($("#top"),view==="place"?`<div><button data-a="back">${ARROW(-1,"Places")}</button><span>${span()}</span></div>`:view==="setup"&&(ask||solo)?`<div><button data-a="setback">${ARROW(-1,solo?"Trip":"Back")}</button></div>`:view==="all"||view==="info"?`<div><button data-a="${view==="all"?"trip":"back"}">${ARROW(-1,view==="all"?"Trip":"All places")}</button></div>`:"<div><span>Good Dirt</span></div>");
+  ({trip:drawTrip,results:drawResults,place:drawPlace,all:drawAll,info:drawInfo,gear:drawGear,setup:drawSetup})[view]();
   if($("#filters").open)drawFilters();
 }
 const update=()=>{save();render()};
 // Screens replace each other. The new one slides in from the side it lives on.
-const DEPTH={trip:0,results:1,all:1,place:2,info:2};
+const DEPTH={setup:-1,trip:0,results:1,all:1,gear:1,place:2,info:2};
 function goTo(v,y=0){
   const a=$("#app"),back=DEPTH[v]<DEPTH[view];view=v;a.innerHTML="";a.html=null;a.className="";update();
   if(!still()){a.offsetWidth;a.className=back?"back":"fwd"}
@@ -810,9 +862,11 @@ document.addEventListener("click",e=>{
   else if(d.a==="filters"){const f=$("#filters");undo=null;drawFilters();f.showModal();$(".db").scrollTop=0}
   else if(d.a==="done"){shut($("#filters"));$("#scroll").scrollTop=0}
   else if(d.a==="reset"&&view==="all"){undo={...B};Object.assign(B,ANY);update()}
-  else if(d.a==="reset"){undo=Object.fromEntries(FKEYS.map(k=>[k,S[k]]));FKEYS.forEach(k=>S[k]=DEFAULTS[k]);update()}
+  else if(d.a==="reset"){undo=Object.fromEntries(FKEYS.map(k=>[k,S[k]]));const d0=base();FKEYS.forEach(k=>S[k]=d0[k]);update()}
   else if(d.a==="unreset"){Object.assign(chosen(),undo);undo=null;update()}
-  else if(d.a==="mine")openMine();
+  else if(d.a==="setup"){solo=true;goTo("setup")}
+  else if(d.a==="setback"){if(ask>0&&!solo){ask--;goTo("setup")}else{ask=0;goTo("trip")}}
+  else if(d.q)answer(d.q,d.v);
 });
 document.addEventListener("input",e=>{if(e.target.id!=="drive")return;const i=e.target;if(+i.value<30)i.value=30;S.drive=+i.value;keepAway();soon(render)});
 document.addEventListener("change",e=>{if(e.target.id==="drive")update()});
@@ -852,19 +906,20 @@ async function setUpOffline(isTrial){
 }
 (async()=>{
   const e=$("#embedded");
-  try{if(e){const b=JSON.parse(e.textContent);DATA=b.places;FC=b.forecast}else{const r=await fetch("places.json",{cache:"no-cache"});if(!r.ok)throw 0;DATA=await r.json()}}
+  try{if(e){const b=JSON.parse(e.textContent);RAW=b.places;FC=b.forecast}else{const r=await fetch("places.json",{cache:"no-cache"});if(!r.ok)throw 0;RAW=await r.json()}}
   catch{$("#app").innerHTML='<p class="loadfail">The list of places didn\'t load. Check your signal and reopen the app.</p>';return}
   if(document.readyState==="loading")await new Promise(r=>addEventListener("DOMContentLoaded",r,{once:true})); // backpack.js loads after this
-  await loadPermit();restore();render();
+  personalize();await loadPermit();if(setup)restore();else view="setup";render();
   if(e){loading=false;forget();render()}else await getForecast();
   setUpOffline(!!e);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)return save();
-    const t=localToday();if(t!==TODAY){TODAY=t;forget();if(tripOver()){S.start=null;pick=null;$("#filters").close();goTo("trip")}else render()}
+    const t=localToday();if(t!==TODAY){TODAY=t;forget();if(tripOver()&&setup){S.start=null;pick=null;$("#filters").close();goTo("trip")}else render()}
     if(!e&&(!FC||failed||Date.now()-FC.savedAt>3600000))getForecast()});
 })();
 </script>
 <script src="backpack-rules.js"></script>
 <script src="map.js"></script>
+<script src="drives.js"></script>
 <script src="backpack.js"></script>
 </body>
 </html>

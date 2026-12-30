@@ -856,7 +856,7 @@
     49,
     44
    ],
-   "why": "Free desert camping on open ground, under two hours away.",
+   "why": "Free desert camping on open ground.",
    "catch": "No reserved sites, so arrive with a backup in mind.",
    "roadLabel": "dirt",
    "road": {
@@ -1000,7 +1000,7 @@
     47
    ],
    "why": "One of the warmer winter options, with badlands scenery, and free.",
-   "catch": "A long drive. Don't go past the camp: the sand gets soft.",
+   "catch": "Don't go past the camp: the sand gets soft.",
    "roadLabel": "unknown",
    "road": {
     "source": "abdspRoads",
@@ -1146,7 +1146,7 @@
     42,
     38
    ],
-   "why": "Mountain camping about an hour away, with flush toilets and showers.",
+   "why": "Mountain camping with flush toilets and showers.",
    "catch": "No reservations from December 1 to March 31, so arrive early.",
    "roadLabel": "paved",
    "road": {
@@ -1504,7 +1504,7 @@
     53,
     49
    ],
-   "why": "Bluff-top camping above the beach, about half an hour away.",
+   "why": "Bluff-top camping above the beach.",
    "catch": "One of the more expensive options, and dogs can't go on the beach.",
    "roadLabel": "paved",
    "road": {
@@ -1573,8 +1573,7 @@
    "wind": "Unknown",
    "nearby": "Beach, surfing, reef, camp store",
    "pros": [
-    "Showers and drinking water",
-    "Short drive"
+    "Showers and drinking water"
    ],
    "cons": [
     "Dogs aren't allowed on the beach",
@@ -2848,7 +2847,7 @@
     41
    ],
    "why": "Camp among giant boulders in the middle of Joshua Tree.",
-   "catch": "No water, a long drive, and it books up fast.",
+   "catch": "No water, and it books up fast.",
    "roadLabel": "paved",
    "road": {
     "source": "jotrConditions",
@@ -2995,7 +2994,7 @@
     41
    ],
    "why": "Tucked against rock walls, warmer than Jumbo Rocks and closer to shops.",
-   "catch": "No water at camp, and a long drive.",
+   "catch": "No water at camp.",
    "roadLabel": "paved",
    "road": {
     "source": "jotrConditions",
@@ -3150,7 +3149,7 @@
     53,
     49
    ],
-   "why": "The closest camping here: a 25-minute test run.",
+   "why": "An easy test run on the edge of San Diego.",
    "catch": "Close to town, not a getaway.",
    "roadLabel": "unknown",
    "road": {
@@ -3388,7 +3387,7 @@
     52,
     49
    ],
-   "why": "Sleep on the bluffs 40 minutes from home, cool all summer.",
+   "why": "Sleep on the bluffs, cool all summer.",
    "catch": "Dogs cannot go on the beach, and it costs $50 to $70.",
    "roadLabel": "unknown",
    "road": {
@@ -3679,7 +3678,7 @@
     46,
     42
    ],
-   "why": "Creek, cascades and shallow pools under an hour away.",
+   "why": "Creek, cascades and shallow pools.",
    "catch": "Closed all winter, and close to Paso Picacho, which you already have.",
    "roadLabel": "paved",
    "road": {
@@ -3983,7 +3982,7 @@
     48,
     45
    ],
-   "why": "Hundred-year-old oaks under an hour away: an easy winter overnight.",
+   "why": "Hundred-year-old oaks: an easy winter overnight.",
    "catch": "Hot in summer, and dogs are not allowed on the trails.",
    "roadLabel": "unknown",
    "road": {
@@ -4095,7 +4094,7 @@
     49,
     45
    ],
-   "why": "On the Pacific Crest Trail, an hour away.",
+   "why": "On the Pacific Crest Trail.",
    "catch": "Half of it is for horses, and the freeway is close.",
    "roadLabel": "paved",
    "road": {
@@ -4262,7 +4261,7 @@
     40,
     36
    ],
-   "why": "About an hour away and much cooler than the city in summer.",
+   "why": "Mountain camping, much cooler than the city in summer.",
    "catch": "Closed in winter, and fire rules must be checked by hand.",
    "roadLabel": "paved",
    "road": {
@@ -4439,7 +4438,7 @@
     46,
     43
    ],
-   "why": "Oaks, a fishing lake and the Pacific Crest Trail, just over an hour away.",
+   "why": "Oaks, a fishing lake and the Pacific Crest Trail.",
    "catch": "No swimming, and the restroom work may be running late.",
    "roadLabel": "unknown",
    "road": {
@@ -5235,7 +5234,7 @@
     50,
     45
    ],
-   "why": "Boulder country at nearly 3,000 feet, under 90 minutes away.",
+   "why": "Boulder country at nearly 3,000 feet.",
    "catch": "Private land is mixed in, so you need the BLM map. The rocky side roads may be too rough.",
    "roadLabel": "unknown",
    "road": "autoRoad1",
@@ -5835,7 +5834,7 @@
     41,
     36
    ],
-   "why": "Closest true forest feel to the north, about an hour and 40 minutes away.",
+   "why": "A true forest feel on Palomar Mountain.",
    "catch": "Ice can shut it at short notice, and there is no gas on the mountain.",
    "roadLabel": "unknown",
    "road": {
@@ -6778,7 +6777,7 @@
     56,
     51
    ],
-   "why": "Wide-open desert under two hours away, just off Interstate 8.",
+   "why": "Wide-open desert just off Interstate 8.",
    "catch": "You must find a marked camping area, and it’s near the border.",
    "roadLabel": "dirt",
    "road": {
@@ -9722,7 +9721,7 @@
     33
    ],
    "why": "Tall pines and oaks near the Santa Ana River Trail, with showers.",
-   "catch": "Nearly 3 hours, and bears.",
+   "catch": "Bear country.",
    "roadLabel": "paved",
    "road": {
     "source": "web52",
@@ -9811,7 +9810,7 @@
     "Fire rings"
    ],
    "cons": [
-    "Nearly 3 hours, and bears"
+    "Bear country"
    ],
    "office": "San Bernardino National Forest campgrounds",
    "phone": "909-866-8550",
@@ -10062,7 +10061,7 @@
     46,
     41
    ],
-   "why": "The nearest Joshua Tree campground, with water and flush toilets.",
+   "why": "A Joshua Tree campground with water and flush toilets.",
    "catch": "Next to town, with rough and unpaved campground roads.",
    "roadLabel": "unknown",
    "road": {
@@ -10531,7 +10530,7 @@
     32
    ],
    "why": "The coolest summer nights on this list, close to Big Bear.",
-   "catch": "Over 3 hours, and bears.",
+   "catch": "Bear country.",
    "roadLabel": "unknown",
    "road": {
     "source": "web84",
@@ -10619,7 +10618,7 @@
     "Shade"
    ],
    "cons": [
-    "Over 3 hours, and bears"
+    "Bear country"
    ],
    "office": "San Bernardino National Forest campgrounds",
    "phone": "909-866-8550",
@@ -10842,7 +10841,7 @@
     31
    ],
    "why": "By the lake at Big Bear, with showers.",
-   "catch": "Over 3 hours, big and busy.",
+   "catch": "Big and busy.",
    "roadLabel": "paved",
    "road": {
     "source": "web89",
@@ -10931,7 +10930,7 @@
     "Fire rings"
    ],
    "cons": [
-    "Over 3 hours, big and busy"
+    "Big and busy"
    ],
    "office": "Serrano Campground",
    "phone": "909-866-8550",
@@ -11485,7 +11484,7 @@
     38
    ],
    "why": "Joshua trees, shade shelters and water, with no booking.",
-   "catch": "Over 3 hours for a modest park, and dogs cannot go on the trails.",
+   "catch": "A modest park, and dogs cannot go on the trails.",
    "roadLabel": "unknown",
    "road": {
     "source": "web16",
@@ -11572,7 +11571,7 @@
     "Shade"
    ],
    "cons": [
-    "Over 3 hours for a modest park, and dogs cannot go on the trails"
+    "A modest park, and dogs cannot go on the trails"
    ],
    "office": "Saddleback Butte State Park",
    "phone": "661-946-6092",
@@ -12662,7 +12661,7 @@
     42
    ],
    "why": "Camp at a real silver-mining ghost town.",
-   "catch": "Touristy, over 3½ hours, and prices rise for events.",
+   "catch": "Touristy, and prices rise for events.",
    "roadLabel": "unknown",
    "road": "autoRoad2",
    "closure": {
@@ -12716,7 +12715,7 @@
     "Toilets"
    ],
    "cons": [
-    "Touristy, over 3½ hours, and prices rise for events"
+    "Touristy, and prices rise for events"
    ],
    "office": "Calico Ghost Town Campground",
    "phone": "909-387-2757",
@@ -12946,7 +12945,7 @@
     43
    ],
    "why": "Only 18 sites, dark skies and no booking needed.",
-   "catch": "No water, and a long drive with no guaranteed site.",
+   "catch": "No water, and no guaranteed site.",
    "roadLabel": "paved",
    "road": "autoRoad3",
    "closure": {
@@ -13001,7 +13000,7 @@
    ],
    "cons": [
     "No water at camp",
-    "No water, and a long drive with no guaranteed site"
+    "No water, and no guaranteed site"
    ],
    "office": "Joshua Tree National Park",
    "phone": "760-367-5500",
@@ -13082,7 +13081,7 @@
     42
    ],
    "why": "Only 15 sites, with a rock arch nearby. No booking.",
-   "catch": "No water, and a long drive with no guaranteed site.",
+   "catch": "No water, and no guaranteed site.",
    "roadLabel": "paved",
    "road": "autoRoad3",
    "closure": {
@@ -13137,7 +13136,7 @@
    ],
    "cons": [
     "No water at camp",
-    "No water, and a long drive with no guaranteed site"
+    "No water, and no guaranteed site"
    ],
    "office": "Joshua Tree National Park",
    "phone": "760-367-5500",
@@ -13218,7 +13217,7 @@
     39
    ],
    "why": "Huge dry lakes and big night skies.",
-   "catch": "Nearly 4 hours, shared with racers and Marine training.",
+   "catch": "Shared with racers and Marine training.",
    "roadLabel": "dirt",
    "road": {
     "source": "web73",
@@ -13260,7 +13259,7 @@
    "nearby": "Unknown",
    "pros": [],
    "cons": [
-    "Nearly 4 hours, shared with racers and Marine training"
+    "Shared with racers and Marine training"
    ],
    "office": "BLM Barstow Field Office",
    "phone": "760-252-6000",
@@ -13518,7 +13517,7 @@
     41
    ],
    "why": "Striking rock walls and toilets.",
-   "catch": "Nearly 4 hours, no written dog rule, and unclear road access.",
+   "catch": "No written dog rule, and unclear road access.",
    "roadLabel": "unknown",
    "road": {
     "source": "web88",
@@ -13595,7 +13594,7 @@
     "Shade"
    ],
    "cons": [
-    "Nearly 4 hours, no written dog rule, and unclear road access"
+    "No written dog rule, and unclear road access"
    ],
    "office": "BLM Barstow Field Office",
    "phone": "760-252-6000",
@@ -13676,7 +13675,7 @@
     40
    ],
    "why": "Colored badlands for $6 a night.",
-   "catch": "Nearly 4 hours, and BLM pages disagree about water.",
+   "catch": "BLM pages disagree about water.",
    "roadLabel": "unknown",
    "road": {
     "source": "web81",
@@ -13753,7 +13752,7 @@
     "Fire rings"
    ],
    "cons": [
-    "Nearly 4 hours, and BLM pages disagree about water"
+    "BLM pages disagree about water"
    ],
    "office": "BLM Barstow Field Office",
    "phone": "760-252-6000",

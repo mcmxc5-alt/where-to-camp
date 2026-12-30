@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 
 const read = f => readFileSync(new URL("../../" + f, import.meta.url), "utf8");
 const code = read("index.html").match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const app = new Function(code + ";return{DEFAULTS,sortBy,browse,bookingFits,bookText,yearlyOn,addDays,rule,ruleOK,judge,evaluate,whyNone,nextFriday,rainLikely:typeof rainLikely==='function'?rainLikely:undefined}")();
+const app = new Function(code + ";return{DEFAULTS,CARS,personal,sortBy,browse,bookingFits,bookText,yearlyOn,addDays,rule,ruleOK,judge,evaluate,whyNone,nextFriday,rainLikely:typeof rainLikely==='function'?rainLikely:undefined}")();
 const TODAY = "2026-12-28", FRIDAY = "2027-01-01";
 
 // The real rules, as if they were checked today, so these tests don't expire.
@@ -194,4 +194,38 @@ test("sorting puts unknown costs and forecasts last, and ties go to the shorter 
   const x = (id, driveMin, cost, rain, low) => ({ place: { id, driveMin }, cost: cost == null ? { unknown: true } : { min: cost }, w: { mode: rain == null ? "none" : "normal", days: rain == null ? [] : [{}], rain, low, typical: { low: 50 } } });
   const list = [x("a", 90, 40, 10, 30), x("b", 60, null, null), x("c", 30, 40, 0, 45)], ids = k => app.sortBy(list, k).map(v => v.place.id).join("");
   assert.deepEqual(["best", "drive", "cost", "rain", "warm"].map(ids), ["abc", "cba", "cab", "cab", "bca"]);
+});
+
+// The one-time setup
+const drives = new Function(read("drives.js") + ";return DRIVES")();
+const mine = (from, car) => app.personal(places(), drives, { from, car });
+test("every camp has a drive from every city", () => {
+  const n = Object.keys(drives.cities).length - 1;
+  assert.equal(Object.keys(drives.cities)[0], "San Diego");
+  for (const p of places().places) { const t = drives.to[p.id]; assert.equal(t?.length, n, p.id); for (const [min, mi] of t) assert.ok(min >= 10 && min < 420 && mi > 2 && mi / (min / 60) < 66, `${p.id} ${min} ${mi}`); }
+});
+test("San Diego with a Crosstrek is exactly what the app showed before the setup", () => {
+  const { car, from, start, ...rest } = mine("San Diego", "awd"); assert.deepEqual(rest, places());
+  assert.deepEqual(app.personal(places(), drives, {}), mine("San Diego", "awd"));
+});
+test("another city changes the drives and the gas, and no rules", () => {
+  const a = places(), b = mine("Los Angeles", "awd"), i = Object.keys(drives.cities).indexOf("Los Angeles") - 1;
+  b.places.forEach((p, k) => { assert.deepEqual([p.driveMin, p.miles], drives.to[p.id][i]); const { driveMin, miles, ...x } = p, { driveMin: _, miles: __, ...y } = a.places[k]; assert.deepEqual(x, y); });
+  assert.deepEqual(b.sharedRules, a.sharedRules);
+});
+test("a camp with no worked-out drive still gets a slow guess", () => {
+  const d = places(); d.places[0].id = "brand-new"; const p = app.personal(d, drives, { from: "Pasadena", car: "car" }).places[0];
+  assert.ok(p.driveMin > 60 && p.driveMin % 5 === 0 && p.miles > 40);
+});
+test("no vehicle ever makes a road look better than it does for the Crosstrek", () => {
+  const rank = { fits: 0, wait: 0, check: 1, out: 2 }, run = car => { const d = mine("San Diego", car), r = app.evaluate(d, forecast(d), settings({ road: "moderate" }), TODAY), m = {}; for (const k in r) for (const x of r[k]) m[x.place.id] = [k, x]; return m; };
+  const awd = run("awd"), car = run("car"), four = run("4x4");
+  for (const id in awd) {
+    assert.ok(rank[car[id][0]] >= rank[awd[id][0]], "car " + id); assert.ok(rank[four[id][0]] >= rank[awd[id][0]], "4x4 " + id);
+    const l = car[id][1].place.roadLabel;
+    if (l !== "paved" && car[id][0] !== "out") assert.ok(car[id][1].check.some(c => c.kind === "Road"), "a regular car calls first: " + id);
+  }
+});
+test("the questions to ask name the person's own vehicle", () => {
+  for (const car of ["car", "4x4"]) { const d = mine("Irvine", car); assert.ok(!/Crosstrek/.test(JSON.stringify(d).match(/"ask":"[^"]*"/g).join()), car); assert.ok(JSON.stringify(d).includes(app.CARS[car].it), car); assert.equal(d.gas.mpg, app.CARS[car].mpg); }
 });

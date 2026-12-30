@@ -246,7 +246,7 @@ if (typeof document !== "undefined") (() => {
   const WORDS = { comfort: "Comfort", limit: "Limit, or lower limit", extreme: "Survival, or extreme", unsure: "Not sure", propane: "Propane bottle", canister: "Small gas canister", liquid: "Liquid fuel", wood: "Wood", other: "Other", small: "Small", medium: "Medium", large: "Large" };
   const caps = t => t[0].toUpperCase() + t.slice(1), CATEGORY = c => c === "tools/vehicle" ? "Tools and vehicle" : caps(c);
   const items = n => n === 1 ? "1 item" : n + " items";
-  let data = Gear.empty(), locked = false, problem = "", query = "", message = "", undo = null, draft = null, picked = false, incoming = null, keepScroll = 0;
+  let data = Gear.empty(), locked = false, problem = "", query = "", message = "", undo = null, draft = null, picked = false, incoming = null;
 
   // Some browsers refuse storage outright, so each use has to be able to fail on its own
   const disk = { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
@@ -268,7 +268,7 @@ if (typeof document !== "undefined") (() => {
     const had = Trips.find(lists, camp, S.start), last = lists.trips[lists.trips.length - 1], fresh = Trips.start({ camp, start: S.start, nights: S.nights });
     return { ...(had || { ...fresh, people: last ? last.people : 1, type: last ? last.type : "car" }), nights: S.nights, dog: S.dog, fire: S.fire };
   }
-  function view(camp) {
+  function lookUp(camp) {
     if (!loaded) loadAll();
     trip = current(camp);
     const list = Backpack.plan(Trips.build({ weather, rule, ruleOK, snowNear, addDays, yearlyBan }, { data: DATA, fc: FC, today: TODAY }, trip), data.gear, data.settings), v = Trips.view(list, trip, data.gear);
@@ -296,8 +296,9 @@ if (typeof document !== "undefined") (() => {
   const told = () => say ? `<p class="note" role="status">${esc(say)}</p>` : "";
   const empty = () => data.gear.length ? "" : `<div class="panel"><p>${esc("Check off what you own once. After that, this list picks from your gear and shows what's missing.")}</p><button class="line" data-bp="quick">Check off my gear</button></div>`;
   globalThis.Pack = {
+    home: homeHTML, open() { query = ""; message = ""; undo = null; problem = ""; loadAll(); },
     // How much is left, for the plan's headings
-    counts(camp) { const n = view(camp); return { bring: n.bring.length, packed: n.bring.filter(r => r.done).length, buy: [...n.buy, ...n.look].filter(r => !r.got && !r.done).length }; },
+    counts(camp) { const n = lookUp(camp); return { bring: n.bring.length, packed: n.bring.filter(r => r.done).length, buy: [...n.buy, ...n.look].filter(r => !r.got && !r.done).length }; },
     notes: () => now.list.notes,
     bring() {
       const { list, v } = now, w = v.weight, who = `${plural(trip.people, "person", "people")}, ${trip.dog ? "with a dog" : "no dog"}, by ${trip.type}`;
@@ -349,9 +350,11 @@ if (typeof document !== "undefined") (() => {
     return Gear.grouped(found).map(g => `<h3>${CATEGORY(g.category)}</h3><ul class="bp-list">${g.items.map(i => `<li><button data-bp="edit" data-id="${esc(i.id)}"><b>${esc(i.name)}</b>${about(i) ? `<span>${esc(about(i))}</span>` : ""}${i.condition === "repair" ? '<span class="bp-fix">Needs repair</span>' : ""}</button></li>`).join("")}</ul>`).join("");
   }
   const day = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  function home(focus) {
+  // The Gear tab. index.html puts this on the page and redraws it through render().
+  function homeHTML(extra) {
+    if (!loaded) loadAll();
     const n = data.gear.length, last = data.backup && data.backup.at;
-    show(head("My Gear", n ? items(n) + (!last ? ", not backed up" : Gear.needsBackup(data) ? ", changed since backup" : "") : "", '<button class="close" data-close>Close</button>') + body(`${problem ? `<p class="bp-problem" role="alert">${esc(problem)}</p>` : ""}${status()}
+    return `<p>${n ? items(n) + (!last ? ", not backed up" : Gear.needsBackup(data) ? ", changed since backup" : "") : ""}</p>${extra}${problem ? `<p class="bp-problem" role="alert">${esc(problem)}</p>` : ""}${status()}
       <div class="bp-two"><button class="m" data-bp="add">Add an item</button><button data-bp="quick">Quick checklist</button></div>
       ${n ? `<label class="bp-f">Search<input type="search" id="bp-q" value="${esc(query)}" autocomplete="off" enterkeyhint="search"></label>` : ""}
       <div id="bp-list">${listHTML()}</div>
@@ -359,13 +362,10 @@ if (typeof document !== "undefined") (() => {
       <p><b>${!n ? "" : !last ? "Not backed up yet." : Gear.needsBackup(data) ? `Changed since your backup on ${day(last)}.` : `Backed up on ${day(last)}.`}</b></p>
       <div class="bp-two">${n ? `<button class="${Gear.needsBackup(data) ? "m" : ""}" data-bp="export">Save a backup</button>` : ""}<label class="bp-file">Bring in a backup<input type="file" id="bp-file" accept=".json,.txt,application/json,text/plain"></label></div>
       <details><summary>Use copy and paste instead</summary>${n ? '<button data-bp="copy">Copy my backup</button>' : ""}<label class="bp-f">Paste a backup here<textarea id="bp-paste" rows="3"></textarea></label><button data-bp="paste">Read it</button></details>
-      ${Gear.previous(disk) ? '<button class="bp-link" data-bp="previous">Put back the gear I had before the last import</button>' : ""}</section>`), focus);
-    message = "";
+      ${Gear.previous(disk) ? '<button class="bp-link" data-bp="previous">Put back the gear I had before the last import</button>' : ""}</section>`;
   }
-  // Opened from a trip plan, the gear screens go straight back to it
-  let direct = false;
-  const leave = () => { if (direct) { message = ""; shut($("#sheet")); } else goHome(); };
-  const goHome = focus => { direct = false; const y = keepScroll; home(focus); if (!focus) $("#sheet").scrollTop = message ? 0 : y; };
+  // The other gear screens are full-screen pages on top. Closing one shows what was underneath: the Gear tab or the trip plan.
+  const leave = () => { if (view !== "gear") message = ""; if ($("#sheet").open) shut($("#sheet")); else render(); };
 
   /* Adding and editing */
   const select = (id, value, options, blank) => `<select id="${id}">${blank == null ? "" : `<option value="">${blank}</option>`}${options.map(([v, t]) => `<option value="${esc(v)}" ${String(value) === String(v) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
@@ -440,7 +440,7 @@ if (typeof document !== "undefined") (() => {
 
   /* Backup */
   const backup = () => Gear.backupText(data, Date.now());
-  const backedUp = () => { if (commit(Gear.markBackedUp(data, Date.now()))) message = "Backup saved. Keep it somewhere other than this phone, such as iCloud Drive."; undo = null; goHome(); };
+  const backedUp = () => { if (commit(Gear.markBackedUp(data, Date.now()))) message = "Backup saved. Keep it somewhere other than this phone, such as iCloud Drive."; undo = null; leave(); };
   async function exportFile() {
     const d = new Date(), name = `good-dirt-gear-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, text = backup();
     for (const [ext, type] of [["json", "application/json"], ["txt", "text/plain"]]) {
@@ -450,23 +450,22 @@ if (typeof document !== "undefined") (() => {
         catch (e) { if (e.name === "AbortError") return; break; } // closed without saving
       }
     }
-    if ($("#embedded")) { message = "This preview can't save files. Use copy and paste below instead."; undo = null; return goHome(); }
+    if ($("#embedded")) { message = "This preview can't save files. Use copy and paste below instead."; undo = null; return leave(); }
     const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     a.href = url; a.download = name + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); backedUp();
   }
   async function copy(b) { try { await navigator.clipboard.writeText(backup()); b.textContent = "Copied. Paste it into Notes to keep it."; } catch { $("#bp-paste").value = backup(); $("#bp-paste").select(); b.textContent = "Copy the text below"; } }
   function review(text) {
     const r = Gear.readBackup(text); undo = null;
-    if (r.problem) { message = r.problem; return goHome(); }
+    if (r.problem) { message = r.problem; return leave(); }
     incoming = r.data; const m = Gear.merge(data, r.data), n = r.data.gear.length;
     if (!data.gear.length) { undo = null; return bring(r.data, `${items(n)} brought in.`); }
     show(head("Bring in a backup", `${items(n)}${r.savedAt ? ", saved " + day(r.savedAt) : ""}`, '<button class="close" data-bp="home">Cancel</button>') + body(`<ul class="bp-names">${r.data.gear.slice(0, 12).map(i => `<li>${esc(i.name)}</li>`).join("")}${n > 12 ? `<li>and ${n - 12} more</li>` : ""}</ul>
       <div class="bp-pick"><button class="m" data-bp="merge">Add to my gear<small>${m.added ? `Adds ${items(m.added)}.` : "You already have all of it."} Keeps everything you have now.</small></button><button data-bp="replace">Replace my gear<small>Swaps your ${items(data.gear.length)} for these ${n}. You can put your old gear back afterward.</small></button></div>`));
   }
-  function bring(next, done) { message = !locked && Gear.replaceAll(disk, next) ? done : locked ? problem : "This phone wouldn't save that, so nothing was changed."; incoming = null; undo = null; const keep = problem; refresh(); problem = locked ? keep : ""; goHome(); }
+  function bring(next, done) { message = !locked && Gear.replaceAll(disk, next) ? done : locked ? problem : "This phone wouldn't save that, so nothing was changed."; incoming = null; undo = null; const keep = problem; refresh(); problem = locked ? keep : ""; leave(); }
 
   const act = {
-    open() { query = ""; message = ""; undo = null; problem = ""; keepScroll = 0; direct = false; loadAll(); home(); },
     packed(b) { change(b, r => ({ done: r.done ? 0 : r.qty })); }, got(b) { change(b, r => r.got || r.done ? { got: false, done: 0 } : { got: true }); },
     row(b) { openRow = openRow === b.dataset.key ? "" : b.dataset.key; render(); },
     fewer(b) { change(b, r => ({ qty: Math.max(1, r.qty - 1) })); }, moreof(b) { change(b, r => ({ qty: r.qty + 1 })); },
@@ -475,19 +474,19 @@ if (typeof document !== "undefined") (() => {
     people(b) { saveList({ ...trip, people: Math.min(20, Math.max(1, trip.people + +b.dataset.value)) }); render(); },
     set(b) { saveList({ ...trip, [b.dataset.key]: b.dataset.value }); render(); },
     addown(b) { addOwn(b.dataset.where); },
-    home() { leave(); }, cancel() { draft = null; leave(); }, quick() { direct = !$("#sheet").open; keepScroll = 0; quick(); },
-    add() { keepScroll = $("#sheet").scrollTop; undo = null; start(); },
-    edit(b) { const i = data.gear.find(x => x.id === b.dataset.id); if (i) { direct = !$("#sheet").open; keepScroll = $("#sheet").scrollTop; undo = null; start(i); } },
+    home() { leave(); }, cancel() { draft = null; leave(); }, quick() { message = ""; undo = null; quick(); },
+    add() { message = ""; undo = null; start(); },
+    edit(b) { const i = data.gear.find(x => x.id === b.dataset.id); if (i) { message = ""; undo = null; start(i); } },
     save() { submit(false); }, "save-more"() { submit(true); },
-    delete() { const r = Gear.remove(data, draft.id); if (commit(r.data)) { undo = r.undo; message = `${r.undo.item.name} deleted.`; } draft = null; goHome(); },
-    undo() { const u = undo; undo = null; if (u && commit(Gear.putBack(data, u))) message = `${u.item.name} is back.`; goHome(); },
+    delete() { const r = Gear.remove(data, draft.id); if (commit(r.data)) { undo = r.undo; message = `${r.undo.item.name} deleted.`; } draft = null; leave(); },
+    undo() { const u = undo; undo = null; if (u && commit(Gear.putBack(data, u))) message = `${u.item.name} is back.`; leave(); },
     less() { draft.qty = Math.max(1, draft.qty - 1); $("#bp-qty").textContent = draft.qty; }, morex() { draft.qty = Math.min(99, draft.qty + 1); $("#bp-qty").textContent = draft.qty; },
     ready(b) { draft.condition = "ready"; press(b); }, repair(b) { draft.condition = "repair"; press(b); },
     "always-no"(b) { draft.always = false; press(b); }, "always-yes"(b) { draft.always = true; press(b); },
     tick, export: exportFile, copy, paste() { review($("#bp-paste").value); },
     merge() { const m = Gear.merge(data, incoming); bring(m.data, `${items(m.added)} added.${m.skipped ? ` ${items(m.skipped)} you already had.` : ""}`); },
     replace() { bring(incoming, `Replaced with ${items(incoming.gear.length)}.`); },
-    previous() { const ok = !locked && Gear.restorePrevious(disk); refresh(); message = ok ? "Your earlier gear is back." : "This phone wouldn't save that, so nothing was changed."; undo = null; goHome(); },
+    previous() { const ok = !locked && Gear.restorePrevious(disk); refresh(); message = ok ? "Your earlier gear is back." : "This phone wouldn't save that, so nothing was changed."; undo = null; leave(); },
   };
   const press = b => b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
   document.addEventListener("click", e => { const b = e.target.closest("[data-bp]"); if (b && act[b.dataset.bp]) act[b.dataset.bp](b); });
