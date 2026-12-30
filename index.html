@@ -79,7 +79,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 /* The map. Dark pins work, orange ones need a call, pale ones are ruled out. */
 .two-way{margin-top:14px}#map .nm{fill:var(--i);paint-order:stroke;stroke:#e3e6d0;stroke-width:3.5px;stroke-linejoin:round}#map{position:relative;height:min(50vh,430px);margin-top:14px;border-radius:var(--r);overflow:hidden;background:#a9c6bd;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#map.near{touch-action:none}#map svg{display:block;width:100%;height:100%}
 #map .z{position:absolute;right:10px;bottom:10px;display:grid;gap:8px}#map .z button{width:48px;height:48px;border:2px solid var(--i);border-radius:var(--r);background:var(--card);text-align:center;font-size:25px;line-height:1;font-weight:700}#map .z button:disabled{opacity:.45;cursor:default}
-.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:16px}.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;border-radius:50%;border:2px solid var(--i);background:var(--i);vertical-align:-2px}.key .k-call::before{background:var(--ac)}.key .k-out::before{background:var(--page);border-color:#7d8f78}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:16px}.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;border-radius:50%;border:2px solid var(--i);background:var(--i);vertical-align:-2px}.key .k-call::before{background:var(--ac)}.key .k-dirt::before{width:20px;height:0;border:0;border-top:2px dashed #9a6236;border-radius:0;background:none;vertical-align:5px}.key .k-out::before{background:var(--page);border-color:#7d8f78}
 .where .plan{margin-top:20px}.sum dd a{display:inline-block;padding:12px 8px;margin:-12px 0}
 /* The trip plan */
 .where h1{margin-top:4px}.where h1+p{margin-top:8px}.where h3{font-size:19px;margin:20px 0 4px}.where h3 small{font-size:16px;font-weight:400}
@@ -470,7 +470,7 @@ function facts(v){
     const chk=x&&x.check.find(c=>c.kind.toLowerCase()===({closure:"closure",road:"road",dog:"dogs",fire:"fire"})[key]);
     // Rain can make a confirmed road uncertain for these dates
     const ok=h.ok&&!hit&&!(key==="road"&&chk);
-    out.push({k,title,ok,answer:hit?hit.text:ok||!h.ok?h.text:"Not confirmed for these dates. "+chk.why,more:(r.yearly||[]).filter(y=>y.source).map(y=>DATA.sources[y.source]),meaning:[...years.map(y=>y.text),r.meaning!==h.text?r.meaning:"",!o.ok&&o.why!==r.meaning?o.why:""].filter(Boolean).join(" "),ask:!ok?((chk&&chk.ask)||r.ask):"",phone:r.phone||p.phone,quote:r.hideQuote?null:r.quote,fresh:r.result==="changed"?r.newQuote:null,src:src.name,url:src.url,written:r.written,checked:r.lastCheck})};
+    out.push({k,title,ok,answer:hit?hit.text:ok||!h.ok?h.text:"Not confirmed for these dates. "+chk.why,more:(r.yearly||[]).filter(y=>y.source).map(y=>DATA.sources[y.source]),meaning:[...years.map(y=>y.text),r.meaning!==h.text?r.meaning:"",!o.ok&&o.why!==r.meaning?o.why:""].filter(Boolean).join(" "),ask:!ok?((chk&&chk.ask)||r.ask):"",phone:r.phone||p.phone,quote:r.hideQuote&&ok?null:r.quote,fresh:r.result==="changed"?r.newQuote:null,src:src.name,url:src.url,written:r.written,checked:r.lastCheck})};
   put("open","closure","Closures");put("road","road","Road",p.roadLabel==="unknown"?"":ROAD_NAMES[p.roadLabel]);put("dog","dog","Dogs");
   const bk=R("booking"),bt=bookText(bk,x&&S,DATA,TODAY),bs=DATA.sources[bk.source];
   out.push({k:"booking",title:"Reservations",ok:bt.ok,answer:bt.text+(x&&bk.state==="season"?" on these dates":""),meaning:[bk.state==="season"?bk.short+".":"",bk.meaning].filter(Boolean).join(" "),ask:bt.ok?"":bk.ask,quote:bk.quote,fresh:bk.result==="changed"?bk.newQuote:null,src:bs.name,url:bs.url,book:bk.book,written:bk.written,checked:bk.lastCheck});
@@ -483,7 +483,7 @@ function facts(v){
   return out;
 }
 const dated=f=>`${f.written?"Written "+nice(f.written,true):"The page has no date"}. Checked ${nice(f.checked,true)}.`;
-const proofHTML=f=>`<div class="proof">${f.meaning?`<p>${esc(f.meaning)}</p>`:""}${f.ask?`<p><b>Ask:</b> ${esc(f.ask)}</p>`:""}${f.quote?`<blockquote>“${esc(f.quote)}”</blockquote>`:""}${f.fresh?`<p><b>New wording, not approved yet:</b> “${esc(f.fresh)}”</p>`:""}<p class="src"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.src)}</a><br>${(f.more||[]).map(m=>`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a><br>`).join("")}${dated(f)}</p></div>`;
+const proofHTML=f=>`<div class="proof">${f.meaning?`<p>${esc(f.meaning)}</p>`:""}${f.ask?`<p><b>Ask:</b> ${esc(f.ask)}</p>`:""}${f.quote?`${f.ok?"":"<p>The official wording:</p>"}<blockquote>“${esc(f.quote)}”</blockquote>`:f.ok?"":"<p>No official wording found.</p>"}${f.fresh?`<p><b>New wording, not approved yet:</b> “${esc(f.fresh)}”</p>`:""}<p class="src"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.src)}</a><br>${(f.more||[]).map(m=>`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a><br>`).join("")}${dated(f)}</p></div>`;
 const asks=v=>{const m=new Map();v.x.check.forEach(c=>{const k=c.ask;if(!m.has(k))m.set(k,c)});return[...m.values()]};
 const callBtn=v=>`<a class="callbtn" href="${telHref(v.p.phone)}">Call ${esc(v.p.phone)}<small>${esc(v.p.office)}</small></a>`;
 const gps=p=>p.lat.toFixed(5)+", "+p.lon.toFixed(5);
@@ -658,7 +658,7 @@ const outRow=v=>`<li><button data-place="${v.id}"><b>${esc(v.short)}</b>${esc(v.
 function mapHTML(r){
   const on=pins.map(id=>r.all.find(v=>v.id===id)).filter(Boolean),ok=on.filter(v=>v.st!=="out"),no=on.filter(v=>v.st==="out"),soft=r.list.some(v=>v.st==="wait");
   return`<div id="map" role="img" aria-label="Map of the places. The list has the same places."></div>
-  <p class="key"><span class="k-ok">${soft?"Works so far":"Works"}</span><span class="k-call">Call first</span><span class="k-out">Ruled out</span></p>
+  <p class="key"><span class="k-ok">${soft?"Works so far":"Works"}</span><span class="k-call">Call first</span><span class="k-out">Ruled out</span><span class="k-dirt">Unpaved road</span></p>
   ${on.length?`${ok.length?`<ul class="places">${ok.map(row).join("")}</ul>`:""}${no.length?`<div class="out"><ul>${no.map(outRow).join("")}</ul></div>`:""}`:'<p class="lead">Tap a pin to see the place.</p>'}`}
 const row=v=>`<li><button class="place" data-place="${v.id}"><span class="row"><h2>${esc(v.short)}</h2><span class="cost">${v.cost}</span></span><p>${hours(v.p.driveMin)} drive</p><p>${wx(v)}</p><p class="small">${esc(v.x.catches[0]||v.p.why)}</p>${v.st==="call"?`<p class="call">Call first: ${callWhy(v.x)}</p>`:v.mode==="partial"?'<p class="small">The forecast covers only part of this trip.</p>':""}</button></li>`;
 function noneHTML(r){
@@ -679,7 +679,7 @@ function drawResults(){
   ${L.length?`<div class="seg two-way" role="group" aria-label="Show as"><button data-show="list" aria-pressed="${!onMap}">List</button><button data-show="map" aria-pressed="${onMap}">Map</button></div>`:""}
   ${L.length&&onMap?mapHTML(r):`${L.length>1?sortHTML():""}${L.length?`<ul class="places">${(all?L:L.slice(0,3)).map(row).join("")}</ul>${L.length>3?`<button class="link" data-a="more" aria-expanded="${all}">${all?how==="best"?"Show the best 3 only":"Show the first 3 only":`Show ${L.length-3} more`}</button>`:""}`:noneHTML(r)}
   ${r.out.length?`<div class="out"><button class="link" data-a="out" aria-expanded="${outOpen}">${outOpen?`Hide the ${r.out.length} ruled out`:`${r.out.length} ruled out, see why`}</button>${outOpen?`<ul>${r.out.map(outRow).join("")}</ul>`:""}</div>`:""}`}
-  <div class="fine"><p>${FIRELINE()}</p><p>Prices are gas and camping for the whole trip. ${CREDIT()}</p><p>${FRESH()} <span id="offline" role="status">${esc(offlineText)}</span></p></div>`);
+  <div class="fine"><p>${FIRELINE()}</p><p>Prices are gas and camping for the whole trip. ${CREDIT()}</p>${onMap?'<p>The map can\'t show whether an unpaved road is open, private or passable. Roads © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, by way of Overture Maps.</p>':""}<p>${FRESH()} <span id="offline" role="status">${esc(offlineText)}</span></p></div>`);
   showSort();
   if($("#map"))CampMap.draw($("#map"),r.all.map(v=>({id:v.id,lat:v.p.lat,lon:v.p.lon,st:v.st,on:pins.includes(v.id)})),ids=>{pins=ids;render();($("#app .key+ul>li")||$("#app .key+*")).scrollIntoView({block:"nearest",behavior:still()?"auto":"smooth"})});
 }

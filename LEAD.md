@@ -73,7 +73,8 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - Closed with no reopening date: ruled out for trips in the next 14 days, "Call first" for later ones.
 - "See all places": no dates, no weather, its own four filters that start open and aren't saved. "Plan a trip here" asks for a date and goes straight to that plan.
 - "Sort by" on both lists, asked for by the owner. Storage key `sort`. Unknown costs and forecasts always go last, and "Call first" labels stay whatever the order.
-- `map.js` draws the map on the phone from Natural Earth data (public domain). Nothing is sent to a map company, and it's part of the matched offline set. Tapping where pins overlap shows every place under the finger.
+- `map.js` draws the map on the phone. Roads, unpaved ones included, come from OpenStreetMap through Overture Maps, and the credit under the map is required. `make-map.py` in `.github/scripts` rebuilds the data after camps are added. Nothing is sent to a map company, and it's part of the matched offline set. Tapping where pins overlap shows every place under the finger.
+- When a rule shows "Ask", its official wording is always shown word for word under Rules, or "No official wording found" (asked for by the owner).
 - The weekly check may not touch `booking` or `yearly`. Its instructions don't mention them yet: changing them needs the owner's OK.
 
 ## Open questions
