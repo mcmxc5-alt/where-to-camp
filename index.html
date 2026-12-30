@@ -69,7 +69,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .fbtn{border:2px solid var(--i);border-radius:var(--r);min-height:48px;padding:0 14px;font-weight:700;flex:none}
 .lead{margin-top:8px}
 .places{list-style:none;padding:0;margin:14px 0 0}.places li{border-top:2px solid var(--i)}.places li:last-child{border-bottom:2px solid var(--i)}
-.place{display:block;width:100%;padding:14px 0 15px}.place .row{align-items:baseline}.place h2{font-size:23px}.place .cost{font-size:20px;font-weight:700;white-space:nowrap}.place p{margin-top:3px}
+.place{display:block;width:100%;padding:14px 0 15px}.place .row{align-items:baseline}.place h2{font-size:23px}.place .cost{flex:none;font-size:20px;font-weight:700;white-space:nowrap}.place p{margin-top:3px}
 .call{font-weight:700;display:flex;gap:8px;line-height:1.3}.call::before{content:"";flex:none;width:12px;height:12px;margin-top:.35em;border-radius:50%;background:var(--ac);border:2px solid var(--i)}
 .panel{background:var(--card);border-radius:var(--r);padding:18px;margin-top:16px}.panel h2{font-size:22px}.panel p{margin:6px 0 16px}.panel p:first-child{margin-top:0}.panel .small{margin:8px 0 14px}.panel>:last-child{margin-bottom:0}
 .out{margin-top:8px}.out li{border-top:1.5px solid var(--rule)}.out ul{list-style:none;padding:0}.out li button{display:block;width:100%;padding:10px 0;min-height:48px}.out b{display:block}
@@ -699,7 +699,7 @@ const rulesHTML=F=>`<div class="rules">${F.map(f=>`<details data-rule="${f.k}"><
 const bookLink=u=>u?` <a href="${esc(u)}" target="_blank" rel="noopener">Book</a>`:"";
 const aboutHTML=(p,c=p.camper)=>`${siteHTML(p)}<h3>Good</h3>${list("yes",p.pros)}<h3>Not so good</h3>${list("not",p.cons)}${p.seasons?`<p>${esc(p.seasons)}</p>`:""}
   ${c?`<h3>Campers say <small>(not official)</small></h3>${list("",c.items)}<p>${c.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("<br>")}</p>`:p.cell!=="Unknown"?`<h3>Cell signal</h3><p>${esc(p.cell)}</p>`:""}${p.nearby&&p.nearby!=="Unknown"?`<h3>Nearby</h3><p>${esc(p.nearby)}</p>`:""}`;
-const thereHTML=p=>`<p>${esc(p.how)}${p.elevationFt?", "+p.elevationFt.toLocaleString()+" feet up":""}. ${esc(p.driveNote||"")}</p><div class="two"><a class="line" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a><button class="line" data-copy="${gps(p)}">Copy location</button></div><p class="small">${gps(p)}. Approximate, not an exact site.</p>`;
+const thereHTML=p=>`<p>${esc(p.how)}${p.elevationFt?", "+Math.abs(p.elevationFt).toLocaleString()+(p.elevationFt<0?" feet below sea level":" feet up"):""}. ${esc(p.driveNote||"")}</p><div class="two"><a class="line" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a><button class="line" data-copy="${gps(p)}">Copy location</button></div><p class="small">${gps(p)}. Approximate, not an exact site.</p>`;
 function drawInfo(){
   const p=place(pick),F=facts({p}),b=F.find(f=>f.k==="booking"),s=shutNow(p);
   put($("#app"),`<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><p>${esc(p.why)}</p>${s?`<div class="state no"><b>${esc(s)}</b></div>`:""}

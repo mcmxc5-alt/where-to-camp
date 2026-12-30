@@ -77,6 +77,10 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - When a rule shows "Ask", its official wording is always shown word for word under Rules, or "No official wording found" (asked for by the owner).
 - The weekly check may not touch `booking` or `yearly`. Its instructions don't mention them yet: changing them needs the owner's OK.
 
+- The other 71 researched places are in `places.json` on this branch, for the private preview only. The owner has not approved them for the live site. Two passes read the official pages (through a page reader, so quotes match between two copies, not against the raw page). Where the passes disagreed, the stricter answer was kept.
+- Joshua Tree closures and campfires are all "Ask", because its live alerts can't be read automatically. A booking page listing no closure doesn't confirm a Forest Service camp is open.
+- Rules that repeat across three or more places are shared rules named `auto...`, so one update covers them all.
+
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
 - Arroyo Salado: is the road from S-22 to the camp okay? Needs a call to the park, 760-767-4205.
