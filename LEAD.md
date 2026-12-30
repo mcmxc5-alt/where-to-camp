@@ -85,7 +85,7 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - `away` is the shortest drive, saved with the other filters. It always stays below the longest drive.
 - Map: names are placed once per zoom for the whole map and the finished drawing is moved while a finger is down, so names never jump.
 
-## Stage 4: the one-time setup and the Gear tab (private preview, NOT live)
+## Stage 4: the one-time setup and the Gear tab (live 2026-12-30, approved by the owner)
 - First opening asks three questions, one per screen: starting city, vehicle, dog. Storage key `setup` = `{from, car, dog}`. Until all three are answered nothing else is saved, so leaving midway asks again. A phone that already has saved choices is given San Diego and the Crosstrek without being asked.
 - `personal(raw, drives, setup)` returns the list of places with that person's drives, gas mileage and vehicle. The rules are never touched. Tests check that San Diego with a Crosstrek equals places.json exactly.
 - `drives.js` holds minutes and miles from 10 more cities, worked out ahead from OpenStreetMap roads by `make-drives.py`, so it works offline. Speeds were fitted to the San Diego drives: on camps left out of the fit, the typical error is 2 to 3%, and the worst were about 40 minutes off (Superstition Mountain, Sawtooth Canyon). Extra time a camp's last stretch takes is added in full, and times round up to 5 minutes. Shown as "About". A new camp needs the script run again; until then it gets a slow guess and a test fails.
