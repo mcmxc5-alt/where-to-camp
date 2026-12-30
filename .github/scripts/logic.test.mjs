@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 
 const read = f => readFileSync(new URL("../../" + f, import.meta.url), "utf8");
 const code = read("index.html").match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const app = new Function(code + ";return{DEFAULTS,browse,bookingFits,bookText,yearlyOn,addDays,rule,ruleOK,judge,evaluate,whyNone,nextFriday,rainLikely:typeof rainLikely==='function'?rainLikely:undefined}")();
+const app = new Function(code + ";return{DEFAULTS,sortBy,browse,bookingFits,bookText,yearlyOn,addDays,rule,ruleOK,judge,evaluate,whyNone,nextFriday,rainLikely:typeof rainLikely==='function'?rainLikely:undefined}")();
 const TODAY = "2026-12-28", FRIDAY = "2027-01-01";
 
 // The real rules, as if they were checked today, so these tests don't expire.
@@ -174,4 +174,11 @@ test("in the full list, nothing unconfirmed ever counts as a yes", () => {
   const data = places();
   for (const r of [...Object.values(data.sharedRules), ...data.places.flatMap(p => [p.dog, p.fire, p.fee, p.booking])]) if (typeof r === "object") r.confirms = false;
   for (const x of app.browse(data, { fee: "free", book: "walkup", dog: true, fire: true }, TODAY)) if (!x.no.length) assert.equal(x.ask.length, 4, x.place.id);
+});
+
+// Sorting
+test("sorting puts unknown costs and forecasts last, and ties go to the shorter drive", () => {
+  const x = (id, driveMin, cost, rain, low) => ({ place: { id, driveMin }, cost: cost == null ? { unknown: true } : { min: cost }, w: { mode: rain == null ? "none" : "normal", days: rain == null ? [] : [{}], rain, low, typical: { low: 50 } } });
+  const list = [x("a", 90, 40, 10, 30), x("b", 60, null, null), x("c", 30, 40, 0, 45)], ids = k => app.sortBy(list, k).map(v => v.place.id).join("");
+  assert.deepEqual(["best", "drive", "cost", "rain", "warm"].map(ids), ["abc", "cba", "cab", "cab", "bca"]);
 });

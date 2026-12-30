@@ -72,6 +72,7 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - `yearly` on a closure or fire rule: `{state, from: "MM-DD", to: "MM-DD", text}`. `banned` for fires, `closed` or `part` (some sites only) for closures. It counts even when the rest of the rule isn't confirmed, because it only makes the app more careful.
 - Closed with no reopening date: ruled out for trips in the next 14 days, "Call first" for later ones.
 - "See all places": no dates, no weather, its own four filters that start open and aren't saved. "Plan a trip here" asks for a date and goes straight to that plan.
+- "Sort by" on both lists, asked for by the owner. Storage key `sort`. Unknown costs and forecasts always go last, and "Call first" labels stay whatever the order.
 - `map.js` draws the map on the phone from Natural Earth data (public domain). Nothing is sent to a map company, and it's part of the matched offline set. Tapping where pins overlap shows every place under the finger.
 - The weekly check may not touch `booking` or `yearly`. Its instructions don't mention them yet: changing them needs the owner's OK.
 
