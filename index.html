@@ -14,7 +14,7 @@
 <style>/* Sagebrush. page: background. card: panels. ac: the main button and lit camps. i: text and lines. al: something needs attention. dark: confirmed by nothing, used by Backpack too. */
 :root{--page:#d3dcc6;--i:#1d2f26;--o:#f7f8ee;--card:#f9faf1;--cardi:#1d2f26;--dark:#1d2b24;--di:#f3f5e8;--ac:#ec8752;--aci:#1f130c;--al:#f0cf5a;--ali:#1d2b24;--soft:#3b5144;--rule:#a4b399;
 --bg:var(--page);--ink:var(--i);--tray:var(--card);--trayink:var(--i);--accent:var(--ac);--icbg:var(--page);--focus:var(--i);--r:12px;
---head:calc(50px + env(safe-area-inset-top));--foot:max(12px,env(safe-area-inset-bottom))}
+--head:calc(50px + env(safe-area-inset-top));--foot:max(12px,env(safe-area-inset-bottom));--nav:max(4px,calc(env(safe-area-inset-bottom) - 10px))}
 *{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:light}
 /* The page itself never moves. One box inside it scrolls, so a drag can't slide the header or the button at the bottom. */
@@ -34,10 +34,11 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 #top{position:fixed;z-index:9;top:0;left:0;right:0;background-color:var(--page);padding-top:env(safe-area-inset-top);touch-action:pinch-zoom}
 #top>div{max-width:430px;height:50px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
 #top button{min-height:48px;padding-right:16px;display:flex;align-items:center;gap:6px;font-size:19px}#top svg{width:12px;height:20px}
-#scroll{scroll-padding:90px 0 20px;position:fixed;inset:var(--head) 0 0;overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none}#scroll::-webkit-scrollbar{display:none}
-body.has-bar #scroll{bottom:calc(66px + var(--foot))}
-#app{max-width:430px;margin:0 auto;padding:6px 20px calc(28px + env(safe-area-inset-bottom))}
-#bar{position:fixed;z-index:8;left:0;right:0;bottom:0;background:var(--page);padding:10px 20px var(--foot);touch-action:pinch-zoom}#bar>*{max-width:390px;margin:0 auto}
+#scroll{scroll-padding:12px 0 20px;position:fixed;inset:var(--head) 0 calc(57px + var(--nav));overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none}#scroll::-webkit-scrollbar{display:none}
+body.has-bar #scroll{bottom:calc(120px + var(--nav))}
+#app{max-width:430px;margin:0 auto;padding:6px 20px 28px}
+#bar{position:fixed;z-index:8;left:0;right:0;bottom:0;background:var(--page);padding:0 20px var(--nav);touch-action:pinch-zoom}#bar>*{max-width:390px;margin:0 auto}#bar .go{margin:7px auto 0}
+#bar nav{display:grid;grid-template-columns:repeat(3,1fr);height:56px;padding-top:4px;border-top:1.5px solid var(--rule)}#bar .go+nav{border-top:0}#bar nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:1.2;font-weight:700;color:var(--soft)}#bar nav svg{width:24px;height:24px}#bar nav [aria-current]{color:var(--i)}#bar nav [aria-current] svg{background:var(--i);color:var(--o);box-shadow:0 0 0 3px var(--i),-9px 0 0 3px var(--i),9px 0 0 3px var(--i);border-radius:3px}#bar nav button:disabled{opacity:.45;cursor:default}
 h1{font-size:33px}
 .small{font-size:16px;color:var(--soft)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -49,11 +50,12 @@ h1{font-size:33px}
 .q{margin-top:26px}.q h2{font-size:20px}
 .dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .opt{border:2px solid var(--i);border-radius:var(--r);padding:10px 14px;min-height:66px}.opt b{display:block;line-height:1.2}.opt[aria-pressed=true]{background:var(--i);color:var(--o)}
-/* One calendar that scrolls through the months. The half row at the bottom shows there's more. */
+/* One calendar with no break between months. The line above names the month on show, and the half row at the bottom shows there's more. */
 .cal{background:var(--card);border-radius:var(--r);margin-top:10px;overflow:hidden}.wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:14px;color:var(--soft);padding:8px 10px 4px;border-bottom:1.5px solid var(--rule)}
-#days{height:206px;overflow:hidden auto;overscroll-behavior:contain;padding:0 10px;scrollbar-width:none}#days::-webkit-scrollbar{display:none}#days h3{position:sticky;top:0;z-index:1;background:var(--card);font-size:17px;line-height:32px;padding-left:4px}
+#mon{font-size:17px;font-weight:700;padding:10px 14px 0}
+#days{height:198px;overflow:hidden auto;overscroll-behavior:contain;padding:0 10px;scrollbar-width:none}#days::-webkit-scrollbar{display:none}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
-.grid button{height:44px;text-align:center}.grid button:disabled{opacity:.35;cursor:default}
+.grid button{height:44px;text-align:center}.grid small{display:block;font-size:13px;font-weight:700;line-height:1;margin-bottom:-1px}.grid button:disabled{opacity:.35;cursor:default}
 .grid .in{background:#eec6a6}.grid .first{background:var(--i);color:var(--o);border-radius:10px 0 0 10px;font-weight:700;opacity:1}.grid .last{border-radius:0 10px 10px 0}
 .step{display:flex;align-items:center}.step button{width:48px;height:48px;border:2px solid var(--i);border-radius:var(--r);text-align:center;font-size:25px;line-height:1;flex:none;font-weight:700}.step button:disabled{opacity:.3;cursor:default}.step output{width:54px;text-align:center;font-size:22px;font-weight:700}
 .big{font-size:20px;font-weight:700;white-space:nowrap}
@@ -63,7 +65,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ac);border:3px solid var(--i)}
 .mine{margin-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px}.want{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
 /* Where to go */
-.tripbar{position:sticky;z-index:5;top:0;background:var(--page);padding-bottom:10px;margin-bottom:12px}
+.tripbar{padding-bottom:10px;margin-bottom:12px}
 .tripbar button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:var(--i);color:var(--o);border-radius:var(--r);padding:10px 16px;min-height:62px;line-height:1.25;--focus:var(--ac)}.tripbar b{display:block;font-size:20px}.tripbar u{flex:none;font-weight:700;text-underline-offset:4px}
 .headrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .fbtn{border:2px solid var(--i);border-radius:var(--r);min-height:48px;padding:0 14px;font-weight:700;flex:none}
@@ -77,8 +79,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .fine{margin-top:26px;font-size:16px;color:var(--soft)}.fine p{margin-top:8px}
 .sort{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}.sort select{-webkit-appearance:none;appearance:none;min-height:48px;padding:0 24px 0 12px;border:0;border-radius:0;font-weight:700;text-align:right;text-align-last:right;background:linear-gradient(45deg,transparent 50%,var(--i) 50%) right 7px center/7px 7px no-repeat,linear-gradient(-45deg,transparent 50%,var(--i) 50%) right 0 center/7px 7px no-repeat}.sort+.places{margin-top:4px}
 /* The map. Dark pins work, orange ones need a call, pale ones are ruled out. */
-.two-way{margin-top:14px}#map .nm{fill:var(--i);paint-order:stroke;stroke:#e3e6d0;stroke-width:3.5px;stroke-linejoin:round}#map{position:relative;height:min(50vh,430px);margin-top:14px;border-radius:var(--r);overflow:hidden;background:#a9c6bd;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#map.near{touch-action:none}#map svg{display:block;width:100%;height:100%}
-#map .z{position:absolute;right:10px;bottom:10px;display:grid;gap:8px}#map .z button{width:48px;height:48px;border:2px solid var(--i);border-radius:var(--r);background:var(--card);text-align:center;font-size:25px;line-height:1;font-weight:700}#map .z button:disabled{opacity:.45;cursor:default}
+.two-way{margin-top:14px}#map .nm{fill:var(--i);paint-order:stroke;stroke:#e3e6d0;stroke-width:3.5px;stroke-linejoin:round}#map{position:relative;height:min(50vh,430px);margin-top:14px;border-radius:var(--r);overflow:hidden;background:#a9c6bd;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#map.near{touch-action:none}#map svg{position:absolute;transform-origin:0 0;will-change:transform}
+#map .z{position:absolute;right:10px;bottom:10px;display:grid;gap:8px}#map .z button{width:48px;height:48px;border:2px solid var(--i);border-radius:var(--r);background:var(--card);text-align:center;font-size:25px;line-height:1;font-weight:700}#map .z button:disabled{color:#a3ae9c;border-color:#a3ae9c;cursor:default}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:16px}.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;border-radius:50%;border:2px solid var(--i);background:var(--i);vertical-align:-2px}.key .k-call::before{background:var(--ac)}.key .k-dirt::before{width:20px;height:0;border:0;border-top:2px dashed #9a6236;border-radius:0;background:none;vertical-align:5px}.key .k-out::before{background:var(--page);border-color:#7d8f78}
 .where .plan{margin-top:20px}.sum dd a{display:inline-block;padding:12px 8px;margin:-12px 0}
 /* The trip plan */
@@ -136,7 +138,7 @@ dialog[open]{animation:up .26s cubic-bezier(.2,.8,.3,1)}dialog[open]::backdrop{a
 <body>
 <header id="top"><div><span>Good Dirt</span></div></header>
 <div id="scroll"><main id="app"></main></div>
-<div id="bar" hidden></div>
+<div id="bar"></div>
 <dialog id="filters" aria-label="Filters"></dialog>
 <dialog id="sheet"></dialog>
 
@@ -170,7 +172,7 @@ const memo=f=>{const m=new Map();return(...a)=>{const k=a.join();if(!m.has(k)){i
 const addDays=memo((s,n)=>iso(new Date(toDate(s).getTime()+n*DAY)));
 const daysBetween=memo((a,b)=>Math.round((toDate(b)-toDate(a))/DAY));
 const nice=(s,y)=>toDate(s).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC",...(y?{year:"numeric"}:{})});
-const DEFAULTS={nights:2,drive:240,low:20,high:100,gust:45,rain:80,fee:"both",book:"any",road:"moderate",dog:true,fire:false};
+const DEFAULTS={nights:2,drive:240,low:20,high:100,gust:45,rain:80,away:0,fee:"both",book:"any",road:"moderate",dog:true,fire:false};
 const ROADS={paved:0,dirt:1,moderate:2,"4wd":3};
 const ROAD_NAMES={paved:"Paved",dirt:"Dirt",moderate:"Moderate high-clearance","4wd":"4WD needed",rough:"Too rough",unknown:"Not described"};
 const RAIN_INCHES=0.5;
@@ -289,6 +291,7 @@ function judge(place,data,fc,s,today){
   else if(shut)out.push({lever:"closed",text:"closed"+(cl.to?" until "+nice(cl.to,true):"")});
   if(place.roadLabel==="rough")out.push({lever:"rough",text:"road is too rough for the Crosstrek"});
   if(place.driveMin>s.drive)out.push({lever:"drive",need:place.driveMin,text:hours(place.driveMin)+" drive, your limit is "+hours(s.drive)});
+  if(place.driveMin<(s.away||0))out.push({lever:"away",text:hours(place.driveMin)+" drive, you asked for at least "+hours(s.away)});
   if(place.roadLabel in ROADS&&ROADS[place.roadLabel]>ROADS[s.road]&&!(place.roadLabel==="4wd"&&s.road==="moderate"))out.push({lever:"road",need:place.roadLabel,text:ROAD_NAMES[place.roadLabel].toLowerCase()+" road, your limit is "+ROAD_NAMES[s.road].toLowerCase()});
   if(w.days.length){
     if(w.low<s.low)out.push({lever:"low",need:w.low,text:"low of "+w.low+"°F, your limit is "+s.low+"°F"});
@@ -360,7 +363,7 @@ function sortBy(list,key,num=SORTS[key]){
   const n=x=>num(x)??Infinity;
   return[...list].sort((a,b)=>{const p=n(a),q=n(b);return p===q?a.place.driveMin-b.place.driveMin:p<q?-1:1});
 }
-// Every place, with no dates and no weather. Only the four choices here can leave one out, and "ask" lists what isn't confirmed.
+// Every place, with no dates and no weather. Only the five choices here can leave one out, and "ask" lists what isn't confirmed.
 function browse(data,s,today){
   return data.places.map(place=>{
     const r=k=>rule(data,place[k]),ok=k=>ruleOK(k,r(k),data,today).ok,no=[],ask=[],fee=r("fee"),book=bookingFits(r("booking"),s.book,null,data,today);
@@ -368,6 +371,7 @@ function browse(data,s,today){
     if(s.fire){if(!ok("fire"))ask.push("campfires");else if(r("fire").state==="banned")no.push("fire")}
     if(s.fee==="free"){if(fee&&fee.min>0)no.push("fee");else if(!ok("fee")||fee.min==null)ask.push("the fee")}
     if(s.fee==="paid"){if(fee&&fee.max===0)no.push("fee");else if(!ok("fee")||fee.min==null)ask.push("the fee")}
+    if(place.driveMin<(s.away||0))no.push("away");
     if(book==="no")no.push("book");else if(book==="ask")ask.push("reservations");
     return{place,no,ask};
   }).sort((a,b)=>a.place.driveMin-b.place.driveMin);
@@ -386,7 +390,7 @@ function whyNone(res,s){
   const T={coming:"have rain or snow forecast in the week before you arrive, which could damage their unpaved roads",past:"had rain or snow in the past week, which could have damaged their unpaved roads",snow:"have recent or forecast snow, which could close their roads or require chains",nosnow:"are in the mountains, and snow on the road isn't known yet",norain:"have unpaved roads, and recent rain isn't known",
    later:"are closed now, with no reopening date",reservations:"don't have confirmed reservation rules",
    road:"have a road that isn't confirmed",closure:"aren't confirmed as open",dogs:"don't have a confirmed dog rule",fire:"don't have a confirmed fire status, and you want a campfire",fee:"don't have a confirmed fee",
-   "out-rain":"are over your "+s.rain+"% rain limit","out-gust":"are over your "+s.gust+" mph wind limit","out-low":"are colder than your "+s.low+"°F limit","out-high":"are hotter than your "+s.high+"°F limit","out-drive":"are past your "+hours(s.drive)+" drive limit",
+   "out-rain":"are over your "+s.rain+"% rain limit","out-gust":"are over your "+s.gust+" mph wind limit","out-low":"are colder than your "+s.low+"°F limit","out-high":"are hotter than your "+s.high+"°F limit","out-drive":"are past your "+hours(s.drive)+" drive limit","out-away":"are closer than the "+hours(s.away||0)+" you asked for",
    "out-road":"have a rougher road than your limit","out-fee":"don't match your free or paid choice","out-dog":"don't allow dogs at camp","out-fire":"have campfires banned","out-closed":"are closed","out-book":"don't match your reservation choice","out-rough":"have a road that's too rough"};
   const ks=Object.keys(n).sort((a,b)=>n[b]-n[a]);
   const one=(t)=>t.replace(/^are /,"is ").replace(/^aren't /,"isn't ").replace(/^have /,"has ").replace(/^don't /,"doesn't ").replace("their unpaved roads","its unpaved road").replace("their roads","its road").replace("unpaved roads","an unpaved road");
@@ -421,8 +425,8 @@ let DATA,FC=store.get("forecast"),failed=false,loading=true,TODAY=localToday(),o
 const KEYS=Object.keys(DEFAULTS),FKEYS=KEYS.filter(k=>k!=="nights"&&k!=="drive");
 const S={...DEFAULTS,...store.get("usual"),start:null,permitDate:store.get("permitDate")};
 let view="trip",pick=null,all=false,outOpen=false,undo=null,listY=0,onMap=false,pins=[],want=null;
-// "See all places" has its own four choices, so it always starts with every place and never changes the trip's filters
-const ANY={fee:"both",book:"any",dog:false,fire:false},B={...ANY},chosen=()=>view==="all"?B:S;
+// "See all places" has its own five choices, so it always starts with every place and never changes the trip's filters
+const ANY={away:0,fee:"both",book:"any",dog:false,fire:false},B={...ANY},chosen=()=>view==="all"?B:S;
 const save=()=>{store.set("usual",Object.fromEntries(KEYS.map(k=>[k,S[k]])));store.set("trip",{version:1,start:S.start,view,pick,at:Date.now()})};
 const tripOver=()=>S.start&&addDays(S.start,S.nights)<TODAY;
 function restore(){
@@ -610,7 +614,7 @@ function hills(w){
   const fade=(id,cs,at)=>`<linearGradient id="${id}" x1="0" x2="1">${cs.map((c,i)=>`<stop offset="${at[i]}" stop-color="${c}"/>`).join("")}</linearGradient>`;
   const range=(m,k)=>m<COAST?0:Math.min(1,(m-COAST)/40)*k;
   const lim=X(S.drive),spots=[],R=DATA.places.length>40?3.2:5.5;
-  [...DATA.places].sort((a,b)=>a.driveMin-b.driveMin).forEach(p=>{const x=X(p.driveMin);let y=top(p.driveMin)-R*2;while(spots.some(s=>Math.hypot(s.x-x,s.y-y)<R*2.3))y-=1;spots.push({x,y,on:p.driveMin<=S.drive})});
+  [...DATA.places].sort((a,b)=>a.driveMin-b.driveMin).forEach(p=>{const x=X(p.driveMin);let y=top(p.driveMin)-R*2;while(spots.some(s=>Math.hypot(s.x-x,s.y-y)<R*2.3))y-=1;spots.push({x,y,on:p.driveMin<=S.drive&&p.driveMin>=S.away})});
   return`<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true"><defs>${fade("h0",P.sky,[0,.2,.5,1])}${fade("h1",P.hill[0],[.1,.25,.5,1])}${fade("h2",P.hill[1],[.1,.25,.5,1])}${fade("h3",P.land,[.1,.2,.42,.55,1])}${fade("h4",P.land.map(c=>mix(c,P.dark,.38)),[.1,.2,.42,.55,1])}</defs>
   <rect width="${w}" height="${H}" fill="url(#h0)"/><path d="${path(m=>H-range(m,58+12*Math.sin(m/17)+5*Math.sin(m/6)))}" fill="url(#h1)"/><path d="${path(m=>H-range(m,42+9*Math.sin(m/13+2)+4*Math.sin(m/5)))}" fill="url(#h2)"/>
   <path d="${path(m=>m>60?H+4:H-17-Math.sin(m/4)*.8)}" fill="${P.sea[0]}"/><path d="${path(m=>m>60?H+4:H-9-Math.sin(m/4+2)*.8)}" fill="${P.sea[1]}"/>
@@ -619,26 +623,29 @@ function hills(w){
   ${spots.map(s=>`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${R}" fill="${s.on?"#ec8752":"#f9faf1"}" stroke="#1d2f26" stroke-width="${R>4?2:1.2}"/>`).join("")}</svg>`}
 const mix=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),p=h(a),q=h(b);return"#"+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,"0")).join("")};
 const monthName=m=>toDate(m+"-01").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"});
-const addMonth=(m,n)=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1+n,1)).toISOString().slice(0,7);
-const calMonth=memo(m=>{const first=m+"-01";return{name:monthName(m),lead:toDate(first).getUTCDay(),days:Array.from({length:daysBetween(first,addMonth(m,1)+"-01")},(_,i)=>addDays(first,i)).map(d=>({d,n:+d.slice(8),say:nice(d)}))}});
+const calWeeks=memo(from=>{const sun=addDays(from,-toDate(from).getUTCDay());return Array.from({length:57*7},(_,i)=>{const d=addDays(sun,i),n=+d.slice(8);return{d,n,say:nice(d),mon:n===1?toDate(d).toLocaleDateString("en-US",{month:"short",timeZone:"UTC"}):""}})});
+const calFrom=()=>S.start&&S.start<TODAY?S.start:TODAY;
+let calRow=0; // the week at the top of the calendar
+const calName=()=>monthName(calWeeks(calFrom())[Math.min(56,calRow)*7+3].d.slice(0,7)); // most of that week's days are in this month
 function calendar(){
-  const end=S.start&&addDays(S.start,S.nights),from=S.start&&S.start<TODAY?S.start:TODAY,m0=from.slice(0,7);let h="";
-  for(let k=0;k<13;k++){const m=addMonth(m0,k),{name,lead,days}=calMonth(m),skip=k?0:Math.floor((lead+ +from.slice(8)-1)/7)*7; // weeks already over aren't shown
-    h+=`<section><h3>${name}</h3><div class="grid">${"<span></span>".repeat(skip?0:lead)}${days.slice(Math.max(0,skip-lead)).map(({d,n,say})=>`<button data-day="${d}" class="${!S.start||d<S.start||d>end?"":d===S.start?"in first":d===end?"in last":"in"}" ${d<TODAY?"disabled":""} aria-pressed="${d===S.start}" aria-label="Arrive ${say}">${n}</button>`).join("")}</div></section>`}
-  return`<div class="cal"><div class="wk" aria-hidden="true">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<span>${d}</span>`).join("")}</div><div id="days">${h}</div></div>`}
-// Bring the trip into view in the calendar, just under its month's name
-function showTrip(smooth){const c=$("#days"),b=c&&S.start&&$(`#days [data-day="${S.start}"]`);if(b)c.scrollTo({top:c.scrollTop+b.getBoundingClientRect().top-c.getBoundingClientRect().top-32,behavior:smooth&&!still()?"smooth":"auto"})}
+  const end=S.start&&addDays(S.start,S.nights);
+  return`<div class="cal"><div id="mon" aria-hidden="true">${calName()}</div><div class="wk" aria-hidden="true">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<span>${d}</span>`).join("")}</div><div id="days"><div class="grid">${calWeeks(calFrom()).map(({d,n,say,mon})=>`<button data-day="${d}" class="${!S.start||d<S.start||d>end?"":d===S.start?"in first":d===end?"in last":"in"}" ${d<TODAY?"disabled":""} aria-pressed="${d===S.start}" aria-label="Arrive ${say}">${mon?`<small>${mon}</small>`:""}${n}</button>`).join("")}</div></div></div>`}
+document.addEventListener("scroll",e=>{if(e.target.id!=="days")return;const k=Math.round(e.target.scrollTop/44);if(k!==calRow){calRow=k;$("#mon").textContent=calName()}},{capture:true,passive:true});
+// Bring the trip's week to the top of the calendar
+function showTrip(smooth){const c=$("#days"),b=c&&S.start&&$(`#days [data-day="${S.start}"]`);if(b)c.scrollTo({top:c.scrollTop+b.getBoundingClientRect().top-c.getBoundingClientRect().top,behavior:smooth&&!still()?"smooth":"auto"})}
+const reach=()=>S.away?`${hours(S.away)} to ${hours(S.drive)} away`:`up to ${hours(S.drive)} away`;
+// The shortest drive always stays below the longest
+const keepAway=()=>{S.away=Math.max(0,Math.min(S.away,Math.ceil(S.drive/30)*30-30))};
 function drawTrip(){
-  const f1=nextFriday(TODAY),f2=addDays(f1,7),sat=[0,6].includes(toDate(TODAY).getUTCDay()),near=DATA.places.filter(p=>p.driveMin<=S.drive).length;
+  const f1=nextFriday(TODAY),f2=addDays(f1,7),sat=[0,6].includes(toDate(TODAY).getUTCDay()),near=DATA.places.filter(p=>p.driveMin<=S.drive&&p.driveMin>=S.away).length;
   const opt=(d,t)=>`<button class="opt" data-day="${d}" data-quick aria-pressed="${S.start===d}"><b>${t}</b>${span(d)}</button>`;
   put($("#app"),`<h1 tabindex="-1">When are you going?</h1>${want?`<p class="want"><span>To <b>${esc(place(want).shortName||place(want).name)}</b></span><button class="link" data-a="anywhere">Any place</button></p>`:""}
   <div class="dates">${opt(f1,sat?"Next weekend":"This weekend")}${opt(f2,sat?"Weekend after":"Next weekend")}</div>${calendar()}
   <section class="q row"><div><h2 id="nl">Nights away</h2><p class="small" id="dates">${S.start?span():""}</p></div><div class="step" role="group" aria-labelledby="nl"><button data-nights="-1" aria-label="One night fewer" ${S.nights<2?"disabled":""}>−</button><output aria-live="polite">${S.nights}</output><button data-nights="1" aria-label="One more night" ${S.nights>6?"disabled":""}>+</button></div></section>
-  <section class="q"><div class="row"><h2><label for="drive">Longest drive</label></h2><output class="big" for="drive">${hours(S.drive)}</output></div><div class="land">${hills(Math.min(390,innerWidth-(innerWidth>350?40:32)))}</div><input type="range" id="drive" min="0" max="240" step="15" value="${S.drive}" aria-valuetext="${hours(S.drive)}"><p class="small">${near} of ${DATA.places.length} places are this close</p></section>
-  <p class="mine"><button class="link" data-a="all">See all places</button><button class="link" data-a="mine">My gear and permit</button></p>`);
+  <section class="q"><div class="row"><h2><label for="drive">Longest drive</label></h2><output class="big" for="drive">${hours(S.drive)}</output></div><div class="land">${hills(Math.min(390,innerWidth-(innerWidth>350?40:32)))}</div><input type="range" id="drive" min="0" max="240" step="15" value="${S.drive}" aria-valuetext="${hours(S.drive)}"><p class="small">${near} of ${DATA.places.length} places are ${S.away?reach():"this close"}</p></section>
+  <p class="mine"><button class="link" data-a="mine">My gear and permit</button></p>`);
   if(!$("#days").shown){$("#days").shown=true;showTrip()}
   if(+$("#drive").value!==S.drive)$("#drive").value=S.drive;
-  put($("#bar"),`<button class="go" data-a="find" ${S.start?"":"disabled"}>${S.start?want?"See the plan":"Find places":"Pick a date first"}</button>`);
 }
 
 /* Screen 2: where to go */
@@ -674,7 +681,7 @@ function lead(L){
 }
 function drawResults(){
   const r=results(),how=sorted(),L=sortBy(r.list.map(v=>({v,...v.x})),how).map(x=>x.v),n=nChanged(),t=lead(L);
-  put($("#app"),`<div class="tripbar"><button data-a="trip"><span><b>${span()}</b>${nightsText()}, up to ${hours(S.drive)} away</span><u>Change</u></button></div>
+  put($("#app"),`<div class="tripbar"><button data-a="trip"><span><b>${span()}</b>${nightsText()}, ${reach()}</span><u>Change</u></button></div>
   ${notices()}<div class="headrow"><h1 tabindex="-1">Where to go</h1><button class="fbtn" data-a="filters">Filters${n?` (${n})`:""}</button></div>${t?`<p class="small lead">${t}</p>`:""}
   ${L.length?`<div class="seg two-way" role="group" aria-label="Show as"><button data-show="list" aria-pressed="${!onMap}">List</button><button data-show="map" aria-pressed="${onMap}">Map</button></div>`:""}
   ${L.length&&onMap?mapHTML(r):`${L.length>1?sortHTML():""}${L.length?`<ul class="places">${(all?L:L.slice(0,3)).map(row).join("")}</ul>${L.length>3?`<button class="link" data-a="more" aria-expanded="${all}">${all?how==="best"?"Show the best 3 only":"Show the first 3 only":`Show ${L.length-3} more`}</button>`:""}`:noneHTML(r)}
@@ -710,14 +717,14 @@ function drawInfo(){
 }
 
 /* The Filters panel */
-const F={low:{t:"Coldest night",min:0,max:60,by:5,u:"°F"},high:{t:"Hottest day",min:50,max:115,by:5,u:"°F"},gust:{t:"Strongest gusts",min:10,max:60,by:5,u:" mph"},rain:{t:"Highest rain chance",min:0,max:100,by:10,u:"%"}};
+const F={away:{t:"Shortest drive",min:0,max:210,by:30},low:{t:"Coldest night",min:0,max:60,by:5,u:"°F"},high:{t:"Hottest day",min:50,max:115,by:5,u:"°F"},gust:{t:"Strongest gusts",min:10,max:60,by:5,u:" mph"},rain:{t:"Highest rain chance",min:0,max:100,by:10,u:"%"}},WEATHER=["low","high","gust","rain"];
 const PICK={book:[["any","Any"],["walkup","Not needed"],["book","Can book"]],fee:[["both","Any"],["free","Free only"],["paid","Paid only"]],road:[["paved","Paved"],["dirt","Dirt"],["moderate","High clearance"]]};
 function drawFilters(){
   const every=view==="all",S=chosen(),r=every?browse(DATA,B,TODAY):results(),n=every?r.filter(x=>!x.no.length).length:r.list.length,cut=k=>{const c=every?r.filter(x=>x.no.includes(k)).length:r.out.filter(v=>v.bad.has(k)).length;return c?`<small>Rules out ${plural(c,"place","places")}</small>`:""};
-  const num=k=>`<div class="f"><span id="f-${k}">${F[k].t}${cut(k)}</span><div class="step" role="group" aria-labelledby="f-${k}"><button data-num="${k}" data-by="-1" aria-label="Lower" ${S[k]<=F[k].min?"disabled":""}>−</button><output aria-live="polite">${S[k]}${F[k].u}</output><button data-num="${k}" data-by="1" aria-label="Higher" ${S[k]>=F[k].max?"disabled":""}>+</button></div></div>`;
+  const num=k=>`<div class="f"><span id="f-${k}">${F[k].t}${cut(k)}</span><div class="step" role="group" aria-labelledby="f-${k}"><button data-num="${k}" data-by="-1" aria-label="Lower" ${S[k]<=F[k].min?"disabled":""}>−</button><output aria-live="polite">${k==="away"?S[k]?hours(S[k]):"Any":S[k]+F[k].u}</output><button data-num="${k}" data-by="1" aria-label="Higher" ${S[k]>=(k==="away"&&!every?Math.min(F[k].max,Math.ceil(S.drive/30)*30-30):F[k].max)?"disabled":""}>+</button></div></div>`;
   const seg=(k,t)=>`<section><h2 id="f-${k}">${t}${cut(k)}</h2><div class="seg" role="group" aria-labelledby="f-${k}">${PICK[k].map(([v,l])=>`<button data-pick="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join("")}</div></section>`;
   const sw=(k,t)=>`<button class="sw" data-sw="${k}" role="switch" aria-checked="${S[k]}"><span>${t}${S[k]?cut(k):""}</span><i></i></button>`;
-  put($("#filters"),`<div class="dh"><h1>Filters</h1>${nChanged()?'<button class="link" data-a="reset">Reset</button>':undo?'<button class="link" data-a="unreset">Undo reset</button>':""}</div><div class="db">${every?"":`<section><h2>Weather</h2>${Object.keys(F).map(num).join("")}</section>`}${seg("fee","Cost")}${seg("book","Reservations")}${every?"":seg("road","Roughest road")}<section><h2>Dog and campfire</h2>${sw("dog",every?"Dogs allowed":"Bringing the dog")}${sw("fire",every?"Campfires allowed":"I want a campfire")}</section></div><div class="df"><button class="go" data-a="done">${n?"Show "+plural(n,"place","places"):"No places match"}</button></div>`);
+  put($("#filters"),`<div class="dh"><h1>Filters</h1>${nChanged()?'<button class="link" data-a="reset">Reset</button>':undo?'<button class="link" data-a="unreset">Undo reset</button>':""}</div><div class="db">${every?"":`<section><h2>Weather</h2>${WEATHER.map(num).join("")}</section>`}<section><h2>Drive</h2>${num("away")}${every?"":`<p class="small">Set the longest drive on the Trip screen. It's ${hours(S.drive)} now.</p>`}</section>${seg("fee","Cost")}${seg("book","Reservations")}${every?"":seg("road","Roughest road")}<section><h2>Dog and campfire</h2>${sw("dog",every?"Dogs allowed":"Bringing the dog")}${sw("fire",every?"Campfires allowed":"I want a campfire")}</section></div><div class="df"><button class="go" data-a="done">${n?"Show "+plural(n,"place","places"):"No places match"}</button></div>`);
 }
 
 /* Screen 3: the trip plan for one place. Each part opens and closes, and its heading says what's left. */
@@ -752,8 +759,15 @@ function drawPlace(){
 // Remember which parts are open. The two lists are drawn only once they're opened.
 document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.part;if(!k||openParts.has(k)===e.target.open)return;e.target.open?openParts.add(k):openParts.delete(k);if(view==="place")render()},true);
 
+// The bar at the bottom of every screen: the trip's dates, the places for that trip, and every place
+const NAV=[["trip","Trip",'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',["trip"]],["results","Places",'<path d="M12 4L3 20h18zM12 11l-4.5 9M12 11l4.5 9"/>',["results","place"]],["all","All places",'<path d="M8.5 6H20M8.5 12H20M8.5 18H20M4 6h.01M4 12h.01M4 18h.01"/>',["all","info"]]];
+function navTo(k){
+  if(k===view)return $("#scroll").scrollTo({top:0,behavior:still()?"auto":"smooth"});
+  goTo(k,DEPTH[view]===2&&NAV.find(n=>n[0]===k)[3].includes(view)?listY:0);
+}
 function render(){
-  document.body.classList.toggle("has-bar",view==="trip");$("#bar").hidden=view!=="trip";
+  document.body.classList.toggle("has-bar",view==="trip");
+  put($("#bar"),`${view==="trip"?`<button class="go" data-a="find" ${S.start?"":"disabled"}>${S.start?want?"See the plan":"Find places":"Pick a date first"}</button>`:""}<nav aria-label="Main">${NAV.map(([k,t,i,on])=>`<button data-nav="${k}" ${on.includes(view)?'aria-current="page"':""} ${k==="results"&&!S.start?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${i}</svg>${t}</button>`).join("")}</nav>`);
   put($("#top"),view==="place"?`<div><button data-a="back">${ARROW(-1,"Places")}</button><span>${span()}</span></div>`:view==="all"||view==="info"?`<div><button data-a="${view==="all"?"trip":"back"}">${ARROW(-1,view==="all"?"Trip":"All places")}</button></div>`:"<div><span>Good Dirt</span></div>");
   ({trip:drawTrip,results:drawResults,place:drawPlace,all:drawAll,info:drawInfo})[view]();
   if($("#filters").open)drawFilters();
@@ -777,7 +791,7 @@ document.addEventListener("click",e=>{
   else if(d.place){listY=$("#scroll").scrollTop;pick=d.place;openParts=new Set(PARTS);goTo("place")}
   else if(d.info){listY=$("#scroll").scrollTop;pick=d.info;goTo("info")}
   else if(d.show){onMap=d.show==="map";pins=[];render()}
-  else if(d.num){const f=F[d.num],v=S[d.num];undo=null;S[d.num]=Math.max(f.min,Math.min(f.max,+d.by>0?Math.floor(v/f.by)*f.by+f.by:Math.ceil(v/f.by)*f.by-f.by));update()}
+  else if(d.num){const f=F[d.num],S=chosen(),v=S[d.num];undo=null;S[d.num]=Math.max(f.min,Math.min(f.max,+d.by>0?Math.floor(v/f.by)*f.by+f.by:Math.ceil(v/f.by)*f.by-f.by));update()}
   else if(d.pick){undo=null;chosen()[d.pick]=d.v;update()}
   else if(d.sw){undo=null;chosen()[d.sw]=!chosen()[d.sw];update()}
   else if("permit" in d)openPermit();
@@ -786,7 +800,7 @@ document.addEventListener("click",e=>{
   else if("copy" in d)copyText(b);
   else if(d.tick)tickJob(d.for,d.tick);
   else if(d.a==="find"){all=outOpen=onMap=false;pins=[];if(want){pick=want;want=null;listY=0;openParts=new Set(PARTS);goTo("place")}else goTo("results")}
-  else if(d.a==="all")goTo("all")
+  else if(d.nav)navTo(d.nav);
   else if(d.a==="plan"){want=pick;goTo("trip")}
   else if(d.a==="anywhere"){want=null;render()}
   else if(d.a==="trip")goTo("trip")
@@ -800,7 +814,7 @@ document.addEventListener("click",e=>{
   else if(d.a==="unreset"){Object.assign(chosen(),undo);undo=null;update()}
   else if(d.a==="mine")openMine();
 });
-document.addEventListener("input",e=>{if(e.target.id!=="drive")return;const i=e.target;if(+i.value<30)i.value=30;S.drive=+i.value;soon(render)});
+document.addEventListener("input",e=>{if(e.target.id!=="drive")return;const i=e.target;if(+i.value<30)i.value=30;S.drive=+i.value;keepAway();soon(render)});
 document.addEventListener("change",e=>{if(e.target.id==="drive")update()});
 $("#sheet").addEventListener("close",()=>{if(DATA)render()}); // gear or the permit may have changed
 addEventListener("resize",()=>{if(DATA&&view==="trip")soon(render)});

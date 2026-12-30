@@ -81,6 +81,10 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - Joshua Tree closures and campfires are all "Ask", because its live alerts can't be read automatically. A booking page listing no closure doesn't confirm a Forest Service camp is open.
 - Rules that repeat across three or more places are shared rules named `auto...`, so one update covers them all.
 
+- Bottom bar on every screen (Trip, Places, All places), asked for by the owner, so the trip is one tap away from anywhere. It replaces the "See all places" link, and the trip card no longer sticks to the top.
+- `away` is the shortest drive, saved with the other filters. It always stays below the longest drive.
+- Map: names are placed once per zoom for the whole map and the finished drawing is moved while a finger is down, so names never jump.
+
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
 - Arroyo Salado: is the road from S-22 to the camp okay? Needs a call to the park, 760-767-4205.

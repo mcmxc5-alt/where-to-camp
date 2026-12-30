@@ -152,6 +152,13 @@ test("a short closure whose reopening isn't confirmed needs a call afterwards", 
   assert.ok(causes(after).includes("Closure"));
 });
 
+test("a shortest drive rules out closer camps and says so", () => {
+  const x = judged("paso-picacho", null, { away: 90 });
+  assert.ok(lever(x).includes("away"));
+  assert.ok(!lever(judged("paso-picacho", null, { away: 60 })).includes("away"));
+  assert.ok(!lever(judged("paso-picacho", null, {})).includes("away"));
+});
+
 // Reservations
 const booking = (id, extra) => { const x = judged(id, forecast(places()), extra); return lever(x).includes("book") ? "no" : causes(x).includes("Reservations") ? "ask" : "yes"; };
 test("asking for no booking keeps first come camps, drops required ones and asks about the rest", () => {

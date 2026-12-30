@@ -68,7 +68,15 @@ def single(gs, eps):
             t = STRtree(keep); near = [keep[i].buffer(eps) for i in t.query(g.buffer(eps))]
             if near: g = g.difference(unary_union(near))
         keep += [x for x in parts(g) if x.length > eps * 3]
-    return keep
+    # Taking away the second side leaves gaps, so each loose end is joined to the nearest line
+    t, joins = STRtree(keep), []
+    for i, l in enumerate(keep):
+        for end in (shapely.Point(l.coords[0]), shapely.Point(l.coords[-1])):
+            near = [keep[j] for j in t.query(end.buffer(eps * 7)) if j != i]
+            if near:
+                n = min(near, key=end.distance)
+                if 0 < n.distance(end) <= eps * 7: joins.append(shapely.LineString([end, n.interpolate(n.project(end))]))
+    return keep + joins
 def km(g):
     x, y = (g.bounds[0] + g.bounds[2]) / 2, (g.bounds[1] + g.bounds[3]) / 2
     return min(math.hypot((x - o) * 92.6, (y - a) * 111) for a, o in CAMPS)
@@ -99,7 +107,7 @@ view = box(-120.2, 31.9, -113.9, 35.7)
 clip = lambda n, ok=lambda q: True: [s for f in earth(n) if ok(f["properties"]) and (s := shape(f["geometry"]).buffer(0) if "Polygon" in f["geometry"]["type"] else shape(f["geometry"])).intersects(view) and (s := s.intersection(view))]
 js = open(f"{ROOT}/map.js").read(); old = json.loads(re.search(r"^const D = (.*);$", js, re.M).group(1))
 data = dict(land=shapes(unary_union(clip("ne_10m_land"))), lake=shapes(unary_union(clip("ne_10m_lakes", lambda q: q.get("name") == "Salton Sea"))), border=lines(clip("ne_10m_admin_0_boundary_lines_land"), .003),
-  big=lines(single(big, .002), .0012, .006), mid=lines(single(mid, .0012), .001, .006), small=lines(single(small, .0008), .0008, .006), dirt=lines(dirt, .0006, .004), minor=lines(minor + tracks, .0006, .004), names=labels, shields=old["shields"], towns=old["towns"])
+  big=lines(single(big, .002), .0012), mid=lines(single(mid, .0012), .001), small=lines(single(small, .0008), .0008, .006), dirt=lines(dirt, .0006, .004), minor=lines(minor + tracks, .0006, .004), names=labels, shields=old["shields"], towns=old["towns"])
 if old.get("u") != U: # towns and shields were placed on a coarser grid once
     f = U / old.get("u", 1000)
     for k in ("shields", "towns"): data[k] = [[t[0], round(t[1] * f), round(t[2] * f), *t[3:]] for t in old[k]]
