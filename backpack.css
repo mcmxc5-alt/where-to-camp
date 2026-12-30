@@ -1,5 +1,7 @@
-/* Backpack's screens. They sit in Good Dirt's pages and reuse its colors, .seg, .step and .tick. */
-.bp .s-body{padding:4px 16px 40px}
+/* Backpack's screens. They sit in Good Dirt's full-screen page and reuse its colors, .seg, .step, .tick and .close. */
+#top .pack{min-height:44px;margin-left:auto;padding:0 4px;font-weight:700;font-size:16.5px;text-decoration:underline;text-underline-offset:4px}
+#top .permit{line-height:1.12;text-wrap:balance}
+@media(max-width:350px){#top>div{gap:4px;padding:0 12px}#top h1{font-size:18px}#top .pack,#top .permit{font-size:15px;padding:0 0 0 4px}}
 .bp h3{font-size:21px;margin:22px 0 4px}.bp p{margin:6px 0}
 .bp .m{background:var(--i);color:var(--o)}
 .bp-two,.bp-do{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
@@ -17,11 +19,3 @@
 .bp-back{margin-top:30px;border-top:3px solid var(--i)}.bp-link{min-height:48px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-align:left}
 .bp-tick{display:flex;align-items:center;gap:6px;width:100%;min-height:50px;border-top:1.5px solid color-mix(in srgb,var(--i) 32%,transparent);font-size:19px}.bp-tick .tick{margin:0;flex:none}
 .bp-names{padding-left:20px}.bp-pick{display:grid;gap:10px;margin:18px 0}.bp-pick button{min-height:64px;padding:10px 14px;border:2px solid var(--i);border-radius:10px;font-weight:700;font-size:20px}.bp-pick small{display:block;font-size:16px;font-weight:500}
-/* A packing list */
-#bp-trip h3 small{font-size:16px;font-weight:600;margin-left:6px}#bp-trip h4{font-size:17px;margin:14px 0 2px}#bp-trip .bp-camp{font-size:25px;margin-top:0}
-.bp-wx{background:var(--card);color:var(--cardi);border-radius:10px;padding:6px 14px;margin:12px 0}
-.bp-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px;padding:10px 0;border-top:1.5px solid color-mix(in srgb,var(--i) 32%,transparent)}.bp-row.left{grid-template-columns:minmax(0,1fr) auto}
-.bp-row b{display:block;font-size:19px;line-height:1.2;padding-top:3px;overflow-wrap:anywhere}.bp-row b i{font-style:normal;margin-left:8px;padding:0 8px;border:2px solid var(--i);border-radius:8px;font-size:16px;white-space:nowrap}
-.bp-row p{margin:2px 0;font-size:16.5px}.bp-row .bp-warn{font-weight:700}.bp-row .bp-math{font-size:15.5px}.bp-row>.bp-link{align-self:start;min-width:44px;min-height:44px;font-size:16px;text-align:right}
-.bp-edit{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 4px}.bp-edit>button,.bp-wide{min-height:48px;padding:0 16px;border:2px solid var(--i);border-radius:10px;font-weight:700;text-align:center}.bp-wide{display:block;width:100%}
-.bp-item{padding:8px 0;border-top:1.5px solid color-mix(in srgb,var(--i) 32%,transparent)}#bp-trip a{display:inline-block;padding:9px 12px 9px 0;font-weight:700}.bp-weight{margin-top:22px!important}

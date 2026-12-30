@@ -23,7 +23,7 @@ const RULES = freeze({
   cold: { layers: 45, freezing: 32, canisterWarn: 32, canisterBackup: 20 }, // °F
   light: { lanternHours: 12 },
   forecast: { earlyColder: 5, usualColder: 15, usualHotter: 10 }, // °F
-  supplies: { wagBags: 1, wagBagsBackup: 1, firewood: 1 }, // per person per day, per person per trip, bundles per night
+  supplies: { wagBags: 1, firewood: 1 },                 // per person per day, bundles per night
 });
 
 /* ---------- Kinds of gear ---------- */
@@ -90,7 +90,7 @@ const people = n => count(n, "person", "people");
 const tidy = n => Math.round(n * 10) / 10;
 const CHECK = "Unknown, check before you go.";
 const stateOf = f => (f && f.state) || "unknown";
-const source = f => f ? Object.fromEntries(["link", "phone", "checked", "detail"].filter(k => f[k]).map(k => [k, f[k]])) : {};
+const source = f => f ? Object.fromEntries(["link", "phone", "checked"].filter(k => f[k]).map(k => [k, f[k]])) : {};
 
 // Hours between sunset and sunrise, from the latitude and date alone, so it needs no signal.
 function darkHours(lat, date) {
@@ -228,15 +228,13 @@ function plan(trip, gear, settings = {}) {
 
   /* Rain, snow and cold */
   const Q = RULES.rain, snow = w.snow > 0, wet = snow || w.rain >= Q.essential || w.wet >= Q.inches, wetUnknown = !wet && (w.rain == null || !w.sure);
-  needIf(wet || wetUnknown || w.rain >= Q.nice, "rainJacket", snow ? "Snow is forecast." : wetUnknown ? "Rain isn't known for the whole trip, so plan for it." : `${w.rain}% chance of rain${w.wet >= Q.inches ? `, up to ${tidy(w.wet)} inches in a day` : ""}.`,
+  needIf(wet || wetUnknown || w.rain >= Q.nice, "rainJacket", snow ? "Snow is forecast." : wetUnknown ? "Rain isn't known for the whole trip, so plan for it." : `${w.rain}% chance of rain${w.wet >= Q.inches ? `, up to ${w.wet} inches in a day` : ""}.`,
     { qty: n, essential: wet || wetUnknown, grade: i => detail(i).waterproof === false ? `${i.name} isn't waterproof.` : "" }, "No rain is likely.");
   needIf(snow || low == null || low <= C.layers, "warmLayer", snow ? "Snow is forecast." : lowText, { qty: n, essential: true }, "The nights aren't cold enough to need it.");
   needIf(snow || low == null || low <= C.freezing, "hatGloves", snow ? "Snow is forecast." : lowText, { qty: n, essential: true }, "No freezing night is expected.");
   if (low != null && low <= C.freezing) note("freeze", `${lowText} Water can freeze, so keep some inside the ${moto ? "tent" : "tent or car"} overnight.`);
-  const snowBefore = !snow && !!trip.snowBefore;
-  needIf((snow || snowBefore) && !moto, "snowChains", `${snow ? "Snow is forecast." : "Snow fell or is forecast in the week before your trip."} Check the chain rules for your road.`, { essential: true }, moto ? "They don't fit a motorcycle." : "No snow is forecast.");
-  if (snowBefore && moto) note("snow", "Snow fell or is forecast in the week before your trip. Roads may not be safe on a motorcycle, so check them first.");
-  else if (snow && moto) note("snow", "Snow is forecast. Roads may not be safe on a motorcycle, so consider another date.");
+  needIf(snow && !moto, "snowChains", "Snow is forecast. Check the chain rules for your road.", { essential: true }, moto ? "They don't fit a motorcycle." : "No snow is forecast.");
+  if (snow && moto) note("snow", "Snow is forecast. Roads may not be safe on a motorcycle, so consider another date.");
   else if (!snow && P.kind === "mountain" && (w.snow == null || !w.sure)) note("snow", "Snow isn't known for the whole trip. Check the road and chain rules before you go.");
 
   /* Water */
@@ -295,10 +293,8 @@ function plan(trip, gear, settings = {}) {
   if (moto) note("road", "The app's road ratings are for a car, so check the road yourself for a motorcycle.");
 
   /* Camp */
-  // A toilet that only campers report isn't counted on, so a few bags come along as a backup.
-  const toilet = stateOf(P.toilet), bags = n * days * RULES.supplies.wagBags, backup = n * RULES.supplies.wagBagsBackup;
-  if (toilet === "unknown" && P.toilet && P.toilet.campers === "yes") supply("wagBags", "Wag bags", backup, "bags", "Campers report a toilet here, but it isn't confirmed. These are a backup.", `${people(n)} × ${count(RULES.supplies.wagBagsBackup, "bag")} for the trip = ${backup}`, P.toilet);
-  else if (toilet !== "yes") supply("wagBags", "Wag bags", bags, "bags", toilet === "no" ? "There's no toilet at camp." : `Toilets: ${CHECK} Planned as if there's none.`, `${people(n)} × ${count(days, "day")} × ${RULES.supplies.wagBags} = ${bags}`, P.toilet);
+  const toilet = stateOf(P.toilet), bags = n * days * RULES.supplies.wagBags;
+  if (toilet !== "yes") supply("wagBags", "Wag bags", bags, "bags", toilet === "no" ? "There's no toilet at camp." : `Toilets: ${CHECK} Planned as if there's none.`, `${people(n)} × ${count(days, "day")} × ${RULES.supplies.wagBags} = ${bags}`, P.toilet);
   comfort("wagBag", "There may be no toilet at camp.", Infinity, toilet !== "yes", "Camp has a toilet.");
   need("trashBags", { why: "To pack out your trash." });
   comfort("chair", "For comfort.", n);

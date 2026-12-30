@@ -125,13 +125,6 @@ Anything beyond this, I'll ask first. If the design with the checklist isn't the
 | Dog bedding | Low of 45°F or less, or where dogs must sleep inside | Same number as warm layers |
 | Dog coat | Nice to have at a low of 32°F or less | Same number as hat and gloves |
 
-### Added in phase 3
-| Rule | Value | Basis |
-|---|---|---|
-| Toilet that only campers report | 1 wag bag per person for the trip | The owner's choice, 2026-12-28 |
-| Snow in the week before the trip | Bring chains and check the road | Good Dirt already asks for a call about the road in this case |
-| Stoves, where campfires are confirmed as allowed | Counted as allowed | My judgment. Anywhere else, stove rules are unknown |
-
 ### Place rules
 - **Campfire:** firewood and fire gear go on the list only if you want a fire and it's confirmed as allowed today. Otherwise it says "Unknown, check before you go", with the official link, phone number and date last checked.
 - **Stove:** if stove rules aren't confirmed, bring the stove plus food that needs no cooking.

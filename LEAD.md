@@ -12,8 +12,6 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 4. Private working preview for the owner to try on an iPhone. **Done. The owner tried it and approved it.**
 5. Launch, with a way to roll back. **Approved by the owner on 2026-12-27. Includes the canvas landscape and the "Before you go" list.**
 
-6. The Blend layout, picked by the owner on 2026-12-28 after a design review of five layouts. **Built on this branch with the packing list (pull request 6) included. Waiting for the owner to try the private preview. Not live.**
-
 ## Who owns what
 | Work | Owner |
 |---|---|
@@ -44,19 +42,19 @@ Turn the live "Where to camp" app into Good Dirt: the approved design, with real
 - The owner picked the Sagebrush colors on 2026-12-27. Colors are variables in the `:root` at the top of `index.html`, plus `const P` for the drawings. Change them there, not with new hex codes in the rules.
 - The owner approved the canvas landscape, the smoother redraws and the reorganized camp screen. "Use the flat drawing" at the bottom of This trip turns the canvas off.
 - New phone storage keys: `todo` (ticked checklist items) and `flatScene` (the landscape switch).
-- Backpack's phone storage keys: `backpack` (gear and settings), `backpackPrevious` (gear before the last import) and `backpackUnreadable` (a copy kept if saved gear can't be read). `backpackTrips` holds packing lists, and `backpackTripsUnreadable` a copy kept if they can't be read. Plan: `docs/backpack-plan.md`.
+- Backpack's phone storage keys: `backpack` (gear and settings), `backpackPrevious` (gear before the last import) and `backpackUnreadable` (a copy kept if saved gear can't be read). Plan: `docs/backpack-plan.md`.
 - iPhone top blur: iOS 26 and later blur the page under the clock unless the top of the page is a fixed, full-width bar in one solid color. `#top` is that bar, so keep it opaque and unfiltered. Don't add the `black-translucent` status bar style. Background: https://github.com/rexdotsh/ios-pwa-top-blur
 
-### The Blend layout (2026-12-28)
-- Three places in the bottom bar. Camps compares camps (Drive, 2 weeks, Compare). My trip is about one planned trip. My stuff is true on every trip (gear, permit, usual limits, about). A new feature goes in one of these three, never as a new button on the first screen.
-- The canvas landscape stays, at the top of Camps, 200 px tall (160 on short phones). `H` sets the height and `V` in `Scene` scales the drawing. My trip shows a still of it.
-- `trip` is the new phone storage key for the planned trip: camp, dates, its own limits and plan B. The search keeps its own dates and limits. `resume` remembers where you were for 30 minutes. After that, a planned trip opens first, and the camps otherwise.
-- Ticks and the packing list move with a trip's dates, unless the new dates already have their own. After the last day the trip says it's over and stops opening first.
-- Pages are drawn by `PAGES`, opened with `push()` and closed with `pop()`. Backpack draws into them through `Host`. Only Backpack's `packed()` numbers are read outside its own pages.
-- `service-worker.js` saves and serves the files as one matched set. A late update waits for the next opening. Any new file must be added to `FILES`.
-- If Open-Meteo refuses the sun and steady wind numbers, the forecast loads without them.
-- "Works" replaced "Fits" on screen. Gone from the old layout: the drive limit's line on the landscape, the skyline over the 2 weeks grid, and the short one-limit panel. The moon moved into Weather.
-- Rollback: revert the merge. The old version reads the same storage keys and ignores `trip` and `resume`.
+## Stage 1: one question per screen (2026-12-29, not live)
+The owner's new direction, replacing every earlier layout. Four stages, each needing the owner's OK before the next: 1 trip screen, results and filters. 2 trip plan with packing and shopping lists. 3 map. 4 one-time setup for friends. Publish nothing without the owner's OK.
+- Flow: **When are you going?** (dates, nights, longest drive), **Where to go** (best three rows, Show more, one Filters panel), then one place. Say "filters", never "levers".
+- Built from the live app. `<script id="logic">` is unchanged, so ranking and safety rules are the same. The canvas landscape, camp signs, 2 weeks grid and limits tray are gone.
+- `hills()` draws the small, still picture. Each camp's dot sits at its drive time and lines up with the slider.
+- Weather filters use minus and plus buttons, because sliders move by accident when a thumb scrolls past them.
+- Filters, nights and drive save themselves under `usual`. New storage key `trip`: arrival day, screen and place. After the trip ends the app asks for dates again. Within 30 minutes it reopens where it was. `flatScene` is no longer used.
+- My Gear and the permit are behind one link at the bottom of the first screen until stage 2.
+- When nothing works, the app offers the nearest dates with a full forecast and nothing to call about. It never offers to relax a safety rule.
+- An earlier layout that was never released (Blend) is in this branch's history at `33d7ad4`: saved plan, packing list, a service worker that updates files as one set. The branch also contains, then undoes, pull request 6. **Squash when merging**, or `main` will think pull request 6 is already in.
 
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
