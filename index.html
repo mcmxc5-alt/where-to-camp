@@ -798,7 +798,7 @@ function drawPlace(){
   ${part("bring","What to bring",n.packed===n.bring&&n.bring?"All packed":`${n.packed} of ${n.bring} packed`,openParts.has("bring")?Pack.bring():"")}
   ${part("buy","What to buy",n.buy?`${n.buy} to get`:"All set",openParts.has("buy")?Pack.buy():"")}
   ${part("forget","Don't forget",left(v)?`${left(v)} left`:"All done",`${v.x.notes.map(t=>`<p class="warn">${esc(t.text)}${t.phone?` <a href="${telHref(t.phone)}">${esc(t.phone)}</a>`:""}</p>`).join("")}${notes.map(t=>`<p class="warn">${esc(t.text)}</p>`).join("")}${fire?`<p class="small">${esc(fire.text)}</p>`:""}${todoHTML(v)}`)}
-  ${part("rules","Rules","",rulesHTML(F))}}
+  ${part("rules","Rules","",rulesHTML(F))}
   ${part("about","About this place","",aboutHTML(p))}
   ${days.length?part("days","Day by day","",days.map(d=>`<p><b>${shortDay(d.date)}</b><br>${d.high}° day, ${d.low}° night, ${d.rain}% rain, gusts to ${d.gust} mph</p>`).join("")):""}</div>
   <div class="fine">${S.dog?"<p>Mild weather doesn't make a parked car safe for a dog.</p>":""}<p>${FRESH()}</p></div></article>`);
