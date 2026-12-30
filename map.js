@@ -69,11 +69,13 @@ function closer() {
   const c = list.find(c => c.on) || [...list].sort((a, b) => far(a) - far(b))[0], [a, b] = at(c.lat, c.lon);
   zoom.x -= a * k + dx - w / 2; zoom.y -= b * k + dy - h / 2; zoomTo(zoom.k * 2);
 }
-// Every pin a finger could mean, nearest first
+// The pin nearest the finger, along with any pins it overlaps
 function tap(x, y) {
   const { k, dx, dy } = frame(), far = c => { const [a, b] = at(c.lat, c.lon); return Math.hypot(a * k + dx - x, b * k + dy - y); };
   const hit = list.map(c => ({ c, d: far(c) })).filter(q => q.d <= 24).sort((a, b) => a.d - b.d);
-  if (hit.length) pick(hit.map(q => q.c.id));
+  if (!hit.length) return;
+  const xy = c => at(c.lat, c.lon).map(v => v * k), [x0, y0] = xy(hit[0].c); // the nearest, and any pin it covers
+  pick(hit.filter(q => { const [a, b] = xy(q.c); return Math.hypot(a - x0, b - y0) < 16; }).map(q => q.c.id));
 }
 function build() {
   const svg = tag("svg", { "aria-hidden": "true" }), g = tag("g", {}, svg), line = (d, stroke, width) => tag("path", { d, fill: "none", stroke, "stroke-width": width, "stroke-linejoin": "round", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }, g);

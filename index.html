@@ -79,7 +79,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .two-way{margin-top:14px}#map .nm{fill:var(--i);paint-order:stroke;stroke:#e3e6d0;stroke-width:3.5px;stroke-linejoin:round}#map{position:relative;height:min(50vh,430px);margin-top:14px;border-radius:var(--r);overflow:hidden;background:#a9c6bd;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#map.near{touch-action:none}#map svg{display:block;width:100%;height:100%}
 #map .z{position:absolute;right:10px;bottom:10px;display:grid;gap:8px}#map .z button{width:48px;height:48px;border:2px solid var(--i);border-radius:var(--r);background:var(--card);text-align:center;font-size:25px;line-height:1;font-weight:700}#map .z button:disabled{opacity:.45;cursor:default}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:16px}.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;border-radius:50%;border:2px solid var(--i);background:var(--i);vertical-align:-2px}.key .k-call::before{background:var(--ac)}.key .k-out::before{background:var(--page);border-color:#7d8f78}
-.where .plan{margin-top:20px}.sum dd a{font-weight:700;display:inline-block;padding:0 6px}
+.where .plan{margin-top:20px}.sum dd a{display:inline-block;padding:12px 8px;margin:-12px 0}
 /* The trip plan */
 .where h1{margin-top:4px}.where h1+p{margin-top:8px}.where h3{font-size:19px;margin:20px 0 4px}.where h3 small{font-size:16px;font-weight:400}
 .state{margin-top:16px;padding:12px 14px;border-radius:var(--r);background:var(--card)}.state.no{background:var(--al);color:var(--ali)}.state b{display:block}.state .callbtn{margin-top:10px}.state ul{margin:6px 0 0;padding-left:20px}
@@ -665,7 +665,7 @@ function drawResults(){
   ${L.length&&onMap?mapHTML(r):`${L.length?`<ul class="places">${(all?L:L.slice(0,3)).map(row).join("")}</ul>${L.length>3?`<button class="link" data-a="more" aria-expanded="${all}">${all?"Show the best 3 only":`Show ${L.length-3} more`}</button>`:""}`:noneHTML(r)}
   ${r.out.length?`<div class="out"><button class="link" data-a="out" aria-expanded="${outOpen}">${outOpen?`Hide the ${r.out.length} ruled out`:`${r.out.length} ruled out, see why`}</button>${outOpen?`<ul>${r.out.map(outRow).join("")}</ul>`:""}</div>`:""}`}
   <div class="fine"><p>${FIRELINE()}</p><p>Prices are gas and camping for the whole trip. ${CREDIT()}</p><p>${FRESH()} <span id="offline" role="status">${esc(offlineText)}</span></p></div>`);
-  if($("#map"))CampMap.draw($("#map"),r.all.map(v=>({id:v.id,lat:v.p.lat,lon:v.p.lon,st:v.st,on:pins.includes(v.id)})),ids=>{pins=ids;render();$("#app .key+*").scrollIntoView({block:"nearest",behavior:still()?"auto":"smooth"})});
+  if($("#map"))CampMap.draw($("#map"),r.all.map(v=>({id:v.id,lat:v.p.lat,lon:v.p.lon,st:v.st,on:pins.includes(v.id)})),ids=>{pins=ids;render();($("#app .key+ul>li")||$("#app .key+*")).scrollIntoView({block:"nearest",behavior:still()?"auto":"smooth"})});
 }
 
 /* Every place, with no dates and no weather */
