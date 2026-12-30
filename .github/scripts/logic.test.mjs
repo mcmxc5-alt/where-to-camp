@@ -146,6 +146,12 @@ test("a camp closed until a set date stays ruled out until then", () => {
   assert.deepEqual(lever(judged("paso-picacho", null, { start: "2027-04-02" }, data)), []);
 });
 
+test("a short closure whose reopening isn't confirmed needs a call afterwards", () => {
+  const data = shut({ to: "2027-03-01", confirms: false }), after = judged("paso-picacho", null, { start: "2027-04-02" }, data);
+  assert.deepEqual(lever(judged("paso-picacho", null, { start: "2027-02-12" }, data)), ["closed"]);
+  assert.ok(causes(after).includes("Closure"));
+});
+
 // Reservations
 const booking = (id, extra) => { const x = judged(id, forecast(places()), extra); return lever(x).includes("book") ? "no" : causes(x).includes("Reservations") ? "ask" : "yes"; };
 test("asking for no booking keeps first come camps, drops required ones and asks about the rest", () => {

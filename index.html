@@ -303,7 +303,7 @@ function judge(place,data,fc,s,today){
   const bk=r("booking"),fits=bookingFits(bk,s.book||"any",s,data,today);
   if(fits==="no")out.push({lever:"book",text:s.book==="walkup"?"needs a reservation, and you chose no booking":"can't be booked, and you chose places you can book"});
   if(fits==="ask")check.push({kind:"Reservations",why:"Whether you need a reservation isn't confirmed.",ask:(bk&&bk.ask)||"Do I need a reservation?",phone});
-  if(!(cl&&cl.state==="closed"))add("Closure","closure",cl,"Is the camp open on my dates?");
+  if(!(cl&&cl.state==="closed"&&cl.confirms))add("Closure","closure",cl,"Is the camp open on my dates?");
   if(place.roadLabel==="4wd")check.push({kind:"Road",why:"This road needs 4WD. The Crosstrek is all-wheel drive without low range.",ask:"Is the road okay for a Subaru Crosstrek?",phone});
   add("Road","road",road,"Is the road okay for a Subaru Crosstrek?");
   if(place.roadLabel!=="paved"&&daysBetween(today,s.start)<=7){

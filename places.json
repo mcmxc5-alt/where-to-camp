@@ -9302,12 +9302,13 @@
    },
    "closure": {
     "source": "web22",
-    "confirms": true,
+    "confirms": false,
     "written": null,
     "lastCheck": "2026-12-30",
     "result": "ok",
     "quote": "all campsite reservations are cancelled from Wednesday, December 30 through Friday, January 1 for safety.",
     "meaning": "Closed to campers for a storm. Campsites are planned to reopen January 2, 2027 if there is no major damage.",
+    "ask": "Did the campground reopen after the storm?",
     "state": "closed",
     "from": "2026-12-30",
     "to": "2027-01-01"
