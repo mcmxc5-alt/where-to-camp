@@ -578,6 +578,7 @@ function todos(v){
   else add("spot","Get a site",`<p>${/reserv/i.test(p.catch)?esc(p.catch):"Check the park's page for booking."}</p>${link(p.alertsUrl,"Park page")}`);
   add("alerts",p.roadUrl?"Check alerts and the road":"Check alerts",`<p>Look the day before you leave.</p>${link(p.alertsUrl,"Alerts")}${p.roadUrl?link(p.roadUrl,"Road report"):""}`);
   add("sky","Check the forecast again",`<p>${v.forecast&&!unsure(v.x.w)?"It can still change before you leave.":"There's no full forecast for this trip yet."}</p>`);
+  const nt=nightAt(p.id,S.start);if(nt)add("leave",`Leave by about ${clock(leaveBy(p,nt))}`,`<p>Sunset is ${clock(nt.sunset)}. That leaves the ${drive(p).toLowerCase()} drive and an hour to set up in daylight.</p>`);
   add("map","Save the way there",`<p>Download the map while you have a signal.</p><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a>`);
   if(p.permit&&p.permit.covered)add("permit","Have your campfire permit",`<p>${esc(permitText())}. It counts for camp stoves too.</p><button data-permit>My permit</button>`);
   return out;
@@ -826,7 +827,7 @@ function siteHTML(p){
   const s=p.site,say={water:["Water","Drinking water","None"],toilet:["Toilets","Yes","None"],fireRing:["Fire rings","Yes","None"]};if(!s)return"";
   return`<dl class="sum">${Object.keys(say).map(k=>{const f=s[k],w=say[k];return`<dt>${w[0]}</dt><dd>${f.state==="yes"?w[1]:f.state==="no"?w[2]:f.campers?"Campers report one, not confirmed":"Unknown, plan for none"}${f.inRain?`<small>${esc(f.inRain)}</small>`:""}</dd>`}).join("")}</dl>`}
 const stateHTML=v=>v.st==="out"?`<div class="state no"><b>Ruled out for this trip</b>${esc(v.why)}</div>`:v.st==="call"?`<div class="state"><b>Call before you go</b><ul>${asks(v).map(a=>`<li>${esc(a.ask)}${a.phone&&a.phone!==v.p.phone?` <a href="${telHref(a.phone)}">${esc(a.phone)}</a>`:""}</li>`).join("")}</ul>${callBtn(v)}</div>`:"";
-const sumHTML=(v,F)=>{const p=v.p,b=F.find(f=>f.k==="booking");return`<dl class="sum"><dt>Drive</dt><dd>${drive(p)}, ${p.miles} miles</dd><dt>Weather</dt><dd>${v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain`:wx(v)}</dd>${v.forecast?`<dt>Wind</dt><dd>Gusts to ${v.gust} mph</dd>`:""}<dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd>${v.x.catches.length?`<dt>The catch</dt><dd class="plain">${v.x.catches.map(esc).join(" ")}</dd>`:""}</dl>
+const sumHTML=(v,F)=>{const p=v.p,b=F.find(f=>f.k==="booking");return`<dl class="sum"><dt>Drive</dt><dd>${drive(p)}, ${p.miles} miles</dd><dt>Weather</dt><dd>${v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain`:wx(v)}</dd>${v.forecast?`<dt>Wind</dt><dd>Gusts to ${v.gust} mph</dd>`:""}<dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd>${nightAt(p.id,S.start)?`<dt>Night sky</dt><dd>${skyTease(p)}<small>Sunset ${clock(nightAt(p.id,S.start).sunset)}, fully dark by ${clock(nightAt(p.id,S.start).dark)}</small></dd>`:""}${v.x.catches.length?`<dt>The catch</dt><dd class="plain">${v.x.catches.map(esc).join(" ")}</dd>`:""}</dl>
   ${v.mode==="partial"?'<p class="small lead">The forecast covers only part of this trip.</p>':v.mode==="early"?'<p class="small lead">The forecast this far ahead is likely to change.</p>':!v.forecast?'<p class="small lead">'+(FC?"It's too early for a forecast, so this":"There's no forecast, so this")+' is typical weather for the month.</p>':""}`};
 const fireHTML=v=>v.x.notes.map(t=>`<p class="warn">${esc(t.text)}${t.phone?` <a href="${telHref(t.phone)}">${esc(t.phone)}</a>`:""}</p>`).join("");
 const daysPart=v=>v.x.w.days.length?part("days","Day by day","",v.x.w.days.map(d=>`<p><b>${shortDay(d.date)}</b><br>${d.high}° day, ${d.low}° night, ${d.rain}% rain, gusts to ${d.gust} mph</p>`).join("")):"";
@@ -842,17 +843,21 @@ const skyHours=n=>{const a=[];for(let t=Math.ceil(n.dark/36e5)*36e5;t<=n.dawn;t+
 // The app's pick: the first whole hour with no moon, or the first dark hour
 const skyPick=(n,H)=>Math.max(0,H.findIndex(t=>t>=(n.from||n.dark)));
 const moonWords=n=>{const m=n.moon,full=n.dawn-n.dark;return n.moonless*36e5>=full-18e5?"Dark all night, with no moon to wash out the stars.":n.moonless>=1?`No moon from ${clock(n.from)} to ${clock(n.to)}. Those are the best hours for stars.`:`The moon is up most of the night, ${Math.round(m.lit*100)}% lit.${m.lit>.5?" Only the brighter stars will show.":""}`};
+// Forecast cloud for the first day of the trip, 0 to 100, or null when there's no forecast for it
+const cloudOn=(id,day)=>{const f=FC&&FC.places&&FC.places[id],i=f&&f.cloud?f.time.indexOf(day):-1,c=i<0?null:f.cloud[i];return c==null?null:Math.round(c)};
+const skyTease=p=>{const n=nightAt(p.id,S.start),c=cloudOn(p.id,S.start);return c!=null&&c>=60?"Cloudy":skyShort(n)};
 const skyShort=n=>n.moonless*36e5>=n.dawn-n.dark-18e5?"No moon":n.moonless>=1?(n.from>n.dark+6e5?"No moon after "+clock(n.from):"No moon until "+clock(n.to)):n.moon.lit>.5?"Bright moon":"Some moon";
 function skyHTML(p){
   const n=nightAt(p.id,S.start);if(!n)return"<p>The sky couldn't be worked out for this date.</p>";
   const H=skyHours(n),i=Math.max(0,Math.min(H.length-1,skyHour??skyPick(n,H))),t=H[i],D=Sky.dome(t,p.lat,p.lon),up=[...(D.moon?["the Moon"]:[]),...D.planets.map(x=>x.name)],m=n.moon,hr=clock(t).replace(":00","");
-  return`<p><b>${moonWords(n)}</b></p>${n.shower?`<p>The ${n.shower} meteor shower peaks around this night. Look up after midnight.</p>`:""}
-  <dl class="sum"><dt>Sunset</dt><dd>${clock(n.sunset)}</dd><dt>Fully dark</dt><dd>${clock(n.dark)} to ${clock(n.dawn)}</dd><dt>Moon</dt><dd>${m.name}, ${Math.round(m.lit*100)}% lit<small>${m.set?"Sets "+clock(m.set):m.rise?"Rises "+clock(m.rise):m.upAtDark?"Up all night":"Down all night"}</small></dd><dt>Sunrise</dt><dd>${n.sunrise?clock(n.sunrise):"Unknown"}</dd></dl>
+  const cl=cloudOn(p.id,S.start);
+  return`<p><b>${cl!=null&&cl>=60?"Clouds are likely to hide the stars. ":""}${moonWords(n)}</b></p>${n.shower?`<p>The ${n.shower} meteor shower peaks around this night. Look up after midnight.</p>`:""}
+  <dl class="sum"><dt>Sunset</dt><dd>${clock(n.sunset)}</dd><dt>Fully dark</dt><dd>${clock(n.dark)} to ${clock(n.dawn)}</dd><dt>Moon</dt><dd>${m.name}, ${Math.round(m.lit*100)}% lit<small>${m.set?"Sets "+clock(m.set):m.rise?"Rises "+clock(m.rise):m.upAtDark?"Up all night":"Down all night"}</small></dd><dt>Clouds</dt><dd>${cl==null?"No forecast yet":cl<25?"Mostly clear":cl<60?"Partly cloudy":"Mostly cloudy"}${cl==null?"":`<small>About ${cl}% cloud cover that day</small>`}</dd><dt>Sunrise</dt><dd>${n.sunrise?clock(n.sunrise):"Unknown"}</dd></dl>
   <canvas id="sky" data-t="${t}" data-lat="${p.lat}" data-lon="${p.lon}" role="img" aria-label="Star chart for ${hr} on ${md(S.start)}. ${up.length?"Up: "+listWords(up)+".":""}"></canvas>
   <div class="row skyat"><span id="skl">Sky at</span><div class="step" role="group" aria-labelledby="skl"><button data-sky="-1" aria-label="An hour earlier" ${i<1?"disabled":""}>−</button><output aria-live="polite">${hr}</output><button data-sky="1" aria-label="An hour later" ${i>=H.length-1?"disabled":""}>+</button></div></div>
   <p>${up.length?`Up at ${hr}: ${listWords(up)}.`:`No moon or bright planets are up at ${hr}.`}</p>
-  <p class="small">Hold the phone overhead, screen down, with N pointing north. This is for ${md(S.start)}, your first night. Clouds and city glow aren't counted, so near a city you'll see fewer stars than this.</p>`}
-const skyPart=p=>{const n=S.start&&nightAt(p.id,S.start);return n?part("sky","Night sky",skyShort(n),openParts().has("sky")?skyHTML(p):""):""};
+  <p class="small">Hold the phone overhead, screen down, with N pointing north. This is for ${md(S.start)}, your first night. City glow isn't counted, so near a city you'll see fewer stars than this.</p>`}
+const skyPart=p=>{const n=S.start&&nightAt(p.id,S.start);return n?part("sky","Night sky",skyTease(p),openParts().has("sky")?skyHTML(p):""):""};
 const paintSky=()=>{const c=$("#sky");if(c)Sky.paint(c,still())};
 /* If the camp is full or closed: real places that suit the same trip and don't need a reservation */
 function backupHTML(p){
@@ -998,10 +1003,11 @@ async function getForecast(){
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),get=m=>fetch(u(m),{signal:c.signal});
     // The sun and steady wind numbers are only for packing. If they're ever refused, the rest of the forecast still loads.
-    let r=await get(",uv_index_max,wind_speed_10m_max");if(r.status===400)r=await get("");clearTimeout(t);
+    // Cloud cover is only for the night sky. It's asked for first and dropped first.
+    let r=await get(",uv_index_max,wind_speed_10m_max,cloud_cover_mean");if(r.status===400)r=await get(",uv_index_max,wind_speed_10m_max");if(r.status===400)r=await get("");clearTimeout(t);
     if(!r.ok)throw Error(r.status);
     let j=await r.json();if(!Array.isArray(j))j=[j];if(j.length!==P.length)throw Error("missing places");
-    const places={};P.forEach((p,i)=>{const d=j[i].daily;places[p.id]={time:d.time,high:d.temperature_2m_max,low:d.temperature_2m_min,gust:d.wind_gusts_10m_max,rain:d.precipitation_probability_max,wet:d.precipitation_sum,snow:d.snowfall_sum,uv:d.uv_index_max||[],wind:d.wind_speed_10m_max||[]}});
+    const places={};P.forEach((p,i)=>{const d=j[i].daily;places[p.id]={time:d.time,high:d.temperature_2m_max,low:d.temperature_2m_min,gust:d.wind_gusts_10m_max,rain:d.precipitation_probability_max,wet:d.precipitation_sum,snow:d.snowfall_sum,uv:d.uv_index_max||[],wind:d.wind_speed_10m_max||[],cloud:d.cloud_cover_mean||[]}});
     FC={savedAt:Date.now(),places};store.set("forecast",FC);failed=false;
   }catch{failed=true}
   loading=false;forget();
