@@ -12,6 +12,7 @@ const SCRIPT = fileURLToPath(new URL("./check-places.mjs", import.meta.url));
 const TODAY = "2026-12-28";
 
 const rule = extra => ({ source: "park", confirms: true, written: null, lastCheck: "2026-12-27", result: "ok", quote: "Words", ...extra });
+const fact = (state = "unknown", extra) => ({ state, source: "park", checked: "2026-12-27", ...(state === "unknown" ? {} : { quote: "Words" }), ...extra });
 const place = (id, extra) => ({
   id, scene: "desert", name: id, area: "Area", type: "Desert", agency: "Agency", how: "How",
   lat: 33, lon: -116, elevationFt: 100, driveMin: 60, miles: 50,
@@ -19,7 +20,8 @@ const place = (id, extra) => ({
   why: "Why", catch: "Catch", roadLabel: "dirt", road: rule({ written: "2026-10-30" }),
   closure: "openRule", fire: rule({ state: "unknown", confirms: false }), fee: rule({ min: 0, max: 0, entry: 0 }), dog: rule({ state: "allowed" }),
   permit: { needed: "unknown" }, seasons: "S", cell: "C", wind: "W", nearby: "N", pros: [], cons: [],
-  office: "Office", phone: "760-555-0100", alertsUrl: "https://example.org/", ...extra,
+  office: "Office", phone: "760-555-0100", alertsUrl: "https://example.org/",
+  site: { style: "primitive", water: fact("no"), toilet: fact("unknown", { campers: "yes" }), fireRing: fact("yes"), shade: fact(), foodStorage: fact() }, ...extra,
 });
 const sample = () => ({
   checkedOn: "2026-12-27",
@@ -55,6 +57,15 @@ for (const [name, change, pattern] of [
   ["same id twice", d => d.places[1].id = "one", /one.*twice/],
   ["no places", d => d.places = [], /places/],
   ["fee minimum above maximum", d => d.places[0].fee.min = 9, /one.*fee/],
+  ["place with nothing about what's at camp", d => delete d.places[0].site, /one site/],
+  ["missing camp fact", d => delete d.places[0].site.water, /one site water/],
+  ["camp fact that isn't yes, no or unknown", d => d.places[0].site.water.state = "maybe", /one site water.*state/],
+  ["camp fact without the words behind it", d => delete d.places[0].site.water.quote, /one site water.*quote/],
+  ["camp fact with a bad source", d => d.places[0].site.toilet.source = "nope", /one site toilet.*nope/],
+  ["camp fact checked in the future", d => d.places[0].site.shade.checked = "2026-12-29", /one site shade.*future/],
+  ["campers' word on a fact that's already official", d => d.places[0].site.water.campers = "yes", /one site water.*campers/],
+  ["misspelled camp fact", d => d.places[0].site.watr = fact(), /one site.*watr/],
+  ["camp style the app doesn't know", d => d.places[0].site.style = "fancy", /one site.*style/],
   ["impossible date", d => d.checkedOn = "2026-02-30", /checkedOn/],
   ["future check date", d => d.checkedOn = "2026-12-29", /checkedOn.*future/],
   ["future written date", d => d.places[0].road.written = "2027-10-30", /road.*written.*future/],
@@ -92,6 +103,7 @@ test("weekly: checkedAt anywhere else fails", () => has(weekly(nothing, d => d.c
 test("weekly: another new top-level key fails", () => has(weekly(nothing, d => d.extra = 1), /top-level/));
 
 for (const [name, before, after, pattern] of [
+  ["what's at camp", nothing, d => d.places[0].site.water = fact("yes"), /one site/],
   ["closed to open", d => d.places[0].closure = closed(), d => d.places[0].closure = rule({ state: "open" }), /one.*closure/],
   ["closed to unknown", d => d.places[0].closure = closed(), d => d.places[0].closure = rule({ state: "unknown" }), /one.*closure/],
   ["closed, by pointing at an open shared rule", d => d.places[0].closure = closed(), nothing, /one.*closure/],

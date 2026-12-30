@@ -71,21 +71,25 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .places{list-style:none;padding:0;margin:14px 0 0}.places li{border-top:2px solid var(--i)}.places li:last-child{border-bottom:2px solid var(--i)}
 .place{display:block;width:100%;padding:14px 0 15px}.place .row{align-items:baseline}.place h2{font-size:23px}.place .cost{font-size:20px;font-weight:700;white-space:nowrap}.place p{margin-top:3px}
 .call{font-weight:700;display:flex;gap:8px;line-height:1.3}.call::before{content:"";flex:none;width:12px;height:12px;margin-top:.35em;border-radius:50%;background:var(--ac);border:2px solid var(--i)}
-.panel{background:var(--card);border-radius:var(--r);padding:18px;margin-top:16px}.panel h2{font-size:22px}.panel p{margin:6px 0 16px}.panel .small{margin:8px 0 14px}.panel>:last-child{margin-bottom:0}
+.panel{background:var(--card);border-radius:var(--r);padding:18px;margin-top:16px}.panel h2{font-size:22px}.panel p{margin:6px 0 16px}.panel p:first-child{margin-top:0}.panel .small{margin:8px 0 14px}.panel>:last-child{margin-bottom:0}
 .out{margin-top:8px}.out li{border-top:1.5px solid var(--rule)}.out ul{list-style:none;padding:0}.out li button{display:block;width:100%;padding:10px 0;min-height:48px}.out b{display:block}
 .note{background:var(--al);color:var(--ali);border-radius:var(--r);padding:10px 14px;margin:10px 0 12px;font-weight:700;line-height:1.3}
 .fine{margin-top:26px;font-size:16px;color:var(--soft)}.fine p{margin-top:8px}
-/* One place */
-.where h1{margin-top:4px}.where section{margin-top:28px}.where h2{font-size:22px;margin-bottom:6px}.where h2 small{font-size:16px;font-weight:400}.where section>p{margin-top:6px}
-.why{margin-top:12px}
+/* The trip plan */
+.where h1{margin-top:4px}.where h1+p{margin-top:8px}.where h3{font-size:19px;margin:20px 0 4px}.where h3 small{font-size:16px;font-weight:400}
 .state{margin-top:16px;padding:12px 14px;border-radius:var(--r);background:var(--card)}.state.no{background:var(--al);color:var(--ali)}.state b{display:block}.state .callbtn{margin-top:10px}.state ul{margin:6px 0 0;padding-left:20px}
-.sum{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:18px 0 0}.sum dt{color:var(--soft)}.sum dd{margin:0;font-weight:700}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}.two>*{display:grid;place-items:center}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:18px 0 0}.sum dt{color:var(--soft)}.sum dd{margin:0;font-weight:700}.sum dd.plain{font-weight:400}.sum dd small{display:block;font-size:16px;font-weight:400}.in>.sum:first-child{margin-top:2px}
+.parts{margin-top:22px;border-bottom:2px solid var(--i)}.part{border-top:2px solid var(--i)}
+.part>summary{position:sticky;z-index:3;top:0;background:var(--page);display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 0}.part>summary h2{font-size:22px;flex:1}@media(max-width:350px){.part>summary h2{font-size:20px}}.part>summary>span{font-size:16px;text-align:right}
+.part>summary::after{content:"";flex:none;width:11px;height:11px;margin:-6px 4px 0 2px;border:solid var(--i);border-width:0 2.6px 2.6px 0;transform:rotate(45deg);transition:transform .15s}.part[open]>summary::after{margin-top:6px;transform:rotate(225deg)}
+.in{padding-bottom:20px}.in>p{margin-top:6px}.in>p:first-child{margin-top:0}.warn{font-weight:700}
+.money{display:grid;grid-template-columns:1fr auto;gap:0;margin-bottom:8px}.money>*{padding:7px 0;margin:0;border-top:1.5px solid var(--rule)}.money dd{text-align:right}.money small{display:block;font-size:16px;color:var(--soft)}
+.in>.job:last-child{border-bottom:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}.two>*{display:grid;place-items:center}
 .rules{border-bottom:1.5px solid var(--rule)}.rules details{border-top:1.5px solid var(--rule)}.rules summary{display:grid;grid-template-columns:24px 1fr 14px;gap:0 8px;align-items:start;padding:11px 0;min-height:52px}.rules summary .ic{margin-top:3px}.rules b{display:block;line-height:1.3}.rules summary::after{content:"+";font-size:24px;line-height:1}.rules [open]>summary::after{content:"\2212"}
 .proof{padding:0 0 12px 32px}.proof p,.proof blockquote{margin:0 0 8px}.src{font-size:16px}.src a{display:inline-block;padding:10px 0}
 .list{list-style:none;padding:0}.list li{position:relative;padding-left:22px;margin-top:6px}.list li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:50%;background:currentColor}
 .list.yes li::before{top:.28em;width:6px;height:12px;border-radius:0;background:none;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}.list.not li::before{left:1px;top:.6em;width:12px;height:2.5px;border-radius:0}
-.job{display:flex;gap:10px;padding:12px 0;border-top:1.5px solid var(--rule)}.job:last-child{border-bottom:1.5px solid var(--rule)}.job>div{flex:1;padding-top:8px}.job b{font-size:19px;line-height:1.2}.job p,.job ul{margin-top:4px}.job ul{padding-left:20px}.job a,.job div button{display:inline-block;padding:10px 18px 10px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}.job.done b{text-decoration:line-through;font-weight:400}.job.done p,.job.done ul,.job.done a,.job.done div button{display:none}
+.in>.warn+.job,.in>.small+.job{margin-top:10px}.job{display:flex;gap:10px;padding:12px 0;border-top:1.5px solid var(--rule)}.job:last-child{border-bottom:1.5px solid var(--rule)}.job>div{flex:1;padding-top:8px}.job b{font-size:19px;line-height:1.2}.job p,.job ul{margin-top:4px}.job ul{padding-left:20px}.job a,.job div button{display:inline-block;padding:10px 18px 10px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}.job.done b{text-decoration:line-through;font-weight:400}.job.done p,.job.done ul,.job.done a,.job.done div button{display:none}
 .tick{width:44px;height:44px;flex:none;display:grid;place-items:center}.tick svg{width:28px;height:28px;border:2px solid currentColor;border-radius:7px;background:var(--card)}.tick path{visibility:hidden}.tick[aria-checked=true] svg{background:var(--i);color:var(--o);border-color:var(--i)}.tick[aria-checked=true] path{visibility:visible}
 /* Filters */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgb(20 32 26/.55)}
@@ -421,14 +425,14 @@ function todos(v){
   add("sky","Check the forecast again",`<p>${v.forecast&&!unsure(v.x.w)?"It can still change before you leave.":"There's no full forecast for this trip yet."}</p>`);
   add("map","Save the way there",`<p>Download the map while you have a signal.</p><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a>`);
   if(p.permit&&p.permit.covered)add("permit","Have your campfire permit",`<p>${esc(permitText())}. It counts for camp stoves too.</p><button data-permit>My permit</button>`);
-  const has=[...p.pros,...p.cons,...(p.camper?p.camper.items:[])],pack=[`Bedding for a ${v.lo}° night${v.forecast?"":", the usual low"}`],fee=rule(DATA,p.fee);
-  if(!p.pros.some(x=>/\bwater\b/i.test(x)))pack.push(has.some(x=>/no (running )?water/i.test(x))?"Water. There's none at camp":"Water. None is listed at camp");
-  if(has.some(x=>/no toilet|toilet: none/i.test(x)))pack.push("Wag bags. No toilet is listed");
-  if(v.rain>=50)pack.push("Rain gear");
-  if(fee.min>0)pack.push(`Camp fee, $${fee.min}${fee.max!==fee.min?" to $"+fee.max:""} a night${/cash/i.test(fee.meaning||"")?". Bring cash":""}`);
-  if(S.dog)pack.push("A dog leash, 6 feet or shorter");
-  add("pack","Pack for this camp",`<ul>${pack.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`);
   return out;
+}
+// New dates for the same trip: the lists and ticks come along
+function setStart(d){
+  const was=S.start;S.start=d;if(!was||was===d)return;
+  Pack.move(was,d);
+  const next={...ticks};for(const k of Object.keys(next))if(k.endsWith(" "+was)){const to=k.slice(0,-10)+d;if(!next[to]){next[to]=next[k];delete next[k]}}
+  ticks=next;store.set("todo",ticks);
 }
 // Ticks are kept on this phone, for one camp and one set of dates
 const tripKey=v=>v.id+" "+S.start;
@@ -436,8 +440,7 @@ let ticks=store.get("todo")||{};
 const ticked=v=>ticks[tripKey(v)]||[];
 function tickJob(id,k){const v=find(id),key=tripKey(v),a=ticked(v);ticks=Object.fromEntries(Object.entries(ticks).filter(([q])=>q.slice(-10)>=addDays(TODAY,-7)));ticks[key]=a.includes(k)?a.filter(x=>x!==k):[...a,k];store.set("todo",ticks);render()}
 const left=v=>todos(v).filter(x=>!ticked(v).includes(x.id)).length;
-const todoHTML=v=>{const L=todos(v),done=ticked(v),n=left(v);return`<h2>Before you go</h2><p>${v.st==="out"?"It's ruled out for this trip. If you go anyway: ":""}${n?`${plural(n,"thing","things")} left for ${esc(v.short)}, ${tripText()}.`:`All done for ${esc(v.short)}, ${tripText()}.`}</p>
- ${L.map(x=>`<div class="job ${done.includes(x.id)?"done":""}"><button class="tick" role="checkbox" aria-checked="${done.includes(x.id)}" aria-label="${esc(x.title)}" data-tick="${x.id}" data-for="${v.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></button><div><b>${x.title}</b>${x.html}</div></div>`).join("")}`};
+const todoHTML=v=>{const done=ticked(v);return todos(v).map(x=>`<div class="job ${done.includes(x.id)?"done":""}"><button class="tick" role="checkbox" aria-checked="${done.includes(x.id)}" aria-label="${esc(x.title)}" data-tick="${x.id}" data-for="${v.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></button><div><b>${x.title}</b>${x.html}</div></div>`).join("")};
 const FIRELINE=()=>{const n=DATA.places.filter(p=>!ruleOK("fire",rule(DATA,p.fire),DATA,TODAY).ok).length;return`Fire rules aren't confirmed at ${n} of ${DATA.places.length} places. Call before lighting a campfire or stove.`};
 const when=()=>new Date(FC.savedAt).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 // How old everything on the page is. Shown at the bottom of the screen.
@@ -472,7 +475,7 @@ function shut(d){if(!d.open||still())return d.close();d.classList.add("leave");c
 const closeSheet=()=>shut($("#sheet"));
 function sheet(html,cls=""){const d=$("#sheet");d.className=cls;d.innerHTML=html;if(!d.open)d.showModal();d.scrollTop=0;const c=$("[data-close]",d);if(c)c.focus({preventScroll:true})}
 function openMine(){
-  sheet(`<header class="s-head"><button class="close" data-close>Close</button><h2>My gear and permit</h2></header><div class="s-body"><div class="mines"><button data-bp="open"><b>My gear</b>What you own, for packing</button><button data-permit><b>My campfire permit</b>${esc(permitText())}</button></div></div>`)}
+  sheet(`<header class="s-head"><button class="close" data-close>Close</button><h2>My gear and permit</h2></header><div class="s-body"><div class="mines"><button data-bp="open"><b>My gear</b>What you own, for your packing lists</button><button data-permit><b>My campfire permit</b>${esc(permitText())}</button></div></div>`)}
 const permitText=()=>!S.permitDate?"No end date saved":S.permitDate<TODAY?"Expired "+nice(S.permitDate,true):S.start&&S.permitDate<addDays(S.start,S.nights)?"Ends "+md(S.permitDate)+", before this trip does":"Good through "+nice(S.permitDate,true);
 const permitBad=()=>!S.permitDate||S.permitDate<(S.start?addDays(S.start,S.nights):TODAY);
 // The permit file lives only in this phone's own storage. Nothing here sends it anywhere.
@@ -592,23 +595,38 @@ function drawFilters(){
   put($("#filters"),`<div class="dh"><h1>Filters</h1>${nChanged()?'<button class="link" data-a="reset">Reset</button>':undo?'<button class="link" data-a="unreset">Undo reset</button>':""}</div><div class="db"><section><h2>Weather</h2>${Object.keys(F).map(num).join("")}</section>${seg("fee","Cost")}${seg("road","Roughest road")}<section><h2>Dog and campfire</h2>${sw("dog","Bringing the dog")}${sw("fire","I want a campfire")}</section></div><div class="df"><button class="go" data-a="done">${n?"Show "+plural(n,"place","places"):"No places match"}</button></div>`);
 }
 
-/* One place. Stage 2 turns this into the trip plan. */
+/* Screen 3: the trip plan for one place. Each part opens and closes, and its heading says what's left. */
+const PARTS=["there","forget"]; // open to begin with
+let openParts=new Set(PARTS);
+const part=(k,title,left,html)=>`<details class="part" data-part="${k}" ${openParts.has(k)?"open":""}><summary><h2>${title}</h2><span>${left}</span></summary><div class="in">${html}</div></details>`;
+const list=(k,a)=>`<ul class="list ${k}">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+function costHTML(v){
+  const p=v.p,fee=rule(DATA,p.fee),c=v.x.cost,known=fee&&fee.min!=null,ok=known&&ruleOK("fee",fee,DATA,TODAY).ok,range=(a,b)=>a===b?"$"+a:`$${a} to $${b}`,line=(k,t,n="")=>`<dt>${k}${n?`<small>${n}</small>`:""}</dt><dd>${t}</dd>`;
+  return`<dl class="money">${line("Gas","$"+c.gas,`${p.miles*2} miles round trip`)}${line("Camping",!known?"Unknown":fee.max===0?"Free":range(fee.min*S.nights,fee.max*S.nights),known&&fee.max>0?`${range(fee.min,fee.max)} a night`:"")}${known&&fee.entry?line("Entry","$"+fee.entry):""}${line("<b>Total</b>",`<b>${known?range(c.min,c.max):"$"+c.gas+" plus the fee"}</b>`)}</dl>${known&&!ok?'<p class="warn">The camping fee isn\'t confirmed, so ask when you call.</p>':""}${fee&&fee.meaning?`<p class="small">${esc(fee.meaning)}</p>`:""}<p class="small">Food and gear aren't included.</p>`}
+// What's at camp, in words. A yes or no comes from an official page.
+function siteHTML(p){
+  const s=p.site,say={water:["Water","Drinking water","None"],toilet:["Toilets","Yes","None"],fireRing:["Fire rings","Yes","None"]};if(!s)return"";
+  return`<dl class="sum">${Object.keys(say).map(k=>{const f=s[k],w=say[k];return`<dt>${w[0]}</dt><dd>${f.state==="yes"?w[1]:f.state==="no"?w[2]:f.campers?"Campers report one, not confirmed":"Unknown, plan for none"}${f.inRain?`<small>${esc(f.inRain)}</small>`:""}</dd>`}).join("")}</dl>`}
 function drawPlace(){
-  const v=find(pick),p=v.p,c=p.camper,list=(k,a)=>`<ul class="list ${k}">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,q=asks(v),days=v.x.w.days;
+  const v=find(pick),p=v.p,c=p.camper,q=asks(v),days=v.x.w.days,n=Pack.counts(p.id),notes=Pack.notes().filter(t=>t.id!=="fire"),fire=Pack.notes().find(t=>t.id==="fire");
   const state=v.st==="out"?`<div class="state no"><b>Ruled out for this trip</b>${esc(v.why)}</div>`:v.st==="call"?`<div class="state"><b>Call before you go</b><ul>${q.map(a=>`<li>${esc(a.ask)}${a.phone&&a.phone!==p.phone?` <a href="${telHref(a.phone)}">${esc(a.phone)}</a>`:""}</li>`).join("")}</ul>${callBtn(v)}</div>`:"";
-  put($("#app"),`<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><p>${esc(p.area)}</p><p class="why">${esc(p.why)}</p>${notices()}${state}
-  <dl class="sum"><dt>Drive</dt><dd>${hours(p.driveMin)}, ${p.miles} miles</dd><dt>Cost</dt><dd>${v.cost}</dd><dt>Weather</dt><dd>${v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain`:wx(v)}</dd>${v.forecast?`<dt>Wind</dt><dd>Gusts to ${v.gust} mph</dd>`:""}</dl>
+  put($("#app"),`<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><p>${esc(p.why)}</p>${notices()}${state}
+  <dl class="sum"><dt>Drive</dt><dd>${hours(p.driveMin)}, ${p.miles} miles</dd><dt>Weather</dt><dd>${v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain`:wx(v)}</dd>${v.forecast?`<dt>Wind</dt><dd>Gusts to ${v.gust} mph</dd>`:""}${v.x.catches.length?`<dt>The catch</dt><dd class="plain">${v.x.catches.map(esc).join(" ")}</dd>`:""}</dl>
   ${v.mode==="partial"?'<p class="small lead">The forecast covers only part of this trip.</p>':v.mode==="early"?'<p class="small lead">The forecast this far ahead is likely to change.</p>':!v.forecast?'<p class="small lead">'+(FC?"It's too early for a forecast, so this":"There's no forecast, so this")+' is typical weather for the month.</p>':""}
-  ${v.x.catches.length?`<section><h2>The catch</h2>${v.x.catches.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`:""}
-  <section><h2>Getting there</h2><p>${esc(p.how)}${p.elevationFt?", "+p.elevationFt.toLocaleString()+" feet up":""}. ${esc(p.driveNote||"")}</p><div class="two"><a class="line" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a><button class="line" data-copy="${gps(p)}">Copy location</button></div><p class="small">${gps(p)}. Approximate, not an exact site.</p></section>
-  <section><h2>Rules</h2><div class="rules">${facts(v).map(f=>`<details data-rule="${f.k}"><summary>${f.ok?ICON.fits:ICON.call}<span><b>${f.title}</b>${esc(f.answer)}</span></summary>${proofHTML(f)}</details>`).join("")}</div>${v.x.notes.map(t=>`<p>${esc(t.text)}${t.phone?` <a href="${telHref(t.phone)}">${esc(t.phone)}</a>`:""}</p>`).join("")}</section>
-  <section>${todoHTML(v)}</section>
-  <section><h2>Good</h2>${list("yes",p.pros)}</section><section><h2>Not so good</h2>${list("not",p.cons)}${p.seasons?`<p>${esc(p.seasons)}</p>`:""}</section>
-  ${c?`<section><h2>Campers say <small>(not official)</small></h2>${list("",c.items)}<p>${c.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("<br>")}</p></section>`:p.cell!=="Unknown"?`<section><h2>Cell signal</h2><p>${esc(p.cell)}</p></section>`:""}
-  ${p.nearby&&p.nearby!=="Unknown"?`<section><h2>Nearby</h2><p>${esc(p.nearby)}</p></section>`:""}
-  ${days.length?`<section><h2>Day by day</h2>${days.map(d=>`<p><b>${shortDay(d.date)}</b><br>${d.high}° day, ${d.low}° night, ${d.rain}% rain, gusts to ${d.gust} mph</p>`).join("")}</section>`:""}
+  <div class="parts">
+  ${part("there","Getting there","",`<p>${esc(p.how)}${p.elevationFt?", "+p.elevationFt.toLocaleString()+" feet up":""}. ${esc(p.driveNote||"")}</p><div class="two"><a class="line" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a><button class="line" data-copy="${gps(p)}">Copy location</button></div><p class="small">${gps(p)}. Approximate, not an exact site.</p>`)}
+  ${part("cost","What it costs",v.cost,costHTML(v))}
+  ${part("bring","What to bring",n.packed===n.bring&&n.bring?"All packed":`${n.packed} of ${n.bring} packed`,openParts.has("bring")?Pack.bring():"")}
+  ${part("buy","What to buy",n.buy?`${n.buy} to get`:"All set",openParts.has("buy")?Pack.buy():"")}
+  ${part("forget","Don't forget",left(v)?`${left(v)} left`:"All done",`${v.x.notes.map(t=>`<p class="warn">${esc(t.text)}${t.phone?` <a href="${telHref(t.phone)}">${esc(t.phone)}</a>`:""}</p>`).join("")}${notes.map(t=>`<p class="warn">${esc(t.text)}</p>`).join("")}${fire?`<p class="small">${esc(fire.text)}</p>`:""}${todoHTML(v)}`)}
+  ${part("rules","Rules","",`<div class="rules">${facts(v).map(f=>`<details data-rule="${f.k}"><summary>${f.ok?ICON.fits:ICON.call}<span><b>${f.title}</b>${esc(f.answer)}</span></summary>${proofHTML(f)}</details>`).join("")}</div>`)}
+  ${part("about","About this place","",`${siteHTML(p)}<h3>Good</h3>${list("yes",p.pros)}<h3>Not so good</h3>${list("not",p.cons)}${p.seasons?`<p>${esc(p.seasons)}</p>`:""}
+  ${c?`<h3>Campers say <small>(not official)</small></h3>${list("",c.items)}<p>${c.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("<br>")}</p>`:p.cell!=="Unknown"?`<h3>Cell signal</h3><p>${esc(p.cell)}</p>`:""}${p.nearby&&p.nearby!=="Unknown"?`<h3>Nearby</h3><p>${esc(p.nearby)}</p>`:""}`)}
+  ${days.length?part("days","Day by day","",days.map(d=>`<p><b>${shortDay(d.date)}</b><br>${d.high}° day, ${d.low}° night, ${d.rain}% rain, gusts to ${d.gust} mph</p>`).join("")):""}</div>
   <div class="fine">${S.dog?"<p>Mild weather doesn't make a parked car safe for a dog.</p>":""}<p>${FRESH()}</p></div></article>`);
 }
+// Remember which parts are open. The two lists are drawn only once they're opened.
+document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.part;if(!k||openParts.has(k)===e.target.open)return;e.target.open?openParts.add(k):openParts.delete(k);if(view==="place")render()},true);
 
 function render(){
   document.body.classList.toggle("has-bar",view==="trip");$("#bar").hidden=view!=="trip";
@@ -629,11 +647,11 @@ document.addEventListener("click",e=>{
   const d0=$("#filters");if(e.target===d0)return shut(d0);
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if("close" in d)closeSheet();
-  else if(d.day){S.start=d.day;month=d.day.slice(0,7);if("quick" in d)calOpen=false;update()}
+  else if(d.day){setStart(d.day);month=d.day.slice(0,7);if("quick" in d)calOpen=false;update()}
   else if(d.month){month=addMonth(month,+d.month);render()}
   else if(d.nights){S.nights=Math.max(1,Math.min(7,S.nights+ +d.nights));update()}
-  else if(d.near){S.start=d.near;all=false;month=d.near.slice(0,7);update();$("#scroll").scrollTop=0}
-  else if(d.place){listY=$("#scroll").scrollTop;pick=d.place;goTo("place")}
+  else if(d.near){setStart(d.near);all=false;month=d.near.slice(0,7);update();$("#scroll").scrollTop=0}
+  else if(d.place){listY=$("#scroll").scrollTop;pick=d.place;openParts=new Set(PARTS);goTo("place")}
   else if(d.num){const f=F[d.num],v=S[d.num];undo=null;S[d.num]=Math.max(f.min,Math.min(f.max,+d.by>0?Math.floor(v/f.by)*f.by+f.by:Math.ceil(v/f.by)*f.by-f.by));update()}
   else if(d.pick){undo=null;S[d.pick]=d.v;update()}
   else if(d.sw){undo=null;S[d.sw]=!S[d.sw];update()}
@@ -656,6 +674,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{if(e.target.id!=="drive")return;const i=e.target;if(+i.value<30)i.value=30;S.drive=+i.value;soon(render)});
 document.addEventListener("change",e=>{if(e.target.id==="drive")update()});
+$("#sheet").addEventListener("close",()=>{if(DATA)render()}); // gear or the permit may have changed
 addEventListener("resize",()=>{if(DATA&&view==="trip")soon(render)});
 addEventListener("pointerdown",()=>document.body.classList.add("touching"),true);addEventListener("keydown",()=>document.body.classList.remove("touching"),true);
 document.addEventListener("touchstart",()=>{},{passive:true}); // iPhone Safari shows a pressed button only when something listens for touches
@@ -663,12 +682,14 @@ document.addEventListener("touchstart",()=>{},{passive:true}); // iPhone Safari 
 /* Weather, offline copy and start-up */
 async function getForecast(){
   const P=DATA.places,q=(k,f)=>k+"="+P.map(f).join(",");
-  const u="https://api.open-meteo.com/v1/forecast?"+[q("latitude",p=>p.lat),q("longitude",p=>p.lon),q("elevation",p=>p.elevationFt==null?"nan":Math.round(p.elevationFt/3.281)),"daily=temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,precipitation_probability_max,precipitation_sum,snowfall_sum","past_days=7&forecast_days=16&timezone=America%2FLos_Angeles&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch"].join("&");
+  const u=more=>"https://api.open-meteo.com/v1/forecast?"+[q("latitude",p=>p.lat),q("longitude",p=>p.lon),q("elevation",p=>p.elevationFt==null?"nan":Math.round(p.elevationFt/3.281)),"daily=temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,precipitation_probability_max,precipitation_sum,snowfall_sum"+more,"past_days=7&forecast_days=16&timezone=America%2FLos_Angeles&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch"].join("&");
   try{
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),r=await fetch(u,{signal:c.signal});clearTimeout(t);
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),get=m=>fetch(u(m),{signal:c.signal});
+    // The sun and steady wind numbers are only for packing. If they're ever refused, the rest of the forecast still loads.
+    let r=await get(",uv_index_max,wind_speed_10m_max");if(r.status===400)r=await get("");clearTimeout(t);
     if(!r.ok)throw Error(r.status);
     let j=await r.json();if(!Array.isArray(j))j=[j];if(j.length!==P.length)throw Error("missing places");
-    const places={};P.forEach((p,i)=>{const d=j[i].daily;places[p.id]={time:d.time,high:d.temperature_2m_max,low:d.temperature_2m_min,gust:d.wind_gusts_10m_max,rain:d.precipitation_probability_max,wet:d.precipitation_sum,snow:d.snowfall_sum}});
+    const places={};P.forEach((p,i)=>{const d=j[i].daily;places[p.id]={time:d.time,high:d.temperature_2m_max,low:d.temperature_2m_min,gust:d.wind_gusts_10m_max,rain:d.precipitation_probability_max,wet:d.precipitation_sum,snow:d.snowfall_sum,uv:d.uv_index_max||[],wind:d.wind_speed_10m_max||[]}});
     FC={savedAt:Date.now(),places};store.set("forecast",FC);failed=false;
   }catch{failed=true}
   loading=false;forget();
@@ -691,6 +712,7 @@ async function setUpOffline(isTrial){
   const e=$("#embedded");
   try{if(e){const b=JSON.parse(e.textContent);DATA=b.places;FC=b.forecast}else{const r=await fetch("places.json",{cache:"no-cache"});if(!r.ok)throw 0;DATA=await r.json()}}
   catch{$("#app").innerHTML='<p class="loadfail">The list of places didn\'t load. Check your signal and reopen the app.</p>';return}
+  if(document.readyState==="loading")await new Promise(r=>addEventListener("DOMContentLoaded",r,{once:true})); // backpack.js loads after this
   await loadPermit();restore();render();
   if(e){loading=false;forget();render()}else await getForecast();
   setUpOffline(!!e);

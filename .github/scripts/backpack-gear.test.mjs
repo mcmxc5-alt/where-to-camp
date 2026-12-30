@@ -195,7 +195,7 @@ test("every file the page loads is kept on the phone for use with no signal", ()
 test("Backpack's screens don't clash with names Good Dirt already uses", () => {
   const page = { document: { addEventListener() {} } }; vm.createContext(page);
   for (const f of ["backpack-rules.js", "backpack.js"]) vm.runInContext(read(f), page);
-  assert.deepEqual(Object.keys(page), ["document"]);
+  assert.deepEqual(Object.keys(page), ["document", "Pack"]); // Pack is how the trip plan asks for its two lists
 });
 test("Backpack uses Good Dirt's shared colors, so a new color scheme reaches it too", () => {
   assert.deepEqual(read("backpack.css").match(/#[0-9a-f]{3,8}(?=[;\s,})"])|%23[0-9a-f]{3,6}/gi) || [], []);

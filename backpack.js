@@ -115,7 +115,129 @@ const needsBackup = data => data.gear.length > 0 && (!data.backup || data.backup
 
 return { CATEGORIES, CHOICES, empty, fieldsFor, labelOf, save, remove, putBack, search, grouped, owned, toggleQuick, write, load, previous, replaceAll, restorePrevious, backupText, readBackup, merge, markBackedUp, needsBackup };
 })();
-if (typeof module !== "undefined") module.exports = Gear;
+
+// Packing lists for Good Dirt's camps. No screen in this part either.
+const Trips = (() => {
+const Rules = typeof Backpack !== "undefined" ? Backpack : require("./backpack-rules.js");
+const VERSION = 1, KEY = "backpackTrips", UNREADABLE = "backpackTripsUnreadable";
+const isObject = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const isDay = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(Date.parse(x));
+const whole = (x, min, max, or) => Number.isFinite(x) ? Math.min(max, Math.max(min, Math.floor(x))) : or;
+
+/* One list: the camp and dates, who's going, and `marks`, which holds every edit apart from the suggestions.
+   A mark is kept under the suggestion's id: done (how many you'd packed), got (bought, or already at home), qty (your amount), off (removed), on (added), buy (added to the shopping list). */
+const start = ({ camp, start, nights, dog, fire }) => ({ camp, start, nights: whole(nights, 1, 30, 1), people: 1, dog: !!dog, fire: !!fire, type: "car", marks: {} });
+function clean(raw) {
+  if (!isObject(raw) || typeof raw.camp !== "string" || !raw.camp || !isDay(raw.start)) return null;
+  const marks = {};
+  for (const [id, m] of Object.entries(isObject(raw.marks) ? raw.marks : {})) { const c = isObject(m) && cleanMark(m); if (c) marks[id] = c; }
+  return { ...start(raw), people: whole(raw.people, 1, 20, 1), type: raw.type === "motorcycle" ? "motorcycle" : "car", marks };
+}
+// Null when nothing is left to remember. Something you added yourself is always remembered.
+function cleanMark(m) {
+  const out = { name: String(m.name || "").slice(0, 100) };
+  if (typeof m.unit === "string") out.unit = m.unit;
+  if (m.done > 0) out.done = m.done;
+  if (m.qty > 0) out.qty = whole(m.qty, 1, 999, 1);
+  for (const k of ["off", "on", "got", "buy"]) if (m[k] === true) out[k] = true;
+  return out.done || out.qty || out.off || out.on || out.got ? out : null;
+}
+function mark(trip, row, change) {
+  const marks = { ...trip.marks }, next = cleanMark({ name: row.name, unit: row.unit, ...marks[row.id], ...change });
+  if (next) marks[row.id] = next; else delete marks[row.id];
+  return { ...trip, marks };
+}
+const add = (trip, name, buy) => { name = String(name).trim(); let n = 1; while (trip.marks["own:" + n]) n++; return name ? mark(trip, { id: "own:" + n, name }, buy ? { on: true, buy: true } : { on: true }) : trip; };
+
+/* Saving on the phone */
+const same = (t, camp, day) => t.camp === camp && t.start === day;
+const find = (data, camp, day) => data.trips.find(t => same(t, camp, day));
+const drop = (data, camp, day) => ({ ...data, trips: data.trips.filter(t => !same(t, camp, day)) });
+const put = (data, trip) => { const at = data.trips.findIndex(t => same(t, trip.camp, trip.start)), trips = [...data.trips]; if (at < 0) trips.push(trip); else trips[at] = trip; return { ...data, trips }; };
+// New dates keep the lists: each one moves to the new arrival day, unless that day already has its own
+const move = (data, from, to) => ({ ...data, trips: data.trips.map(t => t.start === from && !find(data, t.camp, to) ? { ...t, start: to } : t) });
+const write = (storage, data) => { try { storage.setItem(KEY, JSON.stringify(data)); return true; } catch { return false; } };
+function load(storage) {
+  const none = { version: VERSION, trips: [] };
+  let text, raw;
+  try { text = storage.getItem(KEY); } catch { return { data: none, locked: true, problem: "This copy can't save packing lists. Use the home screen version." }; }
+  if (text == null) return { data: none };
+  try { raw = JSON.parse(text); } catch { /* handled below */ }
+  if (isObject(raw) && raw.version > VERSION) return { data: none, locked: true, problem: "Your packing lists were saved by a newer version of the app. Close and reopen the app with a signal. Nothing has been changed." };
+  const all = isObject(raw) && Array.isArray(raw.trips) ? raw.trips.map(clean) : null, trips = (all || []).filter(Boolean);
+  if (all && trips.length === all.length) return { data: { version: VERSION, trips } };
+  // Keep the original before anything can be saved over it
+  try { storage.setItem(UNREADABLE, text); } catch { return { data: { version: VERSION, trips }, locked: true, problem: "Some saved packing lists couldn't be read, and there's no room to keep a copy. Nothing has been changed." }; }
+  return { data: { version: VERSION, trips }, problem: "Some saved packing lists couldn't be read. A copy was kept on this phone." };
+}
+
+/* What the packing rules need to know about a camp and dates. `app` is Good Dirt's own functions, so a rule reads the same everywhere. */
+function build(app, { data, fc, today }, trip) {
+  const p = data.places.find(x => x.id === trip.camp);
+  if (!p) return null;
+  const s = { start: trip.start, nights: trip.nights }, f = fc && fc.places && fc.places[p.id], w = app.weather(p, fc, s, today), site = p.site || {};
+  const on = (key, day) => { const v = f && f[key] && f[key][f.time.indexOf(day)]; return v == null ? null : v; };
+  // The highest value over some days. A day with no number makes it unknown, unless another day already reaches `enough`.
+  const highest = (key, days, enough) => { const v = days.map(d => on(key, d)), known = v.filter(x => x != null), top = known.length ? Math.max(...known) : null; return known.length === v.length || top >= enough ? top : null; };
+  const nights = Array.from({ length: trip.nights }, (_, i) => app.addDays(trip.start, i)), R = Rules.RULES, kind = p.type.toLowerCase();
+  // The day you drive home can only add wind or rain gear, never take it away
+  const home = (key, v) => { const x = on(key, app.addDays(trip.start, trip.nights)); return v == null ? null : x == null ? v : Math.max(v, Math.round(x * 100) / 100); };
+  const round = v => v == null ? null : Math.round(v), snow = highest("snow", [...nights, app.addDays(trip.start, trip.nights)], .01);
+  const weather = {
+    // Good Dirt says "none" for any missing forecast. If one did load, these dates are just past its end.
+    mode: w.mode === "none" && f ? "far" : w.mode, typical: w.typical,
+    high: w.high ?? null, low: w.low ?? null, gust: home("gust", w.gust), rain: home("rain", w.rain),
+    wet: home("wet", highest("wet", nights, R.rain.inches)), snow, uv: round(highest("uv", nights, R.sun.shade)), wind: round(home("wind", highest("wind", nights, R.wind.steady[kind]))),
+  };
+  const fact = x => x && { state: x.state, checked: x.checked, link: (data.sources[x.source] || {}).url, phone: p.phone, ...(x.campers ? { campers: x.campers } : {}), ...(x.inRain ? { inRain: x.inRain } : {}) };
+  const rule = k => { const r = app.rule(data, p[k]); return r && { state: app.ruleOK(k, r, data, today).ok ? r.state : "unknown", checked: r.lastCheck, link: (data.sources[r.source] || {}).url, phone: r.phone || p.phone, detail: r.meaning }; };
+  const fire = rule("fire"), dog = rule("dog");
+  return {
+    type: trip.type, people: trip.people, dog: trip.dog, nights: trip.nights, wantFire: trip.fire, darkHours: Rules.darkHours(p.lat, trip.start),
+    snowBefore: app.snowNear(p, fc, s) === "yes" && !(snow > 0), weather,
+    place: { name: p.name, kind, style: site.style, office: p.office, water: fact(site.water), toilet: fact(site.toilet), fireRing: fact(site.fireRing), shade: fact(site.shade), foodStorage: fact(site.foodStorage), cell: { state: p.cell === "None" ? "no" : "unknown", phone: p.phone } },
+    // No source here covers stoves by themselves. They're fine where campfires are, and need asking about anywhere else.
+    rules: { fire, stove: fire && { ...fire, state: fire.state === "allowed" ? "allowed" : "unknown" }, dog: dog && { ...dog, insideAtNight: !!site.dogInside && site.dogInside.state === "yes" } },
+  };
+}
+
+/* The suggestions with your edits on top. An edit always wins, and a changed suggestion shows beside it. */
+function view(list, trip, gear) {
+  const bring = [], missing = [], leave = [], removed = [], used = new Set(), marks = trip.marks;
+  const show = (to, row, reason) => {
+    const m = marks[row.id] || {}, qty = m.qty || row.qty, warn = [row.warn, m.done && qty > m.done ? `You packed ${m.done}. Now it's ${qty}.` : ""].filter(Boolean).join(" ");
+    const { warn: _, ...rest } = row;
+    to.push({ ...rest, qty, done: !!m.done, got: !!m.got, buy: !!m.buy, ...(warn ? { warn } : {}), ...(m.qty && m.qty !== row.qty ? { suggested: row.qty } : {}), ...(reason ? { reason } : {}) });
+  };
+  for (const row of list.bring) { used.add(row.id); (marks[row.id] || {}).off ? removed.push(row) : show(bring, row); }
+  for (const row of list.missing) { used.add(row.id); (marks[row.id] || {}).off ? removed.push(row) : show(missing, row); }
+  for (const row of list.leave) { const m = marks[row.id]; used.add(row.id); m && !m.off ? show(bring, row, `${m.on ? "You added this." : "You'd marked this, so it stays."} ${row.reason}`) : leave.push(row); }
+  for (const [id, m] of Object.entries(marks)) {
+    if (used.has(id) || (id.startsWith("need:") && !m.done && !m.got)) continue;
+    const own = id.startsWith("own:"), row = { id, name: m.name, qty: m.qty || 1, ...(m.unit ? { unit: m.unit } : {}), reason: own ? "You added this." : id.startsWith("gear:") ? "No longer in My Gear." : "No longer suggested for this trip, but you'd marked it." };
+    if (!m.off) show(bring, row); else if (own) removed.push(row);
+  }
+  const pounds = row => { const i = gear.find(g => "gear:" + g.id === row.id); return i ? (i.details || {}).weightLb : undefined; };
+  const mine = bring.filter(b => gear.some(g => "gear:" + g.id === b.id)), water = bring.find(b => b.id === "supply:water");
+  return { bring, missing, leave, removed, essentialsLeft: missing.filter(m => m.essential && !m.done && !m.got).length,
+    weight: { gearLb: Math.round(mine.reduce((a, b) => a + (pounds(b) || 0) * b.qty, 0) * 10) / 10, noWeight: mine.filter(b => pounds(b) == null).length, waterLb: water ? Math.round(water.qty * Rules.RULES.water.lbPerGallon) : 0 } };
+}
+
+/* The trip plan's two lists. "Bring" is what goes in the car. "Buy" is what you still have to get, and ticking it there adds it to "bring".
+   With no gear saved, there's no telling what you own, so everything needed goes on "bring" and only supplies go on "buy". */
+function split(v, noGear) {
+  const supply = r => r.id.startsWith("supply:"), toGet = v.missing.filter(m => !noGear || m.got);
+  return {
+    bring: [...v.bring.filter(b => !b.buy || b.got || b.done), ...v.missing.filter(m => noGear || m.got || m.done)],
+    buy: [...toGet.filter(m => m.essential && !["unrated", "repair"].includes(m.cause)), ...v.bring.filter(b => supply(b) || b.buy)],
+    look: toGet.filter(m => m.essential && ["unrated", "repair"].includes(m.cause)),
+    nice: toGet.filter(m => !m.essential),
+  };
+}
+
+return { start, mark, add, find, drop, put, move, write, load, build, view, split };
+})();
+if (typeof module !== "undefined") module.exports = { ...Gear, Trips };
 
 /* ---------- Screens ---------- */
 // They open in Good Dirt's own full-screen page (#sheet) through its sheet() function, and use its esc(), $() and ICON styles.
@@ -138,6 +260,77 @@ if (typeof document !== "undefined") (() => {
     if (!Gear.write(disk, next)) { message = "This phone wouldn't save that. It may be out of room."; undo = null; return false; }
     data = next; return true;
   }
+  /* What to bring and what to buy. index.html puts these inside the trip plan and redraws the page through its own render(). */
+  let lists = { trips: [] }, listsLocked = false, trip = null, now = null, openRow = "", say = "", loaded = false;
+  function loadAll() { refresh(); const r = Trips.load(disk); lists = r.data; listsLocked = !!r.locked; say = r.problem || (locked ? problem : ""); loaded = true; }
+  // The dates, dog and campfire come from Good Dirt. People and the vehicle carry over from your last list.
+  function current(camp) {
+    const had = Trips.find(lists, camp, S.start), last = lists.trips[lists.trips.length - 1], fresh = Trips.start({ camp, start: S.start, nights: S.nights });
+    return { ...(had || { ...fresh, people: last ? last.people : 1, type: last ? last.type : "car" }), nights: S.nights, dog: S.dog, fire: S.fire };
+  }
+  function view(camp) {
+    if (!loaded) loadAll();
+    trip = current(camp);
+    const list = Backpack.plan(Trips.build({ weather, rule, ruleOK, snowNear, addDays }, { data: DATA, fc: FC, today: TODAY }, trip), data.gear, data.settings), v = Trips.view(list, trip, data.gear);
+    return now = { list, v, ...Trips.split(v, !data.gear.length) };
+  }
+  function saveList(next) {
+    const all = Trips.put(lists, next);
+    if (listsLocked || !Trips.write(disk, all)) { say = "This phone wouldn't save that, so nothing was changed."; return; }
+    lists = all; trip = next; say = "";
+  }
+  const amount = r => r.id === "supply:food" ? "" : r.unit ? `${r.qty} ${r.qty === 1 ? r.unit.replace(/s$/, "") : r.unit}` : r.qty > 1 ? `${r.qty}` : "";
+  // The rules count food in person-days, which nobody shops in
+  const nameOf = r => r.id === "supply:food" ? `${r.name}, ${plural(trip.nights + 1, "day", "days")}${trip.people > 1 ? ` for ${trip.people} people` : ""}` : r.name;
+  const official = n => `${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">Official page</a>` : ""}${n.checked ? ` Checked ${nice(n.checked, true)}.` : ""}`;
+  const rowHTML = (r, where) => {
+    const key = where + r.id, open = openRow === key, name = esc(nameOf(r)), qty = amount(r), buying = where !== "bring", on = buying ? r.got || r.done : r.done, need = r.id.startsWith("need:"), D = `data-id="${esc(r.id)}"`;
+    const own = !need || r.cause !== "none" ? "" : `<button data-bp="own" data-kind="${esc(r.kind)}">I own one</button>`, fix = r.ownId ? `<button data-bp="edit" data-id="${esc(r.ownId)}">Change my gear</button>` : "";
+    return `<li class="bp-row ${on ? "done" : ""}"><button class="tick" role="checkbox" aria-checked="${on}" aria-label="${name}" data-bp="${buying ? "got" : "packed"}" ${D}>${TICK}</button>
+      <div><button class="bp-open" data-bp="row" data-key="${esc(key)}" aria-expanded="${open}"><b>${name}${qty ? ` <i>${qty}</i>` : ""}</b><span>${esc(r.reason)}</span></button>${r.warn ? `<p class="bp-warn">${esc(r.warn)}</p>` : ""}
+      ${open ? `<div class="bp-edit">${r.math && r.id !== "supply:food" ? `<p>${esc(r.math)}</p>` : ""}${r.suggested ? `<p>Your amount. Suggested: ${r.suggested}.</p>` : ""}${r.link ? `<p>${official(r)}</p>` : ""}<div>${r.id === "supply:food" ? "" : `<div class="step" role="group" aria-label="How many"><button data-bp="fewer" ${D} aria-label="Fewer" ${r.qty < 2 ? "disabled" : ""}>−</button><output>${r.qty}</output><button data-bp="moreof" ${D} aria-label="More">+</button></div>`}${own}${fix}<button data-bp="off" ${D}>${need ? "Not needed" : "Take off"}</button></div></div>` : ""}</div></li>`;
+  };
+  const rows = (L, where) => L.length ? `<ul class="bp-rows">${L.map(r => rowHTML(r, where)).join("")}</ul>` : "";
+  const adder = (where, words) => `<div class="bp-add"><label for="own-${where}">${words}</label><div><input id="own-${where}" type="text" maxlength="100" autocomplete="off" enterkeyhint="done"><button data-bp="addown" data-where="${where}">Add</button></div></div>`;
+  const seg = (k, cur, all) => `<div class="seg" role="group">${all.map(([x, label]) => `<button data-bp="set" data-key="${k}" data-value="${x}" aria-pressed="${cur === x}">${label}</button>`).join("")}</div>`;
+  const told = () => say ? `<p class="note" role="status">${esc(say)}</p>` : "";
+  const empty = () => data.gear.length ? "" : `<div class="panel"><p>${esc("Check off what you own once. After that, this list picks from your gear and shows what's missing.")}</p><button class="line" data-bp="quick">Check off my gear</button></div>`;
+  globalThis.Pack = {
+    // How much is left, for the plan's headings
+    counts(camp) { const n = view(camp); return { bring: n.bring.length, packed: n.bring.filter(r => r.done).length, buy: [...n.buy, ...n.look].filter(r => !r.got && !r.done).length }; },
+    notes: () => now.list.notes,
+    bring() {
+      const { list, v } = now, w = v.weight, who = `${plural(trip.people, "person", "people")}, ${trip.dog ? "with a dog" : "no dog"}, by ${trip.type}`;
+      return `${told()}${empty()}<details class="bp-who"><summary><span>For ${who}</span><u>Change</u></summary>
+        <div class="row"><b>People</b><div class="step"><button data-bp="people" data-value="-1" aria-label="One person fewer" ${trip.people < 2 ? "disabled" : ""}>−</button><output>${trip.people}</output><button data-bp="people" data-value="1" aria-label="One more person">+</button></div></div>
+        <b>Going by</b>${seg("type", trip.type, [["car", "Car"], ["motorcycle", "Motorcycle"]])}
+        <label class="bp-f">How you sleep<select data-pack="sleeper">${[["unsure", "Not sure"], ["cold", "Cold"], ["average", "Average"], ["warm", "Warm"]].map(([x, l]) => `<option value="${x}"${(data.settings.sleeper || "unsure") === x ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+        ${trip.dog ? `<label class="bp-f">Dog's weight, in pounds<input data-pack="dogWeightLb" type="number" inputmode="decimal" min="1" max="250" value="${esc(data.settings.dogWeightLb ?? "")}" placeholder="60 if left blank" autocomplete="off"></label>` : ""}
+        <p class="small">The dog and campfire settings are in Filters. All of this stays on your phone.</p></details>
+        ${list.weather.sure && !list.weather.padded ? "" : `<p class="small">${esc(list.weather.label)}</p>`}
+        ${rows(now.bring, "bring")}${adder("bring", "Bring something else")}
+        ${v.leave.length ? `<details class="bp-left"><summary><span>${plural(v.leave.length, "thing", "things")} staying home</span></summary><ul class="bp-rows">${v.leave.map(l => `<li class="bp-row left"><div><b>${esc(l.name)}</b><p>${esc(l.reason)}</p></div><button data-bp="on" data-id="${esc(l.id)}" aria-label="Bring ${esc(l.name)} anyway">Bring</button></li>`).join("")}</ul></details>` : ""}
+        ${v.removed.length ? `<details class="bp-left"><summary><span>${plural(v.removed.length, "thing", "things")} you took off</span></summary><ul class="bp-rows">${v.removed.map(l => `<li class="bp-row left"><div><b>${esc(nameOf(l))}</b></div><button data-bp="unoff" data-id="${esc(l.id)}" aria-label="Put ${esc(l.name)} back">Put back</button></li>`).join("")}</ul></details>` : ""}
+        ${w.gearLb || w.waterLb ? `<p class="small">${w.gearLb ? `Gear with a weight entered adds up to ${w.gearLb} pounds. ` : ""}${w.waterLb ? `Water weighs about ${w.waterLb} pounds.` : ""}</p>` : ""}`;
+    },
+    buy() {
+      const n = now;
+      return `${told()}<p class="small">Tick what you've bought or already have at home.${data.gear.length ? " Missing gear you tick joins the bring list." : ""}</p>${rows(n.buy, "buy")}
+        ${n.look.length ? `<h3>Look at yours first</h3>${rows(n.look, "buy")}` : ""}${n.nice.length ? `<h3>Nice to have</h3>${rows(n.nice, "buy")}` : ""}${adder("buy", "Buy something else")}`;
+    },
+    // New arrival day: the lists come along
+    move(from, to) { if (!loaded) loadAll(); if (listsLocked) return; const next = Trips.move(lists, from, to); if (Trips.write(disk, next)) lists = next; },
+  };
+  const findRow = b => [...now.v.bring, ...now.v.missing, ...now.v.leave, ...now.v.removed].find(x => x.id === b.dataset.id);
+  const change = (b, edit) => { const r = findRow(b); if (r) saveList(Trips.mark(trip, r, edit(r))); render(); };
+  function addOwn(where) { const e = $("#own-" + where), next = Trips.add(trip, e.value, where === "buy"); if (next !== trip) { saveList(next); if (!say) e.value = ""; } render(); }
+  // Sleep and the dog's weight belong to you, not to one list, so they're saved with your gear
+  function setting(k, v) {
+    const settings = { ...data.settings }, lb = parseFloat(v);
+    if (k === "sleeper") settings.sleeper = v; else if (lb >= 1 && lb <= 250) settings.dogWeightLb = lb; else delete settings.dogWeightLb;
+    say = commit({ ...data, settings }) ? "" : message; message = ""; render();
+  }
+
   function refresh() { const r = Gear.load(disk); data = r.data; locked = !!r.locked; if (r.problem) problem = r.problem; }
 
   const about = i => { const d = i.details, out = [];
@@ -169,7 +362,10 @@ if (typeof document !== "undefined") (() => {
       ${Gear.previous(disk) ? '<button class="bp-link" data-bp="previous">Put back the gear I had before the last import</button>' : ""}</section>`), focus);
     message = "";
   }
-  const goHome = focus => { const y = keepScroll; home(focus); if (!focus) $("#sheet").scrollTop = message ? 0 : y; };
+  // Opened from a trip plan, the gear screens go straight back to it
+  let direct = false;
+  const leave = () => { if (direct) { message = ""; shut($("#sheet")); } else goHome(); };
+  const goHome = focus => { direct = false; const y = keepScroll; home(focus); if (!focus) $("#sheet").scrollTop = message ? 0 : y; };
 
   /* Adding and editing */
   const select = (id, value, options, blank) => `<select id="${id}">${blank == null ? "" : `<option value="">${blank}</option>`}${options.map(([v, t]) => `<option value="${esc(v)}" ${String(value) === String(v) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
@@ -220,7 +416,7 @@ if (typeof document !== "undefined") (() => {
     if (r.problem) { message = r.problem; undo = null; return form(/name/.test(r.problem) ? "#bp-name" : "#bp-category"); }
     if (!commit(r.data)) return form();
     message = `${r.item.name} saved.`; undo = null;
-    if (another) start(); else { draft = null; goHome(); }
+    if (another) start(); else { draft = null; leave(); }
   }
   function start(item) { draft = item ? { ...item, details: { ...item.details } } : { name: "", category: "", qty: 1, condition: "ready", always: false, details: {} }; picked = !!item; form(item ? null : "#bp-name"); $("#bp-details").dataset.for = Gear.fieldsFor(draft).join(); }
 
@@ -270,10 +466,18 @@ if (typeof document !== "undefined") (() => {
   function bring(next, done) { message = !locked && Gear.replaceAll(disk, next) ? done : locked ? problem : "This phone wouldn't save that, so nothing was changed."; incoming = null; undo = null; const keep = problem; refresh(); problem = locked ? keep : ""; goHome(); }
 
   const act = {
-    open() { query = ""; message = ""; undo = null; problem = ""; keepScroll = 0; refresh(); home(); },
-    home() { goHome(); }, cancel() { draft = null; goHome(); }, quick() { keepScroll = 0; quick(); },
+    open() { query = ""; message = ""; undo = null; problem = ""; keepScroll = 0; direct = false; loadAll(); home(); },
+    packed(b) { change(b, r => ({ done: r.done ? 0 : r.qty })); }, got(b) { change(b, r => r.got || r.done ? { got: false, done: 0 } : { got: true }); },
+    row(b) { openRow = openRow === b.dataset.key ? "" : b.dataset.key; render(); },
+    fewer(b) { change(b, r => ({ qty: Math.max(1, r.qty - 1) })); }, moreof(b) { change(b, r => ({ qty: r.qty + 1 })); },
+    off(b) { openRow = ""; change(b, () => ({ off: true, done: 0, got: false })); }, unoff(b) { change(b, () => ({ off: false })); }, on(b) { change(b, () => ({ on: true, off: false })); },
+    own(b) { const r = Gear.toggleQuick(data, b.dataset.kind); openRow = ""; say = r.data !== data && commit(r.data) ? "" : r.problem || message; message = ""; render(); },
+    people(b) { saveList({ ...trip, people: Math.min(20, Math.max(1, trip.people + +b.dataset.value)) }); render(); },
+    set(b) { saveList({ ...trip, [b.dataset.key]: b.dataset.value }); render(); },
+    addown(b) { addOwn(b.dataset.where); },
+    home() { leave(); }, cancel() { draft = null; leave(); }, quick() { direct = !$("#sheet").open; keepScroll = 0; quick(); },
     add() { keepScroll = $("#sheet").scrollTop; undo = null; start(); },
-    edit(b) { const i = data.gear.find(x => x.id === b.dataset.id); if (i) { keepScroll = $("#sheet").scrollTop; undo = null; start(i); } },
+    edit(b) { const i = data.gear.find(x => x.id === b.dataset.id); if (i) { direct = !$("#sheet").open; keepScroll = $("#sheet").scrollTop; undo = null; start(i); } },
     save() { submit(false); }, "save-more"() { submit(true); },
     delete() { const r = Gear.remove(data, draft.id); if (commit(r.data)) { undo = r.undo; message = `${r.undo.item.name} deleted.`; } draft = null; goHome(); },
     undo() { const u = undo; undo = null; if (u && commit(Gear.putBack(data, u))) message = `${u.item.name} is back.`; goHome(); },
@@ -297,12 +501,13 @@ if (typeof document !== "undefined") (() => {
     }
   });
   document.addEventListener("change", async e => {
-    if (e.target.id === "bp-category" || e.target.id === "bp-kind") {
+    if (e.target.dataset.pack) setting(e.target.dataset.pack, e.target.value);
+    else if (e.target.id === "bp-category" || e.target.id === "bp-kind") {
       read();
       if (e.target.id === "bp-category") picked = !!e.target.value;
       else if (draft.kind && !picked) { draft.category = Backpack.KINDS.find(k => k.id === draft.kind).category; $("#bp-category").value = draft.category; }
       reshape();
     } else if (e.target.id === "bp-file") { const f = e.target.files[0]; if (!f) return; let t = ""; if (f.size < 5e6) try { t = await f.text(); } catch { /* read as empty, which is refused below */ } review(t); }
   });
-  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "bp-name") { e.preventDefault(); submit(false); } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "bp-name") { e.preventDefault(); submit(false); } else if (e.key === "Enter" && /^own-/.test(e.target.id)) { e.preventDefault(); addOwn(e.target.id.slice(4)); } });
 })();
