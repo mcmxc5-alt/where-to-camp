@@ -49,11 +49,12 @@ h1{font-size:33px}
 .q{margin-top:26px}.q h2{font-size:20px}
 .dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .opt{border:2px solid var(--i);border-radius:var(--r);padding:10px 14px;min-height:66px}.opt b{display:block;line-height:1.2}.opt[aria-pressed=true]{background:var(--i);color:var(--o)}
-/* One calendar that scrolls through the months. The half row at the bottom shows there's more. */
+/* One calendar with no break between months. The line above names the month on show, and the half row at the bottom shows there's more. */
 .cal{background:var(--card);border-radius:var(--r);margin-top:10px;overflow:hidden}.wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:14px;color:var(--soft);padding:8px 10px 4px;border-bottom:1.5px solid var(--rule)}
-#days{height:206px;overflow:hidden auto;overscroll-behavior:contain;padding:0 10px;scrollbar-width:none}#days::-webkit-scrollbar{display:none}#days h3{position:sticky;top:0;z-index:1;background:var(--card);font-size:17px;line-height:32px;padding-left:4px}
+#mon{font-size:17px;font-weight:700;padding:10px 14px 0}
+#days{height:198px;overflow:hidden auto;overscroll-behavior:contain;padding:0 10px;scrollbar-width:none}#days::-webkit-scrollbar{display:none}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
-.grid button{height:44px;text-align:center}.grid button:disabled{opacity:.35;cursor:default}
+.grid button{height:44px;text-align:center}.grid small{display:block;font-size:13px;font-weight:700;line-height:1;margin-bottom:-1px}.grid button:disabled{opacity:.35;cursor:default}
 .grid .in{background:#eec6a6}.grid .first{background:var(--i);color:var(--o);border-radius:10px 0 0 10px;font-weight:700;opacity:1}.grid .last{border-radius:0 10px 10px 0}
 .step{display:flex;align-items:center}.step button{width:48px;height:48px;border:2px solid var(--i);border-radius:var(--r);text-align:center;font-size:25px;line-height:1;flex:none;font-weight:700}.step button:disabled{opacity:.3;cursor:default}.step output{width:54px;text-align:center;font-size:22px;font-weight:700}
 .big{font-size:20px;font-weight:700;white-space:nowrap}
@@ -619,15 +620,16 @@ function hills(w){
   ${spots.map(s=>`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${R}" fill="${s.on?"#ec8752":"#f9faf1"}" stroke="#1d2f26" stroke-width="${R>4?2:1.2}"/>`).join("")}</svg>`}
 const mix=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),p=h(a),q=h(b);return"#"+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,"0")).join("")};
 const monthName=m=>toDate(m+"-01").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"});
-const addMonth=(m,n)=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1+n,1)).toISOString().slice(0,7);
-const calMonth=memo(m=>{const first=m+"-01";return{name:monthName(m),lead:toDate(first).getUTCDay(),days:Array.from({length:daysBetween(first,addMonth(m,1)+"-01")},(_,i)=>addDays(first,i)).map(d=>({d,n:+d.slice(8),say:nice(d)}))}});
+const calWeeks=memo(from=>{const sun=addDays(from,-toDate(from).getUTCDay());return Array.from({length:57*7},(_,i)=>{const d=addDays(sun,i),n=+d.slice(8);return{d,n,say:nice(d),mon:n===1?toDate(d).toLocaleDateString("en-US",{month:"short",timeZone:"UTC"}):""}})});
+const calFrom=()=>S.start&&S.start<TODAY?S.start:TODAY;
+let calRow=0; // the week at the top of the calendar
+const calName=()=>monthName(calWeeks(calFrom())[Math.min(56,calRow)*7+3].d.slice(0,7)); // most of that week's days are in this month
 function calendar(){
-  const end=S.start&&addDays(S.start,S.nights),from=S.start&&S.start<TODAY?S.start:TODAY,m0=from.slice(0,7);let h="";
-  for(let k=0;k<13;k++){const m=addMonth(m0,k),{name,lead,days}=calMonth(m),skip=k?0:Math.floor((lead+ +from.slice(8)-1)/7)*7; // weeks already over aren't shown
-    h+=`<section><h3>${name}</h3><div class="grid">${"<span></span>".repeat(skip?0:lead)}${days.slice(Math.max(0,skip-lead)).map(({d,n,say})=>`<button data-day="${d}" class="${!S.start||d<S.start||d>end?"":d===S.start?"in first":d===end?"in last":"in"}" ${d<TODAY?"disabled":""} aria-pressed="${d===S.start}" aria-label="Arrive ${say}">${n}</button>`).join("")}</div></section>`}
-  return`<div class="cal"><div class="wk" aria-hidden="true">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<span>${d}</span>`).join("")}</div><div id="days">${h}</div></div>`}
-// Bring the trip into view in the calendar, just under its month's name
-function showTrip(smooth){const c=$("#days"),b=c&&S.start&&$(`#days [data-day="${S.start}"]`);if(b)c.scrollTo({top:c.scrollTop+b.getBoundingClientRect().top-c.getBoundingClientRect().top-32,behavior:smooth&&!still()?"smooth":"auto"})}
+  const end=S.start&&addDays(S.start,S.nights);
+  return`<div class="cal"><div id="mon" aria-hidden="true">${calName()}</div><div class="wk" aria-hidden="true">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<span>${d}</span>`).join("")}</div><div id="days"><div class="grid">${calWeeks(calFrom()).map(({d,n,say,mon})=>`<button data-day="${d}" class="${!S.start||d<S.start||d>end?"":d===S.start?"in first":d===end?"in last":"in"}" ${d<TODAY?"disabled":""} aria-pressed="${d===S.start}" aria-label="Arrive ${say}">${mon?`<small>${mon}</small>`:""}${n}</button>`).join("")}</div></div></div>`}
+document.addEventListener("scroll",e=>{if(e.target.id!=="days")return;const k=Math.round(e.target.scrollTop/44);if(k!==calRow){calRow=k;$("#mon").textContent=calName()}},{capture:true,passive:true});
+// Bring the trip's week to the top of the calendar
+function showTrip(smooth){const c=$("#days"),b=c&&S.start&&$(`#days [data-day="${S.start}"]`);if(b)c.scrollTo({top:c.scrollTop+b.getBoundingClientRect().top-c.getBoundingClientRect().top,behavior:smooth&&!still()?"smooth":"auto"})}
 function drawTrip(){
   const f1=nextFriday(TODAY),f2=addDays(f1,7),sat=[0,6].includes(toDate(TODAY).getUTCDay()),near=DATA.places.filter(p=>p.driveMin<=S.drive).length;
   const opt=(d,t)=>`<button class="opt" data-day="${d}" data-quick aria-pressed="${S.start===d}"><b>${t}</b>${span(d)}</button>`;
