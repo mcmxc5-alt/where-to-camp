@@ -66,8 +66,8 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - Lead: no store prices and no meal plans.
 - Owner asked for a calendar that scrolls instead of month arrows. It is always on the first screen, in its own scrolling box, so "Choose another date" is gone. It covers 13 months.
 
-## Stage 3 and the first new places (private preview, not live)
-- Four places approved by the owner for a private preview: William Heise, Idyllwild, Jumbo Rocks, Indian Cove. Before they go live: replace the monthly temperatures (`typicalHigh`, `typicalLow`), which are filled in between four real months, and settle how the weekly check reads Joshua Tree's alerts, because its page needs a real browser.
+## Stage 3 and the first new places (live 2026-12-30)
+- Four places approved by the owner: William Heise, Idyllwild, Jumbo Rocks, Indian Cove. Their monthly temperatures are estimated between four real months, and only show past the 16-day forecast. The weekly check can't read Joshua Tree's alerts, so closures and campfires there say "Ask".
 - `booking` on every place, in the normal rule shape. `state`: `required`, `optional`, `first` (first come), `season` (bookable from `bookFrom` to `bookTo`, first come the rest of the year), `bookable` (a booking page exists, nobody says it's required) or `unknown`. `book` is the booking page. "Bookable" must never read as "required", and an unconfirmed answer is "ask", never a yes.
 - `yearly` on a closure or fire rule: `{state, from: "MM-DD", to: "MM-DD", text}`. `banned` for fires, `closed` or `part` (some sites only) for closures. It counts even when the rest of the rule isn't confirmed, because it only makes the app more careful.
 - Closed with no reopening date: ruled out for trips in the next 14 days, "Call first" for later ones.
@@ -77,7 +77,7 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - When a rule shows "Ask", its official wording is always shown word for word under Rules, or "No official wording found" (asked for by the owner).
 - The weekly check may not touch `booking` or `yearly`. Its instructions don't mention them yet: changing them needs the owner's OK.
 
-- The other 71 researched places are in `places.json` on this branch, for the private preview only. The owner has not approved them for the live site. Two passes read the official pages (through a page reader, so quotes match between two copies, not against the raw page). Where the passes disagreed, the stricter answer was kept.
+- The other 71 researched places are in `places.json` and the map on the working branch only, for the private preview. Not approved for the live site. Official pages were read twice through a page reader; where the readings disagreed, the stricter answer was kept. Rules shared by three or more places are named `auto...`.
 - Joshua Tree closures and campfires are all "Ask", because its live alerts can't be read automatically. A booking page listing no closure doesn't confirm a Forest Service camp is open.
 - Rules that repeat across three or more places are shared rules named `auto...`, so one update covers them all.
 
