@@ -229,3 +229,10 @@ test("no vehicle ever makes a road look better than it does for the Crosstrek", 
 test("the questions to ask name the person's own vehicle", () => {
   for (const car of ["car", "4x4"]) { const d = mine("Irvine", car); assert.ok(!/Crosstrek/.test(JSON.stringify(d).match(/"ask":"[^"]*"/g).join()), car); assert.ok(JSON.stringify(d).includes(app.CARS[car].it), car); assert.equal(d.gas.mpg, app.CARS[car].mpg); }
 });
+
+test("a closure that ends before the trip still means a call, even when the closure was confirmed", () => {
+  const data = places(), p = data.places.find(x => x.id === "paso-picacho");
+  p.closure = { source: "permit", confirms: true, result: "ok", written: null, lastCheck: TODAY, quote: "Q", meaning: "M", state: "closed", from: "2026-12-26", to: "2026-12-31" };
+  const x = judged("paso-picacho", forecast(data), { start: "2027-01-02" }, data);
+  assert.deepEqual(causes(x), ["Closure"]); assert.match(x.check[0].ask, /reopen/);
+});
