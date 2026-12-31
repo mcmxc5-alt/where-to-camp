@@ -81,6 +81,7 @@ select.from{-webkit-appearance:none;appearance:none;width:100%;min-height:56px;m
 .panel{background:var(--card);border-radius:var(--r);padding:18px;margin-top:16px}.panel h2{font-size:22px}.panel p{margin:6px 0 16px}.panel p:first-child{margin-top:0}.panel .small{margin:8px 0 14px}.panel>:last-child{margin-bottom:0}
 .out{margin-top:8px}.out li{border-top:1.5px solid var(--rule)}.out ul{list-style:none;padding:0}.out li button{display:block;width:100%;padding:10px 0;min-height:48px}.out b{display:block}
 .note{background:var(--al);color:var(--ali);border-radius:var(--r);padding:10px 14px;margin:10px 0 12px;font-weight:700;line-height:1.3}
+.since{font-weight:400}.since p{font-weight:700}.since ul{margin:4px 0 0;padding-left:20px}.since .link{min-height:44px}
 .fine{margin-top:26px;font-size:16px;color:var(--soft)}.fine p{margin-top:8px}
 .sort{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}.sort select{-webkit-appearance:none;appearance:none;min-height:48px;padding:0 24px 0 12px;border:0;border-radius:0;font-weight:700;text-align:right;text-align-last:right;background:linear-gradient(45deg,transparent 50%,var(--i) 50%) right 7px center/7px 7px no-repeat,linear-gradient(-45deg,transparent 50%,var(--i) 50%) right 0 center/7px 7px no-repeat}.sort+.places{margin-top:4px}
 /* The map. Dark pins work, orange ones need a call, pale ones are ruled out. */
@@ -479,7 +480,7 @@ function restore(){
 }
 /* The plan: one trip the person has chosen. It keeps its own dates and the filters it was chosen with, so looking around never changes it.
    Storage key `plan`: {id, s: {start, nights, dog, fire, and the rest of the filters}}. */
-const readPlan=()=>{const p=store.get("plan");return p&&typeof p.id==="string"&&p.s&&/^\d{4}-\d\d-\d\d$/.test(p.s.start||"")&&p.s.nights>=1?{id:p.id,s:{...DEFAULTS,...p.s}}:null};
+const readPlan=()=>{const p=store.get("plan");return p&&typeof p.id==="string"&&p.s&&/^\d{4}-\d\d-\d\d$/.test(p.s.start||"")&&p.s.nights>=1?{id:p.id,s:{...DEFAULTS,...p.s},was:p.was&&typeof p.was==='object'?p.was:null}:null};
 let plan=readPlan(),planWas=null,planSay="";
 const planOver=()=>plan&&(addDays(plan.s.start,plan.s.nights)<TODAY||!DATA.places.some(p=>p.id===plan.id));
 const clearOld=()=>{if(planOver()){plan=null;planWas=null;planSay="";store.set("plan",null)}};
@@ -498,10 +499,28 @@ function setPlan(next){
 }
 function addPlan(){
   const was=plan,s=was&&was.id===pick?{...was.s,nights:S.nights}:Object.fromEntries(KEYS.map(k=>[k,S[k]]));s.start=S.start; // moving a plan keeps its dog and campfire answers
-  if(!setPlan({id:pick,s})){planSay="This phone wouldn't save the plan. It may be out of room.";planWas=null}
+  if(!setPlan({id:pick,s,was:snapOf(find(pick))})){planSay="This phone wouldn't save the plan. It may be out of room.";planWas=null}
   else{planWas=was;planSay=!was?"Added to your plan. Nothing is booked yet.":was.id===pick?`Moved to ${span()}.`:`Swapped in for ${shortName(was.id)}. Its packing ticks are saved.`}
   OPEN.plan=new Set(PARTS);goTo("plan");
 }
+// What the weather and the place looked like when the plan was made, so the Plan tab can say what has changed since.
+// Storage: `was` inside `plan`: {at, st, and with a full forecast hi, lo, rain, gust}.
+const snapOf=v=>({at:Date.now(),st:v.st,...(v.forecast&&!unsure(v.x.w)?{hi:v.hi,lo:v.lo,rain:v.rain,gust:v.gust}:{})});
+function changes(v){
+  const w=plan.was,out=[],full=v.forecast&&!unsure(v.x.w);if(!w)return out;
+  if(full&&w.rain==null)out.push("There's a full forecast for these dates now.");
+  if(full&&w.rain!=null){
+    if(Math.abs(v.rain-w.rain)>=20)out.push(`The chance of rain is ${v.rain>w.rain?"up":"down"} from ${w.rain}% to ${v.rain}%.`);
+    if(Math.abs(v.gust-w.gust)>=10)out.push(`Gusts are ${v.gust>w.gust?"up":"down"} from ${w.gust} to ${v.gust} mph.`);
+    if(Math.abs(v.lo-w.lo)>=7)out.push(`Nights are ${v.lo<w.lo?"colder":"warmer"}: ${v.lo}° now, ${w.lo}° before.`);
+    if(Math.abs(v.hi-w.hi)>=8)out.push(`Days are ${v.hi<w.hi?"cooler":"hotter"}: ${v.hi}° now, ${w.hi}° before.`);
+  }
+  if(w.st!==v.st&&v.st==="out")out.push("This place worked for your trip then. It's ruled out now.");
+  else if(w.st!==v.st&&v.st==="call"&&w.st!=="out")out.push("This place didn't need a call then. It does now.");
+  else if(w.st==="call"&&v.st==="fits")out.push("This place needed a call then. Nothing needs one now.");
+  return out;
+}
+const changedHTML=v=>{const c=changes(v);return c.length?`<div class="note since"><p>Since ${md(iso(new Date(plan.was.at-8*36e5)))}, when you last looked this over:</p><ul>${c.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><button class="link" data-a="seen">OK, got it</button></div>`:""};
 // A phone from before the Plan tab: the place with ticks or a packing list for the current trip becomes the plan
 function adopt(){
   if(localStorage.getItem("plan")!=null||!S.start)return;
@@ -892,8 +911,9 @@ function drawPlan(){
   const said=planSay?`<div class="said" role="status"><p>${esc(planSay)}</p>${planWas?'<button class="link" data-a="unplan">Undo</button>':""}</div>`:"";
   if(!plan)return put($("#app"),`${said}<h1 tabindex="-1">No plan yet</h1><p class="lead">Pick a place and tap “Add to my plan”. Your packing list, shopping list and what's left to do will be here.</p><button class="go plan" data-a="look">Find places</button>`);
   inPlan(()=>{
-    const v=find(plan.id),p=v.p,F=facts(v),n=Pack.counts(p.id),notes=Pack.notes().filter(t=>t.id!=="fire"),fire=Pack.notes().find(t=>t.id==="fire"),open=openParts();
-    put($("#app"),`${said}<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><div class="when"><b>${tripText()}</b><button class="link" data-a="redate">Change dates</button></div>${notices()}${stateHTML(v)}
+    const v=find(plan.id);if(!plan.was&&(FC||!loading)){plan.was=snapOf(v);store.set("plan",plan)} // a plan from before this was added starts counting from now
+    const p=v.p,F=facts(v),n=Pack.counts(p.id),notes=Pack.notes().filter(t=>t.id!=="fire"),fire=Pack.notes().find(t=>t.id==="fire"),open=openParts();
+    put($("#app"),`${said}<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><div class="when"><b>${tripText()}</b><button class="link" data-a="redate">Change dates</button></div>${notices()}${changedHTML(v)}${stateHTML(v)}
     ${sumHTML(v,F)}
     <div class="parts">
     ${part("forget","Don't forget",left(v)?`${left(v)} left`:"All done",`${fireHTML(v)}${notes.map(t=>`<p class="warn">${esc(t.text)}</p>`).join("")}${fire?`<p class="small">${esc(fire.text)}</p>`:""}${todoHTML(v)}`)}
@@ -970,6 +990,7 @@ document.addEventListener("click",e=>{
   else if(d.a==="plan"){want=pick;goTo("trip")}
   else if(d.a==="add")addPlan();
   else if(d.a==="send")sendTrip();
+  else if(d.a==="seen"){plan.was=inPlan(()=>snapOf(find(plan.id)));store.set("plan",plan);render()}
   else if(d.a==="redate"){want=plan.id;S.start=plan.s.start;S.nights=plan.s.nights;planSay="";planWas=null;goTo("trip")}
   else if(d.a==="offplan"){planWas=plan;setPlan(null);planSay=`Removed ${shortName(planWas.id)}. Its packing ticks are saved.`;goTo("plan")}
   else if(d.a==="unplan"){const p=planWas;planWas=null;setPlan(p);planSay=`Back to ${shortName(p.id)}, ${span(p.s.start,p.s.nights)}.`;goTo("plan")}
