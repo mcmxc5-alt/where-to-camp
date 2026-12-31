@@ -116,6 +116,7 @@ The owner gave one hour of free rein on 2026-12-30. Everything is on `free-hour`
 - `plan.was` is what the weather and the place looked like when the plan was last looked over. The Plan tab lists what changed since. A plan from before gets one on first view.
 - The forecast request now also asks for `cloud_cover_mean`. It could not be tested from here. If Open-Meteo refuses it, the app falls back to the old request, then to the oldest.
 - During a trip the plan's chart is for tonight (`skyDay`), and before noon that means the night just ending.
+- Asked for by the owner: the drive line on Trip has a handle at each end (`#away` and `#drive`). Only the handles take a finger, and a tap on the line moves the nearer one. The shortest drive in Filters is the same number.
 - Calendar days carry a dot for the new moon and a ring for the full moon.
 - New files are in the service worker's list. `extras.test.mjs` runs with the other tests.
 
