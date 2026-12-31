@@ -863,24 +863,27 @@ const daylight=p=>{const n=S.start&&nightAt(p.id,S.start);return!n?"":S.start===
 let skyHour=null; // which hour of the night the chart shows. null is the app's pick.
 const skyHours=n=>{const a=[];for(let t=Math.ceil(n.dark/36e5)*36e5;t<=n.dawn;t+=36e5)a.push(t);return a.length?a:[n.dark]};
 // The app's pick: the first whole hour with no moon, or the first dark hour
-const skyPick=(n,H)=>Math.max(0,H.findIndex(t=>t>=(n.from||n.dark)));
+const skyPick=(n,H)=>{const now=Date.now(),i=now>n.dark-36e5&&now<n.dawn?H.findIndex(t=>t>=now-18e5):-1;return i>=0?i:Math.max(0,H.findIndex(t=>t>=(n.from||n.dark)))};
 const moonWords=n=>{const m=n.moon,full=n.dawn-n.dark;return n.moonless*36e5>=full-18e5?"Dark all night, with no moon to wash out the stars.":n.moonless>=1?`No moon from ${clock(n.from)} to ${clock(n.to)}. Those are the best hours for stars.`:`The moon is up most of the night, ${Math.round(m.lit*100)}% lit.${m.lit>.5?" Only the brighter stars will show.":""}`};
 // Forecast cloud for the first day of the trip, 0 to 100, or null when there's no forecast for it
 const cloudOn=(id,day)=>{const f=FC&&FC.places&&FC.places[id],i=f&&f.cloud?f.time.indexOf(day):-1,c=i<0?null:f.cloud[i];return c==null?null:Math.round(c)};
-const skyTease=p=>{const n=nightAt(p.id,S.start),c=cloudOn(p.id,S.start);return c!=null&&c>=60?"Cloudy":skyShort(n)+(Sky.glow(p.lat,p.lon)>=12?", city glow":"")};
+// Which night the sky is for: the first night, or tonight once the trip is under way. Before noon, "tonight" is the night just ending.
+const skyDay=(start=S.start,nights=S.nights)=>{const last=addDays(start,nights-1),t=new Date().getHours()<12?addDays(TODAY,-1):TODAY;return t>start&&t<=last?t:start};
+const skyNight=()=>view==="plan"?nightAt(plan.id,skyDay(plan.s.start,plan.s.nights)):nightAt(pick,skyDay());
+const skyTease=p=>{const n=nightAt(p.id,skyDay()),c=cloudOn(p.id,skyDay());return c!=null&&c>=60?"Cloudy":skyShort(n)+(Sky.glow(p.lat,p.lon)>=12?", city glow":"")};
 const skyShort=n=>n.moonless*36e5>=n.dawn-n.dark-18e5?"No moon":n.moonless>=1?(n.from>n.dark+6e5?"No moon after "+clock(n.from):"No moon until "+clock(n.to)):n.moon.lit>.5?"Bright moon":"Some moon";
 function skyHTML(p){
-  const n=nightAt(p.id,S.start);if(!n)return"<p>The sky couldn't be worked out for this date.</p>";
+  const day=skyDay(),n=nightAt(p.id,day);if(!n)return"<p>The sky couldn't be worked out for this date.</p>";
   const H=skyHours(n),i=Math.max(0,Math.min(H.length-1,skyHour??skyPick(n,H))),t=H[i],D=Sky.dome(t,p.lat,p.lon),up=[...(D.moon?["the Moon"]:[]),...D.planets.map(x=>x.name)],m=n.moon,hr=clock(t).replace(":00","");
-  const cl=cloudOn(p.id,S.start);
+  const cl=cloudOn(p.id,day),first=day===S.start;
   return`<p><b>${cl!=null&&cl>=60?"Clouds are likely to hide the stars. ":""}${moonWords(n)}${Sky.glow(p.lat,p.lon)>=12?" City lights will hide the fainter stars here.":""}</b></p>${n.shower?`<p>The ${n.shower} meteor shower peaks around this night. Look up after midnight.</p>`:""}
   <dl class="sum"><dt>Sunset</dt><dd>${clock(n.sunset)}<small>In the ${n.setWay}</small></dd><dt>Fully dark</dt><dd>${clock(n.dark)} to ${clock(n.dawn)}</dd><dt>Moon</dt><dd>${m.name}, ${Math.round(m.lit*100)}% lit<small>${m.set?"Sets "+clock(m.set):m.rise?"Rises "+clock(m.rise):m.upAtDark?"Up all night":"Down all night"}</small></dd><dt>City lights</dt><dd>${Sky.glowWords(Sky.glow(p.lat,p.lon))}<small>A rough estimate from how far the cities are, not a measurement</small></dd><dt>Clouds</dt><dd>${cl==null?"No forecast yet":cl<25?"Mostly clear":cl<60?"Partly cloudy":"Mostly cloudy"}${cl==null?"":`<small>About ${cl}% cloud cover that day</small>`}</dd><dt>Sunrise</dt><dd>${n.sunrise?clock(n.sunrise)+`<small>In the ${n.riseWay}, so shade on that side keeps the morning cool</small>`:"Unknown"}</dd></dl>
-  <canvas id="sky" data-t="${t}" data-lat="${p.lat}" data-lon="${p.lon}" role="img" aria-label="Star chart for ${hr} on ${md(S.start)}. ${up.length?"Up: "+listWords(up)+".":""}"></canvas>
+  <canvas id="sky" data-t="${t}" data-lat="${p.lat}" data-lon="${p.lon}" role="img" aria-label="Star chart for ${hr} on ${md(day)}. ${up.length?"Up: "+listWords(up)+".":""}"></canvas>
   <div class="row skyat"><span id="skl">Sky at</span><div class="step" role="group" aria-labelledby="skl"><button data-sky="-1" aria-label="An hour earlier" ${i<1?"disabled":""}>−</button><output aria-live="polite">${hr}</output><button data-sky="1" aria-label="An hour later" ${i>=H.length-1?"disabled":""}>+</button></div></div>
   ${still()?"":'<button class="link" data-a="night">Watch the whole night go by</button>'}
   <p>${up.length?`Up at ${hr}: ${listWords(up)}.`:`No moon or bright planets are up at ${hr}.`}</p>
-  <p class="small">Hold the phone overhead, screen down, N to the north. This is your first night, ${md(S.start)}.</p>`}
-const skyPart=p=>{const n=S.start&&nightAt(p.id,S.start);return n?part("sky","Night sky",skyTease(p),openParts().has("sky")?skyHTML(p):""):""};
+  <p class="small">Hold the phone overhead, screen down, N to the north. This is ${first?"your first night":"tonight"}, ${md(day)}.</p>`}
+const skyPart=p=>{const n=S.start&&nightAt(p.id,skyDay());return n?part("sky","Night sky",skyTease(p),openParts().has("sky")?skyHTML(p):""):""};
 const paintSky=()=>{const c=$("#sky");if(c)Sky.paint(c,still())};
 /* If the camp is full or closed: real places that suit the same trip and don't need a reservation */
 function backupHTML(p){
@@ -976,7 +979,7 @@ document.addEventListener("click",e=>{
   else if(d.day){setStart(d.day);update();if("quick" in d)showTrip(true)}
   else if(d.nights){S.nights=Math.max(1,Math.min(7,S.nights+ +d.nights));update()}
   else if(d.near){setStart(d.near);all=false;update();$("#scroll").scrollTop=0}
-  else if(d.sky){const n=nightAt(view==="plan"?plan.id:pick,view==="plan"?plan.s.start:S.start),H=skyHours(n);skyHour=Math.max(0,Math.min(H.length-1,(skyHour??skyPick(n,H))+ +d.sky));render()}
+  else if(d.sky){const n=skyNight(),H=skyHours(n);skyHour=Math.max(0,Math.min(H.length-1,(skyHour??skyPick(n,H))+ +d.sky));render()}
   else if(d.backup){if(view==="plan"){S.start=plan.s.start;S.nights=plan.s.nights}else listY=$("#scroll").scrollTop;pick=d.backup;skyHour=null;OPEN.place=new Set(["there"]);goTo("place")}
   else if(d.place){skyHour=null;listY=$("#scroll").scrollTop;pick=d.place;OPEN.place=new Set(["there"]);goTo("place")}
   else if(d.info){listY=$("#scroll").scrollTop;pick=d.info;goTo("info")}
@@ -994,7 +997,7 @@ document.addEventListener("click",e=>{
   else if(d.a==="plan"){want=pick;goTo("trip")}
   else if(d.a==="add")addPlan();
   else if(d.a==="send")sendTrip();
-  else if(d.a==="night"){const c=$("#sky"),o=$(".skyat output"),n=nightAt(view==="plan"?plan.id:pick,view==="plan"?plan.s.start:S.start),was=o.textContent;
+  else if(d.a==="night"){const c=$("#sky"),o=$(".skyat output"),n=skyNight(),was=o.textContent;
     Sky.play(c,n.dark,n.dawn,t=>{o.textContent=t?clock(Math.round(t/6e5)*6e5):was})}
   else if(d.a==="seen"){plan.was=inPlan(()=>snapOf(find(plan.id)));store.set("plan",plan);render()}
   else if(d.a==="redate"){want=plan.id;S.start=plan.s.start;S.nights=plan.s.nights;planSay="";planWas=null;goTo("trip")}

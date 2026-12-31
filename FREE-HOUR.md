@@ -20,7 +20,8 @@ Open the trial copy, answer the three questions, tap "Next weekend", then "Find 
 6. **If it's full.** The app used to say "arrive with a backup in mind". Now a row called "If it's full" names two real backups that suit the same trip and don't need a reservation. Tap one to open it.
 7. **What changed since you planned.** Add a place to your plan. When you come back days later, a yellow box on the Plan tab tells you if the rain, wind or cold has moved a lot, or if the place now needs a call. You won't see it in the trial unless the forecast changes while you have it.
 8. **Send this trip to someone.** At the bottom of the Plan tab. It writes a text with where you'll be, the map link, the ranger's number, and when you'll be home.
-9. **Small things.** Sunset and sunrise in "Day by day", which side the sun comes up on, and cloud cover for the first night.
+9. **Tonight.** Once your trip has started, the chart in your plan shows tonight at the current hour, so you can hold it up at camp with no signal.
+10. **Small things.** Sunset and sunrise in "Day by day", which side the sun comes up on, and cloud cover for the first night.
 
 ## What stayed the same
 
@@ -40,7 +41,7 @@ Every screen, button and saved thing you had. I had a helper write 272 automatic
 4. When to leave to set up in daylight. **Built.**
 5. Send the trip to someone at home. **Built.** You'd never have asked for it.
 6. Moon marks on the calendar. **Built.**
-7. A "tonight at camp" screen for when you're already there. Not built.
+7. Tonight's sky once you're at camp. **Built**, in a small way: during your trip the chart in your plan opens on tonight, at the hour it is now.
 8. Photos of each place. Not built: I can't check picture rights from here.
 9. A new home screen picture in the Sagebrush colors. Dropped: I looked at the current one and it's charming, and it already shows a night sky.
 10. Faster first load. Not built: it already opens quickly.
@@ -66,7 +67,7 @@ Every screen, button and saved thing you had. I had a helper write 272 automatic
 
 1. Try it on your iPhone and fix whatever looks off on the real screen.
 2. Replace my city glow estimate with a real measured darkness map.
-3. A "tonight" view for when you're at camp: the sky right now, and tomorrow's sunrise.
+3. Show the best night for stars across a longer trip, and a "dark places" layer on the map.
 
 ## How to open it, keep it, or throw it away
 
