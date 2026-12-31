@@ -7937,12 +7937,11 @@
     "confirms": true,
     "written": null,
     "lastCheck": "2026-12-31",
-    "result": "changed",
-    "quote": "Must be on 6′ leash at all times.",
+    "result": "ok",
+    "quote": "Must be on 6′ (foot) leash at all times.",
     "meaning": "Dogs cost $1 each and must be on a leash of 6 feet or less. Bring proof of rabies vaccination.",
     "state": "allowed",
-    "short": "OK at camp, on a leash",
-    "newQuote": "Must be on 6′ (foot) leash at all times."
+    "short": "OK at camp, on a leash"
    },
    "booking": "autoBooking3",
    "permit": {
@@ -12095,11 +12094,10 @@
     "confirms": false,
     "written": null,
     "lastCheck": "2026-12-31",
-    "result": "changed",
-    "quote": "PCH closed at Sycamore Canyon due to active landslide.",
+    "result": "ok",
+    "quote": "Highway is closed at Sycamore Canyon due to active landslide. … Sycamore Canyon Campground sites 50-58 are closed.",
     "meaning": "A landslide has closed the highway here. The notice has no date.",
-    "ask": "Which way can I drive to the campground?",
-    "newQuote": "Highway is closed at Sycamore Canyon due to active landslide. Sycamore Canyon Campground sites 50-58 are closed."
+    "ask": "Which way can I drive to the campground?"
    },
    "closure": {
     "source": "web28",
@@ -12107,8 +12105,8 @@
     "written": null,
     "lastCheck": "2026-12-31",
     "result": "ok",
-    "quote": "The park is currently Open with restrictions in services and/or facilities.",
-    "meaning": "The closure notices name another campground, but the highway is closed at Sycamore Canyon.",
+    "quote": "The park is currently Open with restrictions in services and/or facilities. … Sycamore Canyon Campground sites 50-58 are closed.",
+    "meaning": "Sites 50 to 58 are closed, and the highway is closed at Sycamore Canyon.",
     "state": "unknown",
     "ask": "Is Sycamore Canyon Campground open and can I reach it?"
    },

@@ -106,7 +106,7 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - Bottom bar: Trip, Places, Plan, Gear. "All places" is a switch at the top of Places, and Places opens on it when no date is picked.
 - A phone from before this tab: if one place has ticks or a packing list for the current trip, it becomes the plan.
 
-## Free hour (branch `free-hour`, not live, not pushed: needs the owner's yes)
+## Free hour (live 2026-12-30, approved by the owner)
 The owner gave one hour of free rein on 2026-12-30. Everything is on `free-hour`, on top of `b4c6dcd`. To drop it, delete the branch. `FREE-HOUR.md` is the plain-English tour.
 - `sky.js`: sun, moon, four planets and about 1,000 stars, worked out on the phone. Checked against the astronomy-engine library: positions within half a degree, times within 4 minutes. Star data is from d3-celestial (BSD 3-Clause, credit kept at the top of the file); `make-sky.py` rebuilds it.
 - "Night sky" is a part on each place's page and in the plan, closed to begin with, with one row in the summary. The chart uses minus and plus buttons, not a slider. All times are Pacific.

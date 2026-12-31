@@ -340,7 +340,10 @@ function judge(place,data,fc,s,today){
   const bk=r("booking"),fits=bookingFits(bk,s.book||"any",s,data,today);
   if(fits==="no")out.push({lever:"book",text:s.book==="walkup"?"needs a reservation, and you chose no booking":"can't be booked, and you chose places you can book"});
   if(fits==="ask")check.push({kind:"Reservations",why:"Whether you need a reservation isn't confirmed.",ask:(bk&&bk.ask)||"Do I need a reservation?",phone});
-  if(!(cl&&cl.state==="closed"&&cl.confirms))add("Closure","closure",cl,"Is the camp open on my dates?");
+  // A planned reopening date isn't proof that the camp reopened, so a closure that ends before the trip still means a call
+  const ended=cl&&cl.state==="closed"&&cl.confirms&&cl.to&&cl.to<s.start;
+  if(ended)check.push({kind:"Closure",why:"Closed until "+nice(cl.to,true)+". Whether it reopened isn't confirmed.",ask:/reopen/i.test(cl.ask||"")?cl.ask:"Did the camp reopen as planned?",phone:cl.phone||phone});
+  else if(!(cl&&cl.state==="closed"&&cl.confirms))add("Closure","closure",cl,"Is the camp open on my dates?");
   const hard=carRoad(place,data);if(hard)check.push({kind:"Road",why:hard,ask:okay(data),phone});
   add("Road","road",road,okay(data));
   if(place.roadLabel!=="paved"&&daysBetween(today,s.start)<=7){
