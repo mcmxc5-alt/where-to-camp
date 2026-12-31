@@ -118,3 +118,28 @@ test("missing details are left out, and no message has a dash, emoji or stray wo
   const bare = message(data, { place: { name: "Somewhere" }, start: null, nights: null, leaveBy: null, dark: null, from: null });
   assert.equal(bare, "Camping at Somewhere.\nPhone signal: not known, so we may be out of reach.");
 });
+
+// The night sky: times and positions stay close to an almanac, and the city glow estimate ranks known places the right way
+import { createRequire } from "node:module";
+const { Sky } = createRequire(import.meta.url)("../../sky.js");
+const pacific = t => new Date(t).toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
+test("sky: sunset, darkness and the moon at Blair Valley match published times within 5 minutes", () => {
+  const n = Sky.night("2027-01-08", 33.04, -116.41), near = (t, want) => assert.ok(Math.abs(t - Date.parse(want)) <= 5 * 6e4, pacific(t) + " vs " + want);
+  near(n.sunset, "2027-01-09T00:55:00Z"); near(n.dark, "2027-01-09T02:23:00Z"); near(n.dawn, "2027-01-09T13:21:00Z");
+  assert.equal(n.moon.name, "New moon"); assert.ok(n.moonless > 10);
+  const m = Sky.night("2027-03-14", 33.04, -116.41); near(m.moon.set, "2027-03-15T08:49:00Z"); assert.equal(m.moon.name, "First quarter");
+  assert.equal(Sky.night("2027-08-12", 33.04, -116.41).shower, "Perseid");
+});
+test("sky: every place gets a sane night on every tenth day of the year", () => {
+  const data = JSON.parse(readFileSync(new URL("../../places.json", import.meta.url), "utf8"));
+  for (const p of data.places) for (let i = 0; i < 365; i += 10) {
+    const day = new Date(Date.UTC(2027, 0, 1) + i * 864e5).toISOString().slice(0, 10), n = Sky.night(day, p.lat, p.lon);
+    assert.ok(n && n.sunset < n.dark && n.dark < n.dawn && n.dawn < n.sunrise, p.id + " " + day);
+    assert.ok(n.moonless >= 0 && n.moonless <= (n.dawn - n.dark) / 36e5 + .01 && n.moon.lit >= 0 && n.moon.lit <= 1, p.id + " " + day);
+  }
+});
+test("sky: the desert is darker than the mountains, and the mountains darker than the coast", () => {
+  const data = JSON.parse(readFileSync(new URL("../../places.json", import.meta.url), "utf8")), g = id => { const p = data.places.find(p => p.id === id); return Sky.glow(p.lat, p.lon) };
+  assert.ok(g("blair-valley") < g("paso-picacho") && g("paso-picacho") < g("san-elijo"));
+  assert.equal(Sky.glowWords(g("blair-valley")), "Dark sky"); assert.equal(Sky.glowWords(g("san-elijo")), "Bright city glow");
+});

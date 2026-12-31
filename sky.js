@@ -71,16 +71,25 @@ const Sky=(()=>{
       // The Milky Way's middle line, brightest toward Sagittarius
       milky:Array.from({length:72},(_,i)=>{const q=122.93192-i*5,p=xy(norm(192.85948+Math.atan2(sin(q),-sin(27.12825)*cos(q))/R),Math.asin(cos(27.12825)*cos(q))/R);p.glow=.3+.7*cos(i*2.5)**2;return p}).filter(p=>p.alt>-5)};
   }
+  // City glow: a rough estimate, not a measurement. Each town brightens the sky overhead by its people divided by
+  // distance to the power 2.5 (Walker's law, 1977). Towns are approximate centers with people in thousands.
+  const TOWNS=[[34.05,-118.25,4000],[33.8,-118.2,1500],[34.2,-118.45,1800],[34.08,-117.95,1500],[33.8,-117.9,1800],[33.6,-117.7,900],[33.95,-117.4,700],[34.08,-117.5,1200],[33.87,-117.2,500],[33.52,-117.15,350],[33.75,-116.97,200],[33.83,-116.53,150],[33.72,-116.25,300],[34.5,-117.3,400],[34.63,-118.13,350],[34.2,-119.18,500],[34.42,-119.7,200],[35.37,-119.02,600],
+   [32.75,-117.13,1000],[32.92,-117.13,400],[32.62,-117.05,500],[32.8,-116.95,400],[33.13,-117.12,450],[33.15,-117.32,400],[33.0,-116.95,100],[32.5,-117.0,2100],[32.63,-115.47,1000],[32.8,-115.57,150],[32.7,-114.62,200],[36.15,-115.15,2300],[33.45,-112.07,4800],
+   [34.9,-117.02,30],[34.13,-116.2,60],[33.26,-116.37,3],[33.08,-116.6,2],[35.62,-117.67,30],[33.61,-114.6,20],[32.98,-115.53,30],[34.24,-116.9,20],[33.74,-116.72,4],[32.83,-116.77,15],[33.38,-117.25,35],[33.67,-117.33,150],[33.43,-117.62,65],[32.6,-116.47,3]];
+  // A score for ranking places, not a brightness reading: the law overstates glow far from cities, so the cut-offs below
+  // were set against known dark places (Anza-Borrego, Joshua Tree) and known bright ones (the coast).
+  const glow=(lat,lon)=>TOWNS.reduce((b,[a,o,k])=>b+10*k*Math.max(6,Math.hypot((lat-a)*111,(lon-o)*93))**-2.5,0);
+  const glowWords=b=>b<2.5?"Dark sky":b<5?"Fairly dark":b<12?"Some city glow":"Bright city glow";
   /* Drawing. The canvas is square, and the horizon is the circle's edge. */
   const TINT=bv=>bv<0?"#cfe0ff":bv<.4?"#f2f6ff":bv<.9?"#fff6de":bv<1.4?"#ffdfb0":"#ffc48e";
   function frame(c,t,lat,lon){
     const w=c.clientWidth;if(!w)return;const k=Math.min(3,window.devicePixelRatio||1);
     if(c.width!==Math.round(w*k))c.width=c.height=Math.round(w*k);
-    const g=c.getContext("2d"),D=dome(t,lat,lon),r=w/2-28,X=p=>w/2+p.x*r,Y=p=>w/2+p.y*r,glare=D.moon?D.moon.lit:0,faintest=4.6-2.2*glare;
+    const g=c.getContext("2d"),D=dome(t,lat,lon),r=w/2-28,X=p=>w/2+p.x*r,Y=p=>w/2+p.y*r,glare=D.moon?D.moon.lit:0,city=glow(lat,lon),faintest=4.6-2.2*glare-.9*Math.log10(1+city/3),haze=Math.min(1,Math.log10(1+city/3)/1.6);
     g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,w);
-    const bg=g.createRadialGradient(w/2,w/2,0,w/2,w/2,r);bg.addColorStop(0,glare>.5?"#1b2f3c":"#0e1c26");bg.addColorStop(.75,glare>.5?"#22394a":"#132734");bg.addColorStop(1,"#2c4a4f");
+    const bg=g.createRadialGradient(w/2,w/2,0,w/2,w/2,r);bg.addColorStop(0,glare>.5?"#1b2f3c":"#0e1c26");bg.addColorStop(.75,glare>.5?"#22394a":"#132734");bg.addColorStop(1,haze>.45?"#5b5f56":"#2c4a4f");
     g.beginPath();g.arc(w/2,w/2,r,0,7);g.fillStyle=bg;g.fill();g.save();g.clip();
-    if(glare<.6)for(const p of D.milky){const q=g.createRadialGradient(X(p),Y(p),0,X(p),Y(p),r*.2);q.addColorStop(0,`rgba(214,226,240,${(.13*p.glow*(1-glare/.6)).toFixed(3)})`);q.addColorStop(1,"rgba(214,226,240,0)");g.fillStyle=q;g.fillRect(X(p)-r*.2,Y(p)-r*.2,r*.4,r*.4)}
+    if(glare<.6)for(const p of D.milky){const q=g.createRadialGradient(X(p),Y(p),0,X(p),Y(p),r*.2);q.addColorStop(0,`rgba(214,226,240,${(.13*p.glow*(1-glare/.6)/(1+city/3)).toFixed(3)})`);q.addColorStop(1,"rgba(214,226,240,0)");g.fillStyle=q;g.fillRect(X(p)-r*.2,Y(p)-r*.2,r*.4,r*.4)}
     g.strokeStyle="rgba(190,214,226,.3)";g.lineWidth=1;g.beginPath();
     for(const seg of D.lines)for(let i=1;i<seg.length;i++)if(seg[i].alt>-3&&seg[i-1].alt>-3){g.moveTo(X(seg[i-1]),Y(seg[i-1]));g.lineTo(X(seg[i]),Y(seg[i]))}
     g.stroke();
@@ -107,6 +116,6 @@ const Sky=(()=>{
     const t0=performance.now(),step=now=>{const u=Math.min(1,(now-t0)/450),e=u*u*(3-2*u);c.shown=from+(t-from)*e;frame(c,c.shown,lat,lon);if(u<1)c.raf=requestAnimationFrame(step)};
     c.raf=requestAnimationFrame(step);
   }
-  return{night,dome,paint,phase,body,moon,look,lst,days,sunAlt,moonAt};
+  return{night,dome,paint,glow,glowWords,phase,body,moon,look,lst,days,sunAlt,moonAt};
 })();
 if(typeof module!=="undefined")module.exports={Sky,SKY};
