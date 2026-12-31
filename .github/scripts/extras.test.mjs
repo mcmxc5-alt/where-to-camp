@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 const read = f => readFileSync(new URL("../../" + f, import.meta.url), "utf8");
 const logic = read("index.html").match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
 const app = new Function("module", logic + "\n" + read("extras.js") + "\n;return{DEFAULTS,addDays,rule,ruleOK,bookingState,judge,status,Extras}")();
-const { backups, message } = app.Extras;
+const { best, backups, message } = app.Extras;
 const TODAY = "2026-12-28", FRIDAY = "2027-01-01";
 // The real rules, as if they were checked today, so these tests don't expire.
 const places = () => { const d = JSON.parse(read("places.json")); d.checkedOn = TODAY; return d; };
@@ -117,6 +117,20 @@ test("missing details are left out, and no message has a dash, emoji or stray wo
     assert.doesNotMatch(message(data, plan(data, p.id, extra)), /null|undefined|NaN|\u2014|\.\.|\p{Extended_Pictographic}/u, p.id);
   const bare = message(data, { place: { name: "Somewhere" }, start: null, nights: null, leaveBy: null, dark: null, from: null });
   assert.equal(bare, "Camping at Somewhere.\nPhone signal: not known, so we may be out of reach.");
+});
+
+test("compare: a place wins a row only when everything still in the running is known", () => {
+  const T = true, F = false;
+  assert.deepEqual(best([[30, 30], [60, 60], [90, 90]]), [T, F, F]);
+  assert.deepEqual(best([[30, 30], [30, 30], [90, 90]]), [T, T, F], "a tie for first is shared");
+  assert.deepEqual(best([[30, 30], [30, 30]]), [F, F], "all the same is no win");
+  assert.deepEqual(best([[20, 50], [40, 40]]), [F, F], "overlapping prices are a draw");
+  assert.deepEqual(best([[20, 40], [40, 90]]), [F, F], "a price that could be the same is a draw");
+  assert.deepEqual(best([[30, 30], null, [90, 90]]), [F, F, F], "one unknown price stops anyone winning");
+  assert.deepEqual(best([[20, 40], [45, 90]]), [T, F]);
+  assert.deepEqual(best([undefined, [60, 60], [90, 90]]), [F, T, F], "a ruled out place is left out");
+  assert.deepEqual(best([undefined, [60, 60]]), [F, F]);
+  assert.deepEqual(best([[NaN, NaN], [60, 60]]), [F, F]);
 });
 
 // The night sky: times and positions stay close to an almanac, and the city glow estimate ranks known places the right way
