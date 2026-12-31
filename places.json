@@ -1,6 +1,6 @@
 {
  "checkedOn": "2026-12-31",
- "checkedAt": "2026-12-31T15:07:25.505Z",
+ "checkedAt": "2026-12-31T15:08:02.306Z",
  "gas": {
   "pricePerGallon": 5.28,
   "mpg": 29,
@@ -12099,7 +12099,7 @@
     "quote": "PCH closed at Sycamore Canyon due to active landslide.",
     "meaning": "A landslide has closed the highway here. The notice has no date.",
     "ask": "Which way can I drive to the campground?",
-    "newQuote": "Highway is closed at Sycamore Canyon due to active landslide."
+    "newQuote": "Highway is closed at Sycamore Canyon due to active landslide. Sycamore Canyon Campground sites 50-58 are closed."
    },
    "closure": {
     "source": "web28",
