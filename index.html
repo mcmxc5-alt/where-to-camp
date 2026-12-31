@@ -499,7 +499,9 @@ function setPlan(next){
 }
 function addPlan(){
   const was=plan,s=was&&was.id===pick?{...was.s,nights:S.nights}:Object.fromEntries(KEYS.map(k=>[k,S[k]]));s.start=S.start; // moving a plan keeps its dog and campfire answers
-  if(!setPlan({id:pick,s,was:snapOf(find(pick))})){planSay="This phone wouldn't save the plan. It may be out of room.";planWas=null}
+  const ok=setPlan({id:pick,s});
+  if(ok){plan.was=inPlan(()=>snapOf(find(plan.id)));store.set("plan",plan)} // judged with the plan's own dog and campfire answers
+  if(!ok){planSay="This phone wouldn't save the plan. It may be out of room.";planWas=null}
   else{planWas=was;planSay=!was?"Added to your plan. Nothing is booked yet.":was.id===pick?`Moved to ${span()}.`:`Swapped in for ${shortName(was.id)}. Its packing ticks are saved.`}
   OPEN.plan=new Set(PARTS);goTo("plan");
 }
@@ -520,7 +522,7 @@ function changes(v){
   else if(w.st==="call"&&v.st==="fits")out.push("This place needed a call then. Nothing needs one now.");
   return out;
 }
-const changedHTML=v=>{const c=changes(v);return c.length?`<div class="note since"><p>Since ${md(iso(new Date(plan.was.at-8*36e5)))}, when you last looked this over:</p><ul>${c.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><button class="link" data-a="seen">OK, got it</button></div>`:""};
+const changedHTML=v=>{const c=changes(v);return c.length?`<div class="note since"><p>Since ${new Date(plan.was.at).toLocaleDateString("en-US",{timeZone:"America/Los_Angeles",month:"short",day:"numeric"})}, when you last looked this over:</p><ul>${c.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><button class="link" data-a="seen">OK, got it</button></div>`:""};
 // A phone from before the Plan tab: the place with ticks or a packing list for the current trip becomes the plan
 function adopt(){
   if(localStorage.getItem("plan")!=null||!S.start)return;
@@ -597,7 +599,7 @@ function todos(v){
   else add("spot","Get a site",`<p>${/reserv/i.test(p.catch)?esc(p.catch):"Check the park's page for booking."}</p>${link(p.alertsUrl,"Park page")}`);
   add("alerts",p.roadUrl?"Check alerts and the road":"Check alerts",`<p>Look the day before you leave.</p>${link(p.alertsUrl,"Alerts")}${p.roadUrl?link(p.roadUrl,"Road report"):""}`);
   add("sky","Check the forecast again",`<p>${v.forecast&&!unsure(v.x.w)?"It can still change before you leave.":"There's no full forecast for this trip yet."}</p>`);
-  const nt=nightAt(p.id,S.start);if(nt)add("leave",`Leave by about ${clock(leaveBy(p,nt))}`,`<p>Sunset is ${clock(nt.sunset)}. That leaves the ${drive(p).toLowerCase()} drive and an hour to set up in daylight.</p>`);
+  const nt=nightAt(p.id,S.start);if(nt&&!(S.start===TODAY&&Date.now()>leaveBy(p,nt)))add("leave",`Leave by about ${clock(leaveBy(p,nt))}`,`<p>Sunset is ${clock(nt.sunset)}. That leaves the ${drive(p).toLowerCase()} drive and an hour to set up in daylight.</p>`);
   add("map","Save the way there",`<p>Download the map while you have a signal.</p><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a>`);
   if(p.permit&&p.permit.covered)add("permit","Have your campfire permit",`<p>${esc(permitText())}. It counts for camp stoves too.</p><button data-permit>My permit</button>`);
   return out;
@@ -857,7 +859,7 @@ const clock=t=>new Date(t).toLocaleTimeString("en-US",{timeZone:"America/Los_Ang
 const nightAt=memo((id,start)=>{const p=place(id);return Sky.night(start,p.lat,p.lon)});
 const SETUP_MIN=60; // time to pitch a tent and cook before the light goes
 const leaveBy=(p,n)=>Math.floor((n.sunset-(SETUP_MIN+p.driveMin)*6e4)/9e5)*9e5;
-const daylight=p=>{const n=S.start&&nightAt(p.id,S.start);return n?`<p>Sunset on ${md(S.start)} is ${clock(n.sunset)}. Leave ${esc(DATA.from)} by about <b>${clock(leaveBy(p,n))}</b> to set up in daylight.</p>`:""};
+const daylight=p=>{const n=S.start&&nightAt(p.id,S.start);return!n?"":S.start===TODAY&&Date.now()>leaveBy(p,n)?`<p>Sunset today is ${clock(n.sunset)}. Leaving now, you'd set up in the dark, so keep a light handy.</p>`:`<p>Sunset on ${md(S.start)} is ${clock(n.sunset)}. Leave ${esc(DATA.from)} by about <b>${clock(leaveBy(p,n))}</b> to set up in daylight.</p>`};
 let skyHour=null; // which hour of the night the chart shows. null is the app's pick.
 const skyHours=n=>{const a=[];for(let t=Math.ceil(n.dark/36e5)*36e5;t<=n.dawn;t+=36e5)a.push(t);return a.length?a:[n.dark]};
 // The app's pick: the first whole hour with no moon, or the first dark hour
@@ -960,7 +962,7 @@ const update=()=>{save();render()};
 // Screens replace each other. The new one slides in from the side it lives on.
 const DEPTH={setup:-1,trip:0,results:1,all:1,plan:1,gear:1,place:2,info:2};
 function goTo(v,y=0){
-  const a=$("#app"),back=DEPTH[v]<DEPTH[view];view=v;a.innerHTML="";a.html=null;a.className="";update();
+  const a=$("#app"),back=DEPTH[v]<DEPTH[view];view=v;skyHour=null;a.innerHTML="";a.html=null;a.className="";update();
   if(!still()){a.offsetWidth;a.className=back?"back":"fwd"}
   $("#scroll").scrollTop=y;$("h1",a).focus({preventScroll:true});
 }
