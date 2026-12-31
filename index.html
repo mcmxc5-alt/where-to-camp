@@ -819,7 +819,7 @@ const thereHTML=p=>`<p>${esc(p.how)}${p.elevationFt?", "+Math.abs(p.elevationFt)
 function drawInfo(){
   const p=place(pick),F=facts({p}),b=F.find(f=>f.k==="booking"),s=shutNow(p);
   put($("#app"),`<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><p>${esc(p.why)}</p>${s?`<div class="state no"><b>${esc(s)}</b></div>`:""}
-  <dl class="sum"><dt>Drive</dt><dd>${drive(p)}, ${p.miles} miles</dd><dt>Camping</dt><dd>${perNight(p)}</dd><dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd><dt>The catch</dt><dd class="plain">${esc([...yearly(p),p.catch].join(" "))}</dd></dl>
+  <dl class="sum"><dt>Drive</dt><dd>${drive(p)}, ${p.miles} miles</dd><dt>Camping</dt><dd>${perNight(p)}</dd><dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd><dt>Night sky</dt><dd>${Sky.glowWords(Sky.glow(p.lat,p.lon))}<small>A rough estimate from how far the cities are. Pick dates to see the moon and stars.</small></dd><dt>The catch</dt><dd class="plain">${esc([...yearly(p),p.catch].join(" "))}</dd></dl>
   <button class="go plan" data-a="plan">Pick dates for this place</button>
   <h3>Getting there</h3>${thereHTML(p)}<h3>Rules</h3>${rulesHTML(F)}${aboutHTML(p)}
   <div class="fine"><p>Rules checked ${md(DATA.checkedOn)}.</p></div></article>`);
@@ -879,6 +879,7 @@ function skyHTML(p){
   <div class="row skyat"><span id="skl">Sky at</span><div class="step" role="group" aria-labelledby="skl"><button data-sky="-1" aria-label="An hour earlier" ${i<1?"disabled":""}>−</button><output aria-live="polite">${hr}</output><button data-sky="1" aria-label="An hour later" ${i>=H.length-1?"disabled":""}>+</button></div></div>
   ${still()?"":'<button class="link" data-a="night">Watch the whole night go by</button>'}
   <p>${up.length?`Up at ${hr}: ${listWords(up)}.`:`No moon or bright planets are up at ${hr}.`}</p>
+  ${n.riseWay?`<p>The sun sets in the ${n.setWay} and comes up in the ${n.riseWay}. Shade on the ${n.riseWay} side of the tent keeps the morning cooler.</p>`:""}
   <p class="small">Hold the phone overhead, screen down, with N pointing north. This is for ${md(S.start)}, your first night. The chart shows fewer stars where the moon or city lights would hide them.</p>`}
 const skyPart=p=>{const n=S.start&&nightAt(p.id,S.start);return n?part("sky","Night sky",skyTease(p),openParts().has("sky")?skyHTML(p):""):""};
 const paintSky=()=>{const c=$("#sky");if(c)Sky.paint(c,still())};

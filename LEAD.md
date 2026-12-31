@@ -106,6 +106,18 @@ The owner's new direction, replacing every earlier layout. Four stages, each nee
 - Bottom bar: Trip, Places, Plan, Gear. "All places" is a switch at the top of Places, and Places opens on it when no date is picked.
 - A phone from before this tab: if one place has ticks or a packing list for the current trip, it becomes the plan.
 
+## Free hour (branch `free-hour`, not live, not pushed: needs the owner's yes)
+The owner gave one hour of free rein on 2026-12-30. Everything is on `free-hour`, on top of `b4c6dcd`. To drop it, delete the branch. `FREE-HOUR.md` is the plain-English tour.
+- `sky.js`: sun, moon, four planets and about 1,000 stars, worked out on the phone. Checked against the astronomy-engine library: positions within half a degree, times within 4 minutes. Star data is from d3-celestial (BSD 3-Clause, credit kept at the top of the file); `make-sky.py` rebuilds it.
+- "Night sky" is a part on each place's page and in the plan, closed to begin with, with one row in the summary. The chart uses minus and plus buttons, not a slider. All times are Pacific.
+- City glow is an estimate from town sizes and distances (`TOWNS` in `sky.js`), always labeled as an estimate. It is a score for ranking, with cut-offs set against known dark and bright places.
+- Leave-by time: sunset, minus the drive, minus an hour to set up, rounded down to 15 minutes. It is also a "Don't forget" item, so plans made earlier show one more thing left.
+- `extras.js`: backup camps (same trip, not ruled out, no reservation required, a different park when one is close) and the trip as a text message. Miles between camps are straight-line.
+- `plan.was` is what the weather and the place looked like when the plan was last looked over. The Plan tab lists what changed since. A plan from before gets one on first view.
+- The forecast request now also asks for `cloud_cover_mean`. It could not be tested from here. If Open-Meteo refuses it, the app falls back to the old request, then to the oldest.
+- Calendar days carry a dot for the new moon and a ring for the full moon.
+- New files are in the service worker's list. `extras.test.mjs` runs with the other tests.
+
 ## Open questions
 - Cottonwood: are dogs allowed, and is McCain Valley Road okay? Needs a call to BLM, 760-337-4400.
 - Arroyo Salado: is the road from S-22 to the camp okay? Needs a call to the park, 760-767-4205.

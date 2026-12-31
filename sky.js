@@ -57,7 +57,8 @@ const Sky=(()=>{
     // Hours that are fully dark with the moon down, or with a moon too thin to matter
     const thin=p.lit<.15,from=thin?dark:upAtDark?set:dark,to=thin?dawn:upAtDark?dawn:rise||dawn,moonless=from?Math.max(0,(to-from)/36e5):0;
     const md=date.slice(5),shower=SHOWERS.find(([k])=>{const n=(Date.parse("2001-"+md)-Date.parse("2001-"+k))/864e5;return n>=-1&&n<=1});
-    return{sunset,dark,dawn,sunrise,moon:{...p,upAtDark,set,rise},from:moonless?from:null,to:moonless?to:null,moonless,shower:shower?shower[1]:null};
+    const az=t=>{const d=days(t),b=body("Sun",d);return look(b.ra,b.dec,lst(d,lon),lat).az},WAY=["north","northeast","east","southeast","south","southwest","west","northwest"],way=t=>t?WAY[Math.round(az(t)/45)%8]:null;
+    return{sunset,dark,dawn,sunrise,setWay:way(sunset),riseWay:way(sunrise),moon:{...p,upAtDark,set,rise},from:moonless?from:null,to:moonless?to:null,moonless,shower:shower?shower[1]:null};
   };
   // Everything above the horizon at one moment, ready to draw: x and y run from -1 to 1 with the point overhead in the middle.
   // North is up and east is on the left, the way the sky looks when you hold the picture over your head.
