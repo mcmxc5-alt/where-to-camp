@@ -56,8 +56,8 @@ h1{font-size:33px}
 #days{height:198px;overflow:hidden auto;overscroll-behavior:contain;padding:0 10px;scrollbar-width:none}#days::-webkit-scrollbar{display:none}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .grid button{height:44px;text-align:center}.grid small{display:block;font-size:13px;font-weight:700;line-height:1;margin-bottom:-1px}.grid button:disabled{opacity:.35;cursor:default}
-.grid button{position:relative}.grid .new::after,.grid .full::after,.moons span::before{content:"";position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:currentColor;border:1.5px solid currentColor}.grid .full::after,.moons .full::before{background:none}
-.moons{display:flex;flex-wrap:wrap;gap:2px 18px;padding:7px 14px 9px;font-size:14px;color:var(--soft);border-top:1.5px solid var(--rule)}.moons span::before{position:static;display:inline-block;margin-right:6px}
+.grid button{position:relative}.grid .new::after,.grid .full::after,.moons span::before{content:"";position:absolute;top:3px;right:4px;width:7px;height:7px;border-radius:50%;background:currentColor;border:1.5px solid currentColor}.grid .full::after,.moons .full::before{background:none}
+.moons{display:flex;flex-wrap:wrap;gap:2px 18px;padding:7px 14px 9px;font-size:14px;color:var(--soft);border-top:1.5px solid var(--rule)}.moons span::before{position:static;width:8px;height:8px;display:inline-block;margin-right:6px}
 .grid .in{background:#eec6a6}.grid .first{background:var(--i);color:var(--o);border-radius:10px 0 0 10px;font-weight:700;opacity:1}.grid .last{border-radius:0 10px 10px 0}
 .step{display:flex;align-items:center}.step button{width:48px;height:48px;border:2px solid var(--i);border-radius:var(--r);text-align:center;font-size:25px;line-height:1;flex:none;font-weight:700}.step button:disabled{opacity:.3;cursor:default}.step output{width:54px;text-align:center;font-size:22px;font-weight:700}
 .big{font-size:20px;font-weight:700;white-space:nowrap}
@@ -717,7 +717,7 @@ let calRow=0; // the week at the top of the calendar
 const calName=()=>monthName(calWeeks(calFrom())[Math.min(56,calRow)*7+3].d.slice(0,7)); // most of that week's days are in this month
 function calendar(){
   const end=S.start&&addDays(S.start,S.nights);
-  return`<div class="cal"><div id="mon" aria-hidden="true">${calName()}</div><div class="wk" aria-hidden="true">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<span>${d}</span>`).join("")}</div><div id="days"><div class="grid">${calWeeks(calFrom()).map(({d,n,say,mon,moon})=>`<button data-day="${d}" class="${!S.start||d<S.start||d>end?"":d===S.start?"in first":d===end?"in last":"in"} ${moon}" ${d<TODAY?"disabled":""} aria-pressed="${d===S.start}" aria-label="Arrive ${say}">${mon?`<small>${mon}</small>`:""}${n}</button>`).join("")}</div></div><p class="moons" aria-hidden="true"><span class="new">New moon, the darkest nights</span><span class="full">Full moon</span></p></div>`}
+  return`<div class="cal"><div id="mon" aria-hidden="true">${calName()}</div><div class="wk" aria-hidden="true">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<span>${d}</span>`).join("")}</div><div id="days"><div class="grid">${calWeeks(calFrom()).map(({d,n,say,mon,moon})=>`<button data-day="${d}" class="${!S.start||d<S.start||d>end?"":d===S.start?"in first":d===end?"in last":"in"} ${moon}" ${d<TODAY?"disabled":""} aria-pressed="${d===S.start}" aria-label="Arrive ${say}">${mon?`<small>${mon}</small>`:""}${n}</button>`).join("")}</div></div><p class="moons" aria-hidden="true"><span class="new">New moon</span><span class="full">Full moon</span></p></div>`}
 document.addEventListener("scroll",e=>{if(e.target.id!=="days")return;const k=Math.round(e.target.scrollTop/44);if(k!==calRow){calRow=k;$("#mon").textContent=calName()}},{capture:true,passive:true});
 // Bring the trip's week to the top of the calendar
 function showTrip(smooth){const c=$("#days"),b=c&&S.start&&$(`#days [data-day="${S.start}"]`);if(b)c.scrollTo({top:c.scrollTop+b.getBoundingClientRect().top-c.getBoundingClientRect().top,behavior:smooth&&!still()?"smooth":"auto"})}
@@ -849,7 +849,7 @@ function siteHTML(p){
   const s=p.site,say={water:["Water","Drinking water","None"],toilet:["Toilets","Yes","None"],fireRing:["Fire rings","Yes","None"]};if(!s)return"";
   return`<dl class="sum">${Object.keys(say).map(k=>{const f=s[k],w=say[k];return`<dt>${w[0]}</dt><dd>${f.state==="yes"?w[1]:f.state==="no"?w[2]:f.campers?"Campers report one, not confirmed":"Unknown, plan for none"}${f.inRain?`<small>${esc(f.inRain)}</small>`:""}</dd>`}).join("")}</dl>`}
 const stateHTML=v=>v.st==="out"?`<div class="state no"><b>Ruled out for this trip</b>${esc(v.why)}</div>`:v.st==="call"?`<div class="state"><b>Call before you go</b><ul>${asks(v).map(a=>`<li>${esc(a.ask)}${a.phone&&a.phone!==v.p.phone?` <a href="${telHref(a.phone)}">${esc(a.phone)}</a>`:""}</li>`).join("")}</ul>${callBtn(v)}</div>`:"";
-const sumHTML=(v,F)=>{const p=v.p,b=F.find(f=>f.k==="booking");return`<dl class="sum"><dt>Drive</dt><dd>${drive(p)}, ${p.miles} miles</dd><dt>Weather</dt><dd>${v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain`:wx(v)}</dd>${v.forecast?`<dt>Wind</dt><dd>Gusts to ${v.gust} mph</dd>`:""}<dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd>${nightAt(p.id,S.start)?`<dt>Night sky</dt><dd>${skyTease(p)}<small>Sunset ${clock(nightAt(p.id,S.start).sunset)}, fully dark by ${clock(nightAt(p.id,S.start).dark)}</small></dd>`:""}${v.x.catches.length?`<dt>The catch</dt><dd class="plain">${v.x.catches.map(esc).join(" ")}</dd>`:""}</dl>
+const sumHTML=(v,F)=>{const p=v.p,b=F.find(f=>f.k==="booking");return`<dl class="sum"><dt>Drive</dt><dd>${drive(p)}, ${p.miles} miles</dd><dt>Weather</dt><dd>${v.forecast?`${v.hi}° day, ${v.lo}° night, ${v.rain}% rain`:wx(v)}</dd>${v.forecast?`<dt>Wind</dt><dd>Gusts to ${v.gust} mph</dd>`:""}<dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd>${nightAt(p.id,S.start)?`<dt>Night sky</dt><dd>${skyTease(p)}<small>Fully dark by ${clock(nightAt(p.id,S.start).dark)}</small></dd>`:""}${v.x.catches.length?`<dt>The catch</dt><dd class="plain">${v.x.catches.map(esc).join(" ")}</dd>`:""}</dl>
   ${v.mode==="partial"?'<p class="small lead">The forecast covers only part of this trip.</p>':v.mode==="early"?'<p class="small lead">The forecast this far ahead is likely to change.</p>':!v.forecast?'<p class="small lead">'+(FC?"It's too early for a forecast, so this":"There's no forecast, so this")+' is typical weather for the month.</p>':""}`};
 const fireHTML=v=>v.x.notes.map(t=>`<p class="warn">${esc(t.text)}${t.phone?` <a href="${telHref(t.phone)}">${esc(t.phone)}</a>`:""}</p>`).join("");
 const daysPart=v=>v.x.w.days.length?part("days","Day by day","",v.x.w.days.map(d=>`<p><b>${shortDay(d.date)}</b><br>${d.high}° day, ${d.low}° night, ${d.rain}% rain, gusts to ${d.gust} mph${(n=>n&&n.sunrise?`<br><span class="small">Sunset ${clock(n.sunset)}, sunrise ${clock(n.sunrise)} the next morning</span>`:"")(nightAt(v.id,d.date))}</p>`).join("")):"";
@@ -874,19 +874,18 @@ function skyHTML(p){
   const H=skyHours(n),i=Math.max(0,Math.min(H.length-1,skyHour??skyPick(n,H))),t=H[i],D=Sky.dome(t,p.lat,p.lon),up=[...(D.moon?["the Moon"]:[]),...D.planets.map(x=>x.name)],m=n.moon,hr=clock(t).replace(":00","");
   const cl=cloudOn(p.id,S.start);
   return`<p><b>${cl!=null&&cl>=60?"Clouds are likely to hide the stars. ":""}${moonWords(n)}${Sky.glow(p.lat,p.lon)>=12?" City lights will hide the fainter stars here.":""}</b></p>${n.shower?`<p>The ${n.shower} meteor shower peaks around this night. Look up after midnight.</p>`:""}
-  <dl class="sum"><dt>Sunset</dt><dd>${clock(n.sunset)}</dd><dt>Fully dark</dt><dd>${clock(n.dark)} to ${clock(n.dawn)}</dd><dt>Moon</dt><dd>${m.name}, ${Math.round(m.lit*100)}% lit<small>${m.set?"Sets "+clock(m.set):m.rise?"Rises "+clock(m.rise):m.upAtDark?"Up all night":"Down all night"}</small></dd><dt>City lights</dt><dd>${Sky.glowWords(Sky.glow(p.lat,p.lon))}<small>A rough estimate from how far the cities are, not a measurement</small></dd><dt>Clouds</dt><dd>${cl==null?"No forecast yet":cl<25?"Mostly clear":cl<60?"Partly cloudy":"Mostly cloudy"}${cl==null?"":`<small>About ${cl}% cloud cover that day</small>`}</dd><dt>Sunrise</dt><dd>${n.sunrise?clock(n.sunrise):"Unknown"}</dd></dl>
+  <dl class="sum"><dt>Sunset</dt><dd>${clock(n.sunset)}<small>In the ${n.setWay}</small></dd><dt>Fully dark</dt><dd>${clock(n.dark)} to ${clock(n.dawn)}</dd><dt>Moon</dt><dd>${m.name}, ${Math.round(m.lit*100)}% lit<small>${m.set?"Sets "+clock(m.set):m.rise?"Rises "+clock(m.rise):m.upAtDark?"Up all night":"Down all night"}</small></dd><dt>City lights</dt><dd>${Sky.glowWords(Sky.glow(p.lat,p.lon))}<small>A rough estimate from how far the cities are, not a measurement</small></dd><dt>Clouds</dt><dd>${cl==null?"No forecast yet":cl<25?"Mostly clear":cl<60?"Partly cloudy":"Mostly cloudy"}${cl==null?"":`<small>About ${cl}% cloud cover that day</small>`}</dd><dt>Sunrise</dt><dd>${n.sunrise?clock(n.sunrise)+`<small>In the ${n.riseWay}, so shade on that side keeps the morning cool</small>`:"Unknown"}</dd></dl>
   <canvas id="sky" data-t="${t}" data-lat="${p.lat}" data-lon="${p.lon}" role="img" aria-label="Star chart for ${hr} on ${md(S.start)}. ${up.length?"Up: "+listWords(up)+".":""}"></canvas>
   <div class="row skyat"><span id="skl">Sky at</span><div class="step" role="group" aria-labelledby="skl"><button data-sky="-1" aria-label="An hour earlier" ${i<1?"disabled":""}>−</button><output aria-live="polite">${hr}</output><button data-sky="1" aria-label="An hour later" ${i>=H.length-1?"disabled":""}>+</button></div></div>
   ${still()?"":'<button class="link" data-a="night">Watch the whole night go by</button>'}
   <p>${up.length?`Up at ${hr}: ${listWords(up)}.`:`No moon or bright planets are up at ${hr}.`}</p>
-  ${n.riseWay?`<p>The sun sets in the ${n.setWay} and comes up in the ${n.riseWay}. Shade on the ${n.riseWay} side of the tent keeps the morning cooler.</p>`:""}
-  <p class="small">Hold the phone overhead, screen down, with N pointing north. This is for ${md(S.start)}, your first night. The chart shows fewer stars where the moon or city lights would hide them.</p>`}
+  <p class="small">Hold the phone overhead, screen down, N to the north. This is your first night, ${md(S.start)}.</p>`}
 const skyPart=p=>{const n=S.start&&nightAt(p.id,S.start);return n?part("sky","Night sky",skyTease(p),openParts().has("sky")?skyHTML(p):""):""};
 const paintSky=()=>{const c=$("#sky");if(c)Sky.paint(c,still())};
 /* If the camp is full or closed: real places that suit the same trip and don't need a reservation */
 function backupHTML(p){
   const B=Extras.backups(DATA,FC,Object.fromEntries([...KEYS,"start"].map(k=>[k,S[k]])),TODAY,p.id);if(!B.length)return"";
-  return`<h3>If it's full or closed</h3><ul class="backup">${B.map(b=>`<li><button data-backup="${b.place.id}"><b>${esc(b.place.shortName||b.place.name)}</b>Roughly ${b.miles} miles from here. ${esc(b.why)}.${b.status==="check"?'<span class="call">Call first</span>':""}</button></li>`).join("")}</ul>`}
+  return`<p>These suit the same trip and don't need a reservation.</p><ul class="backup">${B.map(b=>`<li><button data-backup="${b.place.id}"><b>${esc(b.place.shortName||b.place.name)}</b>Roughly ${b.miles} miles from here. ${esc(b.why)}.${b.status==="check"?'<span class="call">Call first</span>':""}</button></li>`).join("")}</ul>`}
 // The trip as a text message: where, when, the map, who to call, and when to expect you back
 let sentSay="Where you'll be, when you'll be back and who to call.";
 async function sendTrip(){
@@ -895,6 +894,7 @@ async function sendTrip(){
   try{if(navigator.share){await navigator.share({text});return say("Sent to your phone's share sheet.")}}catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);say("Copied. Paste it into a message.")}catch{say("This phone wouldn't share or copy it.")}
 }
+const backupPart=p=>{const h=S.start?backupHTML(p):"";return h?part("backup","If it's full",plural((h.match(/data-backup/g)||[]).length,"backup","backups"),h):""};
 // One place, for deciding
 function drawPlace(){
   const v=find(pick),p=v.p,F=facts(v),mine=plan&&plan.id===p.id;
@@ -902,8 +902,8 @@ function drawPlace(){
   ${sumHTML(v,F)}${v.x.notes.length?`<div class="heed">${fireHTML(v)}</div>`:""}
   ${planned(p.id)?'<button class="line plan" data-nav="plan">In your plan. Open it</button>':`<button class="go plan" data-a="add">${mine?"Move my plan to "+span():"Add to my plan"}</button><p class="small lead">${mine?`Your plan has ${span(plan.s.start,plan.s.nights)} now.`:"This doesn't book anything."}</p>`}
   <div class="parts">
-  ${part("there","Getting there","",thereHTML(p)+daylight(p)+backupHTML(p))}
-  ${skyPart(p)}
+  ${part("there","Getting there","",thereHTML(p)+daylight(p))}
+  ${backupPart(p)}${skyPart(p)}
   ${part("cost","What it costs",v.cost,costHTML(v))}
   ${part("rules","Rules","",rulesHTML(F))}
   ${part("about","About this place","",aboutHTML(p))}
@@ -923,8 +923,8 @@ function drawPlan(){
     ${part("forget","Don't forget",left(v)?`${left(v)} left`:"All done",`${fireHTML(v)}${notes.map(t=>`<p class="warn">${esc(t.text)}</p>`).join("")}${fire?`<p class="small">${esc(fire.text)}</p>`:""}${todoHTML(v)}`)}
     ${part("bring","What to bring",n.packed===n.bring&&n.bring?"All packed":`${n.packed} of ${n.bring} packed`,open.has("bring")?Pack.bring():"")}
     ${part("buy","What to buy",n.buy?`${n.buy} to get`:"All set",open.has("buy")?Pack.buy():"")}
-    ${part("there","Getting there","",thereHTML(p)+daylight(p)+backupHTML(p))}
-    ${skyPart(p)}
+    ${part("there","Getting there","",thereHTML(p))}
+    ${backupPart(p)}${skyPart(p)}
     ${part("cost","What it costs",v.cost,costHTML(v))}
     ${part("rules","Rules","",rulesHTML(F))}
     ${part("about","About this place","",aboutHTML(p))}
