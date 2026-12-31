@@ -86,7 +86,7 @@ select.from{-webkit-appearance:none;appearance:none;width:100%;min-height:56px;m
 .note{background:var(--al);color:var(--ali);border-radius:var(--r);padding:10px 14px;margin:10px 0 12px;font-weight:700;line-height:1.3}
 .since{font-weight:400}.since p{font-weight:700}.since ul{margin:4px 0 0;padding-left:20px}.since .link{min-height:44px}
 .fine{margin-top:26px;font-size:16px;color:var(--soft)}.fine p{margin-top:8px}
-.sort{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}.sort select{-webkit-appearance:none;appearance:none;min-height:48px;padding:0 24px 0 12px;border:0;border-radius:0;font-weight:700;text-align:right;text-align-last:right;background:linear-gradient(45deg,transparent 50%,var(--i) 50%) right 7px center/7px 7px no-repeat,linear-gradient(-45deg,transparent 50%,var(--i) 50%) right 0 center/7px 7px no-repeat}.sort+.places{margin-top:4px}
+.sort{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}.sort select{flex:none;-webkit-appearance:none;appearance:none;min-height:48px;padding:0 24px 0 12px;border:0;border-radius:0;font-weight:700;text-align:right;text-align-last:right;background:linear-gradient(45deg,transparent 50%,var(--i) 50%) right 7px center/7px 7px no-repeat,linear-gradient(-45deg,transparent 50%,var(--i) 50%) right 0 center/7px 7px no-repeat}.sort+.places{margin-top:4px}
 /* The map. Dark pins work, orange ones need a call, pale ones are ruled out. */
 .two-way{margin-top:14px}#map .nm{fill:var(--i);paint-order:stroke;stroke:#e3e6d0;stroke-width:3.5px;stroke-linejoin:round}#map{position:relative;height:min(50vh,430px);margin-top:14px;border-radius:var(--r);overflow:hidden;background:#a9c6bd;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#map.near{touch-action:none}#map svg{position:absolute;transform-origin:0 0;will-change:transform}
 #map .z{position:absolute;right:10px;bottom:10px;display:grid;gap:8px}#map .z button{width:48px;height:48px;border:2px solid var(--i);border-radius:var(--r);background:var(--card);text-align:center;font-size:25px;line-height:1;font-weight:700}#map .z button:disabled{color:#a3ae9c;border-color:#a3ae9c;cursor:default}
@@ -114,6 +114,12 @@ select.from{-webkit-appearance:none;appearance:none;width:100%;min-height:56px;m
 /* The night sky: a round chart of the stars over the camp */
 #sky{display:block;width:100%;max-width:350px;aspect-ratio:1;margin:14px auto 4px}.skyat{margin-top:6px}.skyat .step output{width:104px;font-size:19px;white-space:nowrap}.body>.sum+p{margin-top:14px}
 .backup{list-style:none;padding:0;margin-top:8px;border-bottom:1.5px solid var(--rule)}.backup li{border-top:1.5px solid var(--rule)}.backup button{display:block;width:100%;padding:10px 0;min-height:52px;line-height:1.3}.backup b{display:block}
+/* Comparing places: a table with the names stuck to the top while the rows scroll */
+.go.vs{background:var(--i);color:var(--o)}.go.vs:disabled{background:#bcc8b3;color:var(--soft)}.go+.line,.line+.line{margin-top:10px}
+.sort .link{flex:none;margin-left:auto}.place .box{width:26px;height:26px;flex:none;border:2px solid var(--i);border-radius:7px;background:var(--card);margin:-3px 2px -3px 0}.place .box svg{display:block;width:100%;height:100%;visibility:hidden}.place[aria-checked=true] .box{background:var(--i);color:var(--o)}.place[aria-checked=true] .box svg{visibility:visible}.place[aria-disabled=true] .box{opacity:.3}.place p.row{align-items:center}
+.vst{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;margin-top:8px;font-size:16px;line-height:1.28}.vst th,.vst td{padding:0 10px 0 0;text-align:left;vertical-align:top;overflow-wrap:break-word;hyphens:auto}.vst thead td{position:sticky;top:0;z-index:2;background:var(--page);border-bottom:2px solid var(--i);vertical-align:bottom}.vst thead button{width:100%;min-height:52px;padding:6px 0;font-weight:700;font-size:18px;line-height:1.15;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;overflow-wrap:break-word}
+.vst th{padding:11px 0 1px;font-weight:400;font-size:16px;color:var(--soft)}.vst tbody tr:last-child td{padding-bottom:11px;border-bottom:1.5px solid var(--rule)}.vst td b,.vst td small{display:block}.vst td b{font-weight:600}.vst td small{font-size:15px;color:var(--soft)}.vst .top{display:table;margin-top:4px;padding:1px 7px;border-radius:6px;background:var(--ac);color:var(--aci);font-size:14px;font-weight:700}.vst b.call{display:flex;font-weight:700;gap:6px}
+.vst tfoot td{padding-top:14px}.vst tfoot .line{font-size:16px;padding:6px 2px;line-height:1.15}.vst tfoot .link{justify-content:center;width:100%;font-weight:400;font-size:16px}
 /* Filters */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgb(20 32 26/.55)}
 #filters{width:100%;max-width:430px;max-height:calc(100dvh - env(safe-area-inset-top) - 12px);margin:auto auto 0;border-radius:20px 20px 0 0;background:var(--card);overflow:hidden}
@@ -145,7 +151,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;text-align:center;line-
 #app.fwd{animation:in .22s cubic-bezier(.2,.8,.3,1)}#app.back{--d:-1;animation:in .22s cubic-bezier(.2,.8,.3,1)}@keyframes in{from{opacity:0;transform:translateX(calc(var(--d,1)*26px))}}
 dialog[open]{animation:up .26s cubic-bezier(.2,.8,.3,1)}dialog[open]::backdrop{animation:show .26s}dialog.leave{animation:up .18s ease-in reverse both}dialog.leave::backdrop{animation:show .18s reverse both}
 @keyframes up{from{transform:translateY(64px);opacity:0}}@keyframes show{from{opacity:0}}
-@media(max-width:350px){#app{padding-inline:16px}h1{font-size:29px}.opt{padding:9px 11px}.f .step output{width:64px}.db,.dh,.df{padding-inline:16px}}
+@media(max-width:350px){#app{padding-inline:16px}h1{font-size:29px}.opt{padding:9px 11px}.f .step output{width:64px}.sort label{position:absolute;clip-path:inset(50%)}.vst thead td{padding-right:6px}.vst thead button{font-size:14.5px}.db,.dh,.df{padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -465,6 +471,11 @@ if(!setup&&OLD)store.set("setup",setup={from:HOME_CITY,car:"awd"}); // used befo
 const base=()=>({...DEFAULTS,dog:setup&&"dog"in setup?setup.dog:DEFAULTS.dog});
 const personalize=()=>{DATA=personal(RAW,DRIVES,setup||{});forget()};
 const drive=p=>(DATA.from===HOME_CITY?"":"About ")+hours(p.driveMin);
+// Up to three places set side by side. The list stays on this phone for a week. `picking` is the list of places with boxes to tick.
+const MOST=3,readCmp=()=>{const c=store.get("compare");return c&&Array.isArray(c.ids)&&Date.now()-c.at<7*DAY?c.ids.filter(x=>typeof x==="string").slice(0,MOST):[]};
+let cmp=readCmp(),picking=false,cmpY=0,fromCmp=false;
+const setCmp=a=>{cmp=a;store.set("compare",{ids:a,at:Date.now()})};
+const toggleCmp=id=>{if(cmp.includes(id))setCmp(cmp.filter(x=>x!==id));else if(cmp.length<MOST)setCmp([...cmp,id])};
 let view="trip",pick=null,all=false,outOpen=false,undo=null,listY=0,onMap=false,pins=[],want=null;
 // "See all places" has its own five choices, so it always starts with every place and never changes the trip's filters
 const ANY={away:0,fee:"both",book:"any",dog:false,fire:false},B={...ANY},chosen=()=>view==="all"?B:S;
@@ -473,11 +484,13 @@ const tripOver=()=>S.start&&addDays(S.start,S.nights)<TODAY;
 function restore(){
   const t=store.get("trip")||{},recent=Date.now()-t.at<18e5;
   if(/^\d{4}-\d\d-\d\d$/.test(t.start||"")){S.start=t.start;if(tripOver())S.start=null}
+  cmp=cmp.filter(id=>DATA.places.some(p=>p.id===id));
   try{adopt()}catch{}
   clearOld();
   // Back from a call or a map: open where they left off. Otherwise open the plan, or the list of places for the trip.
   if(recent&&t.view==="gear")return void(view="gear");
   if(recent&&t.view==="place"&&S.start&&DATA.places.some(p=>p.id===t.pick)){view="place";pick=t.pick;return}
+  if(recent&&t.view==="compare"&&cmp.length>1)return void(view="compare");
   if(recent&&["trip","all","info"].includes(t.view))return void(view="trip");
   view=plan&&!(recent&&t.view==="results"&&S.start)?"plan":S.start?"results":"trip";
 }
@@ -767,7 +780,11 @@ const nearest=()=>{const a=Array.from({length:14},(_,i)=>addDays(TODAY,i)).map(d
 // How each list is sorted, remembered on this phone
 const ORDER={results:[["best","Best match"],["drive","Shortest drive"],["cost","Lowest cost"],["rain","Least rain"],["warm","Warmest nights"],["dark","Darkest sky"]],all:[["drive","Shortest drive"],["cost","Lowest cost"],["dark","Darkest sky"],["name","Name"]]};
 const sorted=()=>{const o=ORDER[view],k=(store.get("sort")||{})[view];return o.some(([v])=>v===k)?k:o[0][0]};
-const sortHTML=()=>`<div class="sort"><label for="sort">Sort by</label><select id="sort">${ORDER[view].map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></div>`;
+const BOX='<i class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></i>';
+// A row opens its place. While picking places to compare, it ticks the place instead.
+const rowTag=(kind,id)=>picking?`role="checkbox" aria-checked="${cmp.includes(id)}" ${cmp.length>=MOST&&!cmp.includes(id)?'aria-disabled="true"':""} data-cmp="${id}"`:`data-${kind}="${id}"`;
+const driveRow=p=>picking?`<p class="row"><span>${drive(p)} drive</span>${BOX}</p>`:`<p>${drive(p)} drive</p>`;
+const sortHTML=()=>`<div class="sort"><label for="sort">Sort by</label><select id="sort">${ORDER[view].map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select><button class="link" data-a="picking">${picking?"Done":"Compare"}</button></div>`;
 const DARK=x=>Sky.glow(x.place.lat,x.place.lon); // an estimate of city glow, smallest first
 const showSort=()=>{const e=$("#sort");if(e)e.value=sorted()};
 document.addEventListener("change",e=>{if(e.target.id!=="sort")return;store.set("sort",{...store.get("sort"),[view]:e.target.value});render()});
@@ -779,7 +796,7 @@ function mapHTML(r){
   return`<div id="map" role="img" aria-label="Map of the places. The list has the same places."></div>
   <p class="key"><span class="k-ok">${soft?"Works so far":"Works"}</span><span class="k-call">Call first</span><span class="k-out">Ruled out</span><span class="k-dirt">Unpaved road</span></p>
   ${on.length?`${ok.length?`<ul class="places">${ok.map(row).join("")}</ul>`:""}${no.length?`<div class="out"><ul>${no.map(outRow).join("")}</ul></div>`:""}`:'<p class="lead">Tap a pin to see the place.</p>'}`}
-const row=v=>`<li><button class="place" data-place="${v.id}"><span class="row"><h2>${esc(v.short)}</h2><span class="cost">${v.cost}</span></span><p>${drive(v.p)} drive</p><p>${wx(v)}</p>${sorted()==="dark"?`<p>${Sky.glowWords(DARK(v.x))}, estimated</p>`:""}<p class="small">${esc(v.x.catches[0]||v.p.why)}</p>${plan&&plan.id===v.id?`<p class="small"><b>In your plan</b></p>`:""}${v.st==="call"?`<p class="call">Call first: ${callWhy(v.x)}</p>`:v.mode==="partial"?'<p class="small">The forecast covers only part of this trip.</p>':""}</button></li>`;
+const row=v=>`<li><button class="place" ${rowTag("place",v.id)}><span class="row"><h2>${esc(v.short)}</h2><span class="cost">${v.cost}</span></span>${driveRow(v.p)}<p>${wx(v)}</p>${sorted()==="dark"?`<p>${Sky.glowWords(DARK(v.x))}, estimated</p>`:""}<p class="small">${esc(v.x.catches[0]||v.p.why)}</p>${plan&&plan.id===v.id?`<p class="small"><b>In your plan</b></p>`:""}${v.st==="call"?`<p class="call">Call first: ${callWhy(v.x)}</p>`:v.mode==="partial"?'<p class="small">The forecast covers only part of this trip.</p>':""}</button></li>`;
 function noneHTML(r){
   const w=whyNone(r.raw,S),q=nearest(),n={};r.out.forEach(v=>v.bad.forEach(k=>n[k]=(n[k]||0)+1));const far=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]==="drive";
   return`<div class="panel"><h2>Nothing works for these dates</h2><p>${esc(w?w.main:"")}</p>${q?`<button class="go" data-near="${q.d}">Try ${span(q.d)}</button><p class="small">${plural(q.n,"place works","places work")} then</p>`:""}<button class="${q?"line":"go"}" data-a="${far?"trip":"filters"}">${far?"Allow a longer drive":"Change filters"}</button></div>`}
@@ -810,7 +827,7 @@ const yearly=p=>["closure","fire"].flatMap(k=>rule(DATA,p[k]).yearly||[]).map(y=
 function drawAll(){
   const a=browse(DATA,B,TODAY),how=sorted(),yes=a.filter(x=>!x.no.length),L=how==="name"?yes.sort((a,b)=>(a.place.shortName||a.place.name).localeCompare(b.place.shortName||b.place.name)):sortBy(yes,how,how==="dark"?DARK:how==="cost"?x=>{const f=rule(DATA,x.place.fee);return ruleOK("fee",f,DATA,TODAY).ok?f.min:null}:undefined),n=nChanged();
   put($("#app"),`<div class="headrow"><h1 tabindex="-1">All places</h1><button class="fbtn" data-a="filters">Filters${n?` (${n})`:""}</button></div><p class="small lead">${L.length===a.length?`${a.length} places.`:`${L.length} of ${a.length} places.`} Weather isn't counted here.</p>
-  ${L.length>1?sortHTML():""}${L.length?`<ul class="places">${L.map(({place:p,ask})=>{const b=bookText(rule(DATA,p.booking),null,DATA,TODAY),s=shutNow(p);return`<li><button class="place" data-info="${p.id}"><span class="row"><h2>${esc(p.shortName||p.name)}</h2><span class="cost">${perNight(p)}</span></span><p>${drive(p)} drive</p>${how==="dark"?`<p>${Sky.glowWords(Sky.glow(p.lat,p.lon))}, estimated</p>`:""}${plan&&plan.id===p.id?`<p class="small"><b>In your plan</b></p>`:""}${b.ok||!ask.includes("reservations")?`<p>${b.ok?({required:"Reservation required",optional:"Reservation optional"})[rule(DATA,p.booking).state]||esc(b.text):b.text.replace(/^Not confirmed.*/,"Ask about reservations")}</p>`:""}${s?`<p class="call">${esc(s)}</p>`:""}${yearly(p).map(t=>`<p class="small">${esc(t)}</p>`).join("")}${ask.length?`<p class="call">Ask about ${listWords(ask)}</p>`:""}</button></li>`}).join("")}</ul>`:`<div class="panel"><h2>No places match</h2><p>Try fewer filters.</p><button class="go" data-a="filters">Change filters</button></div>`}
+  ${L.length>1?sortHTML():""}${L.length?`<ul class="places">${L.map(({place:p,ask})=>{const b=bookText(rule(DATA,p.booking),null,DATA,TODAY),s=shutNow(p);return`<li><button class="place" ${rowTag("info",p.id)}><span class="row"><h2>${esc(p.shortName||p.name)}</h2><span class="cost">${perNight(p)}</span></span>${driveRow(p)}${how==="dark"?`<p>${Sky.glowWords(Sky.glow(p.lat,p.lon))}, estimated</p>`:""}${plan&&plan.id===p.id?`<p class="small"><b>In your plan</b></p>`:""}${b.ok||!ask.includes("reservations")?`<p>${b.ok?({required:"Reservation required",optional:"Reservation optional"})[rule(DATA,p.booking).state]||esc(b.text):b.text.replace(/^Not confirmed.*/,"Ask about reservations")}</p>`:""}${s?`<p class="call">${esc(s)}</p>`:""}${yearly(p).map(t=>`<p class="small">${esc(t)}</p>`).join("")}${ask.length?`<p class="call">Ask about ${listWords(ask)}</p>`:""}</button></li>`}).join("")}</ul>`:`<div class="panel"><h2>No places match</h2><p>Try fewer filters.</p><button class="go" data-a="filters">Change filters</button></div>`}
   <div class="fine"><p>${FIRELINE()}</p><p>Rules checked ${md(DATA.checkedOn)}. This app can't tell you whether a road is safe today.</p></div>`);
   showSort();
 }
@@ -823,7 +840,7 @@ function drawInfo(){
   const p=place(pick),F=facts({p}),b=F.find(f=>f.k==="booking"),s=shutNow(p);
   put($("#app"),`<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><p>${esc(p.why)}</p>${s?`<div class="state no"><b>${esc(s)}</b></div>`:""}
   <dl class="sum"><dt>Drive</dt><dd>${drive(p)}, ${p.miles} miles</dd><dt>Camping</dt><dd>${perNight(p)}</dd><dt>Reservations</dt><dd>${esc(b.answer)}${bookLink(b.book)}</dd><dt>Night sky</dt><dd>${Sky.glowWords(Sky.glow(p.lat,p.lon))}<small>A rough estimate from how far the cities are. Pick dates to see the moon and stars.</small></dd><dt>The catch</dt><dd class="plain">${esc([...yearly(p),p.catch].join(" "))}</dd></dl>
-  <button class="go plan" data-a="plan">Pick dates for this place</button>
+  <button class="go plan" data-a="plan">Pick dates for this place</button>${cmpBtn(p.id)}
   <h3>Getting there</h3>${thereHTML(p)}<h3>Rules</h3>${rulesHTML(F)}${aboutHTML(p)}
   <div class="fine"><p>Rules checked ${md(DATA.checkedOn)}.</p></div></article>`);
 }
@@ -906,7 +923,7 @@ function drawPlace(){
   const v=find(pick),p=v.p,F=facts(v),mine=plan&&plan.id===p.id;
   put($("#app"),`<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><p>${esc(p.why)}</p>${notices()}${stateHTML(v)}
   ${sumHTML(v,F)}${v.x.notes.length?`<div class="heed">${fireHTML(v)}</div>`:""}
-  ${planned(p.id)?'<button class="line plan" data-nav="plan">In your plan. Open it</button>':`<button class="go plan" data-a="add">${mine?"Move my plan to "+span():"Add to my plan"}</button><p class="small lead">${mine?`Your plan has ${span(plan.s.start,plan.s.nights)} now.`:"This doesn't book anything."}</p>`}
+  ${planned(p.id)?`<button class="line plan" data-nav="plan">In your plan. Open it</button>${cmpBtn(p.id)}`:`<button class="go plan" data-a="add">${mine?"Move my plan to "+span():"Add to my plan"}</button>${cmpBtn(p.id)}<p class="small lead">${mine?`Your plan has ${span(plan.s.start,plan.s.nights)} now.`:"This doesn't book anything."}</p>`}
   <div class="parts">
   ${part("there","Getting there","",thereHTML(p)+daylight(p))}
   ${backupPart(p)}${skyPart(p)}
@@ -916,6 +933,43 @@ function drawPlace(){
   ${daysPart(v)}</div>
   ${endHTML()}</article>`);
 }
+const cmpBtn=id=>`<button class="line" data-cmp="${id}" aria-pressed="${cmp.includes(id)}">${cmp.includes(id)?"Remove from compare":cmp.length>=MOST?"Compare list is full. Open it":"Add to compare"}</button>`;
+/* Up to three places side by side, for the dates on the Trip screen. A tag such as "Shortest" is given only when every answer in that row is known,
+   and never to a place that's ruled out. Anything not confirmed says so, and is never drawn like a yes. */
+function cmpRows(){
+  const s=S.start?S:null,P=cmp.map(id=>{const v=s?find(id):null,p=place(id);return{v,p,out:!!v&&v.st==="out",F:facts(v||{p})}}),rows=[];
+  const add=(title,cells,tag,num)=>{const win=num?Extras.best(P.map(x=>x.out?undefined:num(x))):[];rows.push({title,cells:P.map((x,i)=>({...cells(x),tag:win[i]?tag:""}))})};
+  const said=(x,k,no)=>{const f=x.F.find(f=>f.k===k);return f.ok||no.test(f.answer)?{t:no.test(f.answer)?"Not allowed":f.answer}:{t:"Call to check",ask:true}};
+  if(s)add("For this trip",({v})=>v.st==="out"?{t:"Ruled out",s:cap(v.x.out[0].text)}:v.st==="call"?{t:"Call first",ask:true,s:"About "+listWords([...new Set(v.x.check.map(c=>({Closure:"whether it's open",Road:"the road",Dogs:"dogs",Fire:"fires",Fee:"the fee",Reservations:"reservations"})[c.kind]||c.kind.toLowerCase()))])}:{t:v.st==="wait"?"Works so far":"Works"});
+  add("Drive",({p})=>({t:drive(p)}),"Shortest",x=>[x.p.driveMin,x.p.driveMin]);
+  const feeOK=p=>{const f=rule(DATA,p.fee);return f&&f.min!=null&&ruleOK("fee",f,DATA,TODAY).ok};
+  if(s)add("Gas and camping",({p,v})=>({t:v.cost.replace("–"," to "),s:feeOK(p)?"":"Fee not confirmed"}),"Cheapest",({p,v})=>feeOK(p)?[v.x.cost.min,v.x.cost.max]:null);
+  else add("Camping",({p})=>({t:perNight(p)}),"Cheapest",({p})=>{const f=rule(DATA,p.fee);return feeOK(p)?[f.min,f.max]:null});
+  if(s)add("Weather",({v})=>({t:`${v.hi}° day, ${v.lo}° night`,s:v.forecast?`${v.rain}% rain${v.gust>=25?`, gusts to ${v.gust} mph`:""}`:"Usual for the month"}),"Mildest",({v})=>v.forecast&&!unsure(v.x.w)?[v.x.w.points,v.x.w.points]:null);
+  const tier=p=>["Dark sky","Fairly dark","Some city glow","Bright city glow"].indexOf(Sky.glowWords(Sky.glow(p.lat,p.lon))),cloudy=p=>s&&cloudOn(p.id,skyDay())>=60;
+  add("Night sky",({p})=>{const n=s&&nightAt(p.id,skyDay());return{t:cloudy(p)?"Cloudy":Sky.glowWords(Sky.glow(p.lat,p.lon)),s:cloudy(p)?"":n?skyShort(n):""}},"Darkest",({p})=>cloudy(p)?[9,9]:[tier(p),tier(p)]);
+  add("Reservations",({p})=>{const b=bookText(rule(DATA,p.booking),s,DATA,TODAY);return b.ok?{t:b.text}:{t:/^Can be booked/.test(b.text)?"Can be booked":"Call to check",s:/^Can be booked/.test(b.text)?"Ask if it's required":"",ask:true}});
+  add("Road",x=>{const f=x.F.find(f=>f.k==="road"),l=x.p.roadLabel;return f.ok?{t:ROAD_NAMES[l]}:{t:"Call to check",ask:true,s:l==="unknown"?"":ROAD_NAMES[l]}});
+  add("Dogs",x=>said(x,"dog",/^Not allowed/));
+  add("Campfires",x=>{const r=rule(DATA,x.p.fire);return s&&yearlyBan(r,S)?{t:"Not allowed",s:"Banned on these dates"}:said(x,"fire",/^Campfires banned$/)});
+  return rows;
+}
+function drawCompare(){
+  const n=cmp.length,s=S.start,top=`<div class="headrow"><h1 tabindex="-1">Compare</h1>${n?'<button class="link" data-a="cmpclear">Clear list</button>':""}</div>`;
+  if(n<2)return put($("#app"),`${top}<p class="lead">${n?`Only ${esc(shortName(cmp[0]))} is on your list. Add at least one more place.`:"Your list is empty. Pick two or three places."}</p><button class="go plan" data-a="cmpmore">Pick places</button>`);
+  const cell=c=>`<b ${c.ask?'class="call"':""}>${esc(c.t)}</b>${c.s?`<small>${esc(c.s)}</small>`:""}${c.tag?`<span class="top">${c.tag}</span>`:""}`,same=r=>r.cells.every(c=>c.t===r.cells[0].t&&(c.s||"")===(r.cells[0].s||""));
+  const rows=cmpRows(),V=s?cmp.map(find):[],note=!s?"":V.some(v=>!v.forecast)?(FC?"It's too early for a forecast":loading?"Getting the forecast":"There's no forecast")+", so some of this is typical weather for the month.":V.some(v=>v.mode==="partial")?"The forecast covers only part of this trip.":V.some(v=>v.mode==="early")?"The forecast this far ahead is likely to change.":"";
+  put($("#app"),`${top}<div class="when"><p>${s?`<b>${tripText()}</b>`:"No dates yet, so there's no weather or total cost."}</p><button class="link" data-a="trip">${s?"Change":"Pick dates"}</button></div>
+  <table class="vst"><thead><tr>${cmp.map(id=>`<td><button data-cplace="${id}">${esc(shortName(id))}</button></td>`).join("")}</tr></thead>
+  ${rows.map(r=>`<tbody><tr><th colspan="${n}" scope="rowgroup">${r.title}${same(r)?n===2?", both places":", all three":""}</th></tr><tr>${same(r)?`<td colspan="${n}">${cell({...r.cells[0],tag:""})}</td>`:r.cells.map(c=>`<td>${cell(c)}</td>`).join("")}</tr></tbody>`).join("")}
+  <tfoot><tr>${cmp.map(id=>`<td>${!s?"":planned(id)?`<button class="line" data-nav="plan" aria-label="${esc(shortName(id))} is in your plan. Open it">In your plan</button>`:`<button class="line" data-cadd="${id}" aria-label="Add ${esc(shortName(id))} to my plan">Add to plan</button>`}<button class="link" data-cdrop="${id}" aria-label="Take ${esc(shortName(id))} off the list">Remove</button></td>`).join("")}</tr></tfoot></table>
+  ${n<MOST?'<button class="line plan" data-a="cmpmore">Add a third place</button>':""}
+  <div class="fine">${note?`<p>${note}</p>`:""}<p>${rows.some(r=>r.cells.some(c=>c.tag==="Mildest"))?"“Mildest” weighs heat, cold, wind and rain together. ":""}City glow is a rough estimate. ${FRESH()}</p></div>`);
+}
+// Above the bottom bar on the Places screens: what to do next with the compare list
+const cmpBar=()=>{const n=cmp.length,list=view==="results"||view==="all";
+  if(!list&&view!=="place"&&view!=="info"||!n&&!picking||list&&onMap&&view==="results"&&!n)return"";
+  return n>1?`<button class="go vs" data-a="compare">${n===MOST&&picking?"Compare all 3":`Compare ${n} places`}</button>`:picking?`<button class="go vs" disabled>${n?"Tick one or two more":"Tick two or three places"}</button>`:'<button class="go vs" data-a="cmpmore">Pick another to compare</button>'};
 // The chosen trip, for getting it done
 function drawPlan(){
   const said=planSay?`<div class="said" role="status"><p>${esc(planSay)}</p>${planWas?'<button class="link" data-a="unplan">Undo</button>':""}</div>`:"";
@@ -947,7 +1001,7 @@ document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.datase
 const drawGear=()=>put($("#app"),`<h1 tabindex="-1">My gear</h1><div class="bp">${Pack.home(`<button class="mypermit" data-permit><b>My campfire permit</b><span>${esc(permitText())}</span></button>`)}</div>`);
 
 // The bar at the bottom of every screen: the dates, the places, the trip you've chosen, and your gear
-const NAV=[["trip","Trip",'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',["trip"]],["results","Places",'<path d="M12 4L3 20h18zM12 11l-4.5 9M12 11l4.5 9"/>',["results","place","all","info"]],["plan","Plan",'<path d="M6 5h12v15.500H6zM9.500 3.500h5v3h-5zM9 13l2.200 2.200L15.200 11"/>',["plan"]],["gear","Gear",'<path d="M6 9.500a6 6 0 0 1 12 0V20H6zM9.500 4.200V3h5v1.200M9 13.500h6V20M9 9.500h6"/>',["gear"]]];
+const NAV=[["trip","Trip",'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',["trip"]],["results","Places",'<path d="M12 4L3 20h18zM12 11l-4.5 9M12 11l4.5 9"/>',["results","place","all","info","compare"]],["plan","Plan",'<path d="M6 5h12v15.500H6zM9.500 3.500h5v3h-5zM9 13l2.200 2.200L15.200 11"/>',["plan"]],["gear","Gear",'<path d="M6 9.500a6 6 0 0 1 12 0V20H6zM9.500 4.200V3h5v1.200M9 13.500h6V20M9 9.500h6"/>',["gear"]]];
 function navTo(k){
   if(k==="results"&&(view==="info"||view==="all"||!S.start))k="all"; // Places with no dates yet is every place
   if(k===view)return $("#scroll").scrollTo({top:0,behavior:still()?"auto":"smooth"});
@@ -958,23 +1012,25 @@ function navTo(k){
 // At the top of Places: the places for these dates, or every place
 const switchHTML=()=>`<div><div class="sides" role="group" aria-label="Which places"><button data-side="results" aria-pressed="${view==="results"}">${S.start?"My dates":"Pick dates"}</button><button data-side="all" aria-pressed="${view==="all"}">All places</button></div></div>`;
 function render(){
-  document.body.classList.toggle("has-bar",view==="trip");
+  const vs=cmpBar();document.body.classList.toggle("has-bar",view==="trip"||!!vs);
   $("#bar").hidden=view==="setup"&&!solo;document.body.classList.toggle("no-bar",view==="setup"&&!solo);
-  put($("#bar"),`${view==="trip"?`<button class="go" data-a="find" ${S.start?"":"disabled"}>${S.start?want?"See this place":"Find places":"Pick a date first"}</button>`:""}<nav aria-label="Main">${NAV.map(([k,t,i,on])=>`<button data-nav="${k}" ${on.includes(view)?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${i}</svg>${t}</button>`).join("")}</nav>`);
-  put($("#top"),view==="place"?`<div><button data-a="back">${ARROW(-1,"Places")}</button><span>${span()}</span></div>`:view==="setup"&&(ask||solo)?`<div><button data-a="setback">${ARROW(-1,solo?"Trip":"Back")}</button></div>`:view==="info"?`<div><button data-a="back">${ARROW(-1,"All places")}</button></div>`:view==="results"||view==="all"?switchHTML():"<div><span>Good Dirt</span></div>");
-  ({trip:drawTrip,results:drawResults,place:drawPlace,all:drawAll,info:drawInfo,gear:drawGear,plan:drawPlan,setup:drawSetup})[view]();
+  put($("#bar"),`${view==="trip"?`<button class="go" data-a="find" ${S.start?"":"disabled"}>${S.start?want?"See this place":"Find places":"Pick a date first"}</button>`:vs}<nav aria-label="Main">${NAV.map(([k,t,i,on])=>`<button data-nav="${k}" ${on.includes(view)?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${i}</svg>${t}</button>`).join("")}</nav>`);
+  put($("#top"),view==="compare"?`<div><button data-a="back">${ARROW(-1,"Places")}</button></div>`:view==="place"?`<div><button data-a="back">${ARROW(-1,fromCmp?"Compare":"Places")}</button><span>${span()}</span></div>`:view==="setup"&&(ask||solo)?`<div><button data-a="setback">${ARROW(-1,solo?"Trip":"Back")}</button></div>`:view==="info"?`<div><button data-a="back">${ARROW(-1,fromCmp?"Compare":"All places")}</button></div>`:view==="results"||view==="all"?switchHTML():"<div><span>Good Dirt</span></div>");
+  ({trip:drawTrip,results:drawResults,place:drawPlace,all:drawAll,info:drawInfo,gear:drawGear,plan:drawPlan,setup:drawSetup,compare:drawCompare})[view]();
   if($("#filters").open)drawFilters();
   paintSky();
 }
 const update=()=>{save();render()};
 // Screens replace each other. The new one slides in from the side it lives on.
-const DEPTH={setup:-1,trip:0,results:1,all:1,plan:1,gear:1,place:2,info:2};
+const DEPTH={setup:-1,trip:0,results:1,all:1,plan:1,gear:1,compare:1.5,place:2,info:2};
 function goTo(v,y=0){
-  const a=$("#app"),back=DEPTH[v]<DEPTH[view];view=v;skyHour=null;a.innerHTML="";a.html=null;a.className="";update();
+  const a=$("#app"),back=DEPTH[v]<DEPTH[view];view=v;skyHour=null;picking=false;if(v!=="place"&&v!=="info")fromCmp=false;a.innerHTML="";a.html=null;a.className="";update();
   if(!still()){a.offsetWidth;a.className=back?"back":"fwd"}
   $("#scroll").scrollTop=y;$("h1",a).focus({preventScroll:true});
 }
 let frame;const soon=f=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(f)}; // a slider can move faster than the page can redraw
+let cmpAll=false; // whether Compare was opened from "All places", so Back returns there
+function openCompare(){if(view==="results"||view==="all")listY=$("#scroll").scrollTop;cmpAll=view==="all"||view==="info";goTo("compare")}
 document.addEventListener("click",e=>{
   const d0=$("#filters");if(e.target===d0)return shut(d0);
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -983,7 +1039,7 @@ document.addEventListener("click",e=>{
   else if(d.nights){S.nights=Math.max(1,Math.min(7,S.nights+ +d.nights));update()}
   else if(d.near){setStart(d.near);all=false;update();$("#scroll").scrollTop=0}
   else if(d.sky){const n=skyNight(),H=skyHours(n);skyHour=Math.max(0,Math.min(H.length-1,(skyHour??skyPick(n,H))+ +d.sky));render()}
-  else if(d.backup){if(view==="plan"){S.start=plan.s.start;S.nights=plan.s.nights}else listY=$("#scroll").scrollTop;pick=d.backup;skyHour=null;OPEN.place=new Set(["there"]);goTo("place")}
+  else if(d.backup){fromCmp=false;if(view==="plan"){S.start=plan.s.start;S.nights=plan.s.nights}else listY=$("#scroll").scrollTop;pick=d.backup;skyHour=null;OPEN.place=new Set(["there"]);goTo("place")}
   else if(d.place){skyHour=null;listY=$("#scroll").scrollTop;pick=d.place;OPEN.place=new Set(["there"]);goTo("place")}
   else if(d.info){listY=$("#scroll").scrollTop;pick=d.info;goTo("info")}
   else if(d.show){onMap=d.show==="map";pins=[];render()}
@@ -1011,7 +1067,15 @@ document.addEventListener("click",e=>{
   else if(d.psw){setPlan({...plan,s:{...plan.s,[d.psw]:!plan.s[d.psw]}});render()}
   else if(d.a==="anywhere"){want=null;render()}
   else if(d.a==="trip")goTo("trip")
-  else if(d.a==="back")goTo(view==="info"?"all":"results",listY);
+  else if(d.a==="back"){if(fromCmp)goTo("compare",cmpY);else goTo(view==="info"||view==="compare"&&(cmpAll||!S.start)?"all":"results",listY)}
+  else if(d.cmp){if(!cmp.includes(d.cmp)&&cmp.length>=MOST){if(!picking)openCompare();return}toggleCmp(d.cmp);render()}
+  else if(d.a==="picking"){picking=!picking;render()}
+  else if(d.a==="compare")openCompare();
+  else if(d.a==="cmpmore"){const list=view==="results"||view==="all";if(!list)goTo(view==="info"||view==="compare"&&cmpAll||!S.start?"all":"results",listY);onMap=false;if(view==="results"&&!results().list.length)goTo("all");picking=true;render()}
+  else if(d.a==="cmpclear"){setCmp([]);render()}
+  else if(d.cdrop){setCmp(cmp.filter(x=>x!==d.cdrop));render()}
+  else if(d.cplace){cmpY=$("#scroll").scrollTop;pick=d.cplace;OPEN.place=new Set(["there"]);fromCmp=true;goTo(S.start?"place":"info")}
+  else if(d.cadd){pick=d.cadd;addPlan()}
   else if(d.a==="more"){all=!all;render()}
   else if(d.a==="out"){outOpen=!outOpen;render()}
   else if(d.a==="filters"){const f=$("#filters");undo=null;drawFilters();f.showModal();$(".db").scrollTop=0}

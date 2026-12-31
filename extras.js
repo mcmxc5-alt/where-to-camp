@@ -56,6 +56,14 @@ function backups(data, fc, s, today, id) {
   return picks.map(x => ({ place: x.place, status: x.status, miles: Math.max(5, Math.round(x.far / 5) * 5), why: x.why }));
 }
 
+// Which places win a row when they're compared. Each entry is [lowest, highest] and smaller is better, null when it isn't known,
+// or undefined for a place that's ruled out. Nobody wins unless everything still in the running is known, and overlapping ranges are a draw.
+function best(list) {
+  const run = list.filter(x => x !== undefined);
+  if (run.length < 2 || run.some(x => !x || !x.every(Number.isFinite))) return list.map(() => false);
+  return list.map(x => !!x && run.every(y => y === x || x[1] <= y[0]) && run.some(y => y[0] > x[1]));
+}
+
 // What's known about phone signal. Campers' reports are unofficial, so they're never stated as fact.
 function signal(place) {
   if (/^none$/i.test(place.cell || "")) return "Phone signal: none at camp.";
@@ -79,6 +87,6 @@ function message(data, plan) {
   return lines.join("\n").replace(/\s*\u2014\s*/g, ", ");
 }
 
-return { backups, message };
+return { best, backups, message };
 })();
 if (typeof module !== "undefined") module.exports = Extras;

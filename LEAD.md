@@ -119,6 +119,7 @@ The owner gave one hour of free rein on 2026-12-30. Everything is on `free-hour`
 - Asked for by the owner (he picked "tidy columns" from four options): the picture over the drive line stacks the places in columns, one per 15 minutes, so height means how many. The hills are gone.
 - Asked for by the owner: the drive line on Trip has a handle at each end (`#away` and `#drive`). Only the handles take a finger, and a tap on the line moves the nearer one. The shortest drive in Filters is the same number.
 - Calendar days carry a dot for the new moon and a ring for the full moon.
+- Compare (asked for by the owner, 2026-12-31): up to three places side by side. "Compare" beside Sort puts a box on each row, and a place's page has "Add to compare". The list is kept on the phone for a week (`compare`). A tag such as "Shortest" goes only to a place that isn't ruled out, and only when every answer in that row is known (`Extras.best`). A row where every answer is the same is written once.
 - New files are in the service worker's list. `extras.test.mjs` runs with the other tests.
 
 ## Open questions
