@@ -116,6 +116,13 @@ const Sky=(()=>{
     const t0=performance.now(),step=now=>{const u=Math.min(1,(now-t0)/450),e=u*u*(3-2*u);c.shown=from+(t-from)*e;frame(c,c.shown,lat,lon);if(u<1)c.raf=requestAnimationFrame(step)};
     c.raf=requestAnimationFrame(step);
   }
-  return{night,dome,paint,glow,glowWords,phase,body,moon,look,lst,days,sunAlt,moonAt};
+  // Runs the sky from nightfall to dawn in a few seconds, telling `tick` the time as it goes, then settles back where it was
+  function play(c,from,to,tick){
+    const lat=+c.dataset.lat,lon=+c.dataset.lon,t0=performance.now(),ms=7000;cancelAnimationFrame(c.raf);
+    const step=now=>{const u=Math.min(1,(now-t0)/ms);if(!c.isConnected)return;
+      if(u<1){c.shown=from+(to-from)*u;frame(c,c.shown,lat,lon);tick(c.shown);c.raf=requestAnimationFrame(step)}else{c.shown=to;tick(null);paint(c)}};
+    c.raf=requestAnimationFrame(step);
+  }
+  return{night,dome,paint,play,glow,glowWords,phase,body,moon,look,lst,days,sunAlt,moonAt};
 })();
 if(typeof module!=="undefined")module.exports={Sky,SKY};

@@ -109,7 +109,7 @@ select.from{-webkit-appearance:none;appearance:none;width:100%;min-height:56px;m
 .said{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:var(--r);padding:6px 14px;min-height:56px;margin-bottom:14px}.said .link{flex:none}
 .sides{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}#top .sides button{justify-content:center;min-height:46px;padding:0 6px;font-size:17px;border-bottom:4px solid transparent;color:var(--soft)}#top .sides [aria-pressed=true]{border-color:var(--ac);color:var(--i)}
 /* The night sky: a round chart of the stars over the camp */
-#sky{display:block;width:100%;max-width:350px;aspect-ratio:1;margin:14px auto 4px}.skyat{margin-top:6px}.skyat .step output{width:84px;font-size:19px}.body>.sum+p{margin-top:14px}
+#sky{display:block;width:100%;max-width:350px;aspect-ratio:1;margin:14px auto 4px}.skyat{margin-top:6px}.skyat .step output{width:104px;font-size:19px;white-space:nowrap}.body>.sum+p{margin-top:14px}
 .backup{list-style:none;padding:0;margin-top:8px;border-bottom:1.5px solid var(--rule)}.backup li{border-top:1.5px solid var(--rule)}.backup button{display:block;width:100%;padding:10px 0;min-height:52px;line-height:1.3}.backup b{display:block}
 /* Filters */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgb(20 32 26/.55)}
@@ -877,6 +877,7 @@ function skyHTML(p){
   <dl class="sum"><dt>Sunset</dt><dd>${clock(n.sunset)}</dd><dt>Fully dark</dt><dd>${clock(n.dark)} to ${clock(n.dawn)}</dd><dt>Moon</dt><dd>${m.name}, ${Math.round(m.lit*100)}% lit<small>${m.set?"Sets "+clock(m.set):m.rise?"Rises "+clock(m.rise):m.upAtDark?"Up all night":"Down all night"}</small></dd><dt>City lights</dt><dd>${Sky.glowWords(Sky.glow(p.lat,p.lon))}<small>A rough estimate from how far the cities are, not a measurement</small></dd><dt>Clouds</dt><dd>${cl==null?"No forecast yet":cl<25?"Mostly clear":cl<60?"Partly cloudy":"Mostly cloudy"}${cl==null?"":`<small>About ${cl}% cloud cover that day</small>`}</dd><dt>Sunrise</dt><dd>${n.sunrise?clock(n.sunrise):"Unknown"}</dd></dl>
   <canvas id="sky" data-t="${t}" data-lat="${p.lat}" data-lon="${p.lon}" role="img" aria-label="Star chart for ${hr} on ${md(S.start)}. ${up.length?"Up: "+listWords(up)+".":""}"></canvas>
   <div class="row skyat"><span id="skl">Sky at</span><div class="step" role="group" aria-labelledby="skl"><button data-sky="-1" aria-label="An hour earlier" ${i<1?"disabled":""}>−</button><output aria-live="polite">${hr}</output><button data-sky="1" aria-label="An hour later" ${i>=H.length-1?"disabled":""}>+</button></div></div>
+  ${still()?"":'<button class="link" data-a="night">Watch the whole night go by</button>'}
   <p>${up.length?`Up at ${hr}: ${listWords(up)}.`:`No moon or bright planets are up at ${hr}.`}</p>
   <p class="small">Hold the phone overhead, screen down, with N pointing north. This is for ${md(S.start)}, your first night. The chart shows fewer stars where the moon or city lights would hide them.</p>`}
 const skyPart=p=>{const n=S.start&&nightAt(p.id,S.start);return n?part("sky","Night sky",skyTease(p),openParts().has("sky")?skyHTML(p):""):""};
@@ -992,6 +993,8 @@ document.addEventListener("click",e=>{
   else if(d.a==="plan"){want=pick;goTo("trip")}
   else if(d.a==="add")addPlan();
   else if(d.a==="send")sendTrip();
+  else if(d.a==="night"){const c=$("#sky"),o=$(".skyat output"),n=nightAt(view==="plan"?plan.id:pick,view==="plan"?plan.s.start:S.start),was=o.textContent;
+    Sky.play(c,n.dark,n.dawn,t=>{o.textContent=t?clock(Math.round(t/6e5)*6e5):was})}
   else if(d.a==="seen"){plan.was=inPlan(()=>snapOf(find(plan.id)));store.set("plan",plan);render()}
   else if(d.a==="redate"){want=plan.id;S.start=plan.s.start;S.nights=plan.s.nights;planSay="";planWas=null;goTo("trip")}
   else if(d.a==="offplan"){planWas=plan;setPlan(null);planSay=`Removed ${shortName(planWas.id)}. Its packing ticks are saved.`;goTo("plan")}
