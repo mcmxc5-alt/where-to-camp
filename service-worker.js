@@ -48,6 +48,8 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   // The forecast comes from another site. The page saves that itself.
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
+  // A small page for trying out printing. It isn't part of the app, so the website answers for it.
+  if (url.pathname.startsWith(new URL("print-test/", self.registration.scope).pathname)) return;
   const opening = e.request.mode === "navigate", key = opening ? full("./") : url.origin + url.pathname;
   if (!FILES.some(f => full(f) === key) || (opening && !url.href.startsWith(self.registration.scope))) return;
   if (!opening) return e.respondWith((async () => (await saved(key)) || fetch(e.request))());

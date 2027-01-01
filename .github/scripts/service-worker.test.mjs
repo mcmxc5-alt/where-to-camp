@@ -17,7 +17,8 @@ function phone() {
   new Function("self", "caches", "fetch", "Date", "setTimeout", code)(self, caches, fetch, Now, (f, ms) => setTimeout(f, ms / 50));
   const life = async k => { let p; on[k]({ waitUntil: x => { p = x; } }); await p; };
   const get = async (path, mode = "no-cors") => { let r, w = Promise.resolve(); on.fetch({ request: { url: BASE + path, method: "GET", mode }, respondWith: x => { r = x; }, waitUntil: x => { w = x; } }); return { text: await (await r).text(), done: w }; };
-  return { site, stores, life, start: async () => { await life("install"); await life("activate"); }, open: () => get("", "navigate"), get: async f => (await get(f)).text };
+  const ask = (path, respondWith) => on.fetch({ request: { url: BASE + path, method: "GET", mode: "navigate" }, respondWith, waitUntil() {} });
+  return { site, stores, life, ask, start: async () => { await life("install"); await life("activate"); }, open: () => get("", "navigate"), get: async f => (await get(f)).text };
 }
 const FILES = ["places.json", "backpack.js", "backpack-rules.js", "backpack.css"];
 const all = async p => [(await p.open()).text, ...await Promise.all(FILES.map(p.get))].join("");
@@ -34,4 +35,9 @@ test("a slow update waits for the next opening, and never mixes with the open pa
 test("the previous version's saved copy is cleared, and old sets don't pile up", async () => {
   const p = phone(); p.stores.set("where-to-camp-v1", new Map()); await p.start(); for (let i = 0; i < 4; i++) await p.open();
   assert.ok(!p.stores.has("where-to-camp-v1")); assert.ok([...p.stores.keys()].filter(k => k.includes("-set-")).length <= 2);
+});
+test("the print test page is left to the website, and the app still opens at its own address", async () => {
+  const p = phone(); await p.start();
+  let took = false; p.ask("print-test/", () => { took = true; }); assert.equal(took, false);
+  p.ask("", () => { took = true; }); assert.equal(took, true);
 });
