@@ -115,7 +115,7 @@ select.from{-webkit-appearance:none;appearance:none;width:100%;min-height:56px;m
 .list.yes li::before{top:.28em;width:6px;height:12px;border-radius:0;background:none;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}.list.not li::before{left:1px;top:.6em;width:12px;height:2.5px;border-radius:0}
 .body>.warn+.job,.body>.small+.job{margin-top:10px}.job{display:flex;gap:10px;padding:12px 0;border-top:1.5px solid var(--rule)}.job:last-child{border-bottom:1.5px solid var(--rule)}.job>div{flex:1;padding-top:8px}.job b{font-size:19px;line-height:1.2}.job p,.job ul{margin-top:4px}.job ul{padding-left:20px}.job a,.job div button{display:inline-block;padding:10px 18px 10px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}.job.done b{text-decoration:line-through;font-weight:400}.job.done p,.job.done ul,.job.done a,.job.done div button{display:none}
 .tick{width:44px;height:44px;flex:none;display:grid;place-items:center}.tick svg{width:28px;height:28px;border:2px solid currentColor;border-radius:7px;background:var(--card)}.tick path{visibility:hidden}.tick[aria-checked=true] svg{background:var(--i);color:var(--o);border-color:var(--i)}.tick[aria-checked=true] path{visibility:visible}
-.go.plan,.line.plan{margin-top:20px}.when .link{flex:none}.when{display:flex;align-items:center;justify-content:space-between;gap:12px}.heed{margin-top:14px}.heed p+p{margin-top:6px}
+.go.plan,.line.plan{margin-top:20px}.when .link{flex:none}.when{display:flex;align-items:center;justify-content:space-between;gap:12px}.booked .two{margin-bottom:4px}.booked .line{margin:0}.heed{margin-top:14px}.heed p+p{margin-top:6px}
 .said{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:var(--r);padding:6px 14px;min-height:56px;margin-bottom:14px}.said .link{flex:none}
 .sides{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}#top .sides button{justify-content:center;min-height:46px;padding:0 6px;font-size:17px;border-bottom:4px solid transparent;color:var(--soft)}#top .sides [aria-pressed=true]{border-color:var(--ac);color:var(--i)}
 /* The night sky: a round chart of the stars over the camp */
@@ -507,7 +507,7 @@ function restore(){
 /* The plan: one trip the person has chosen. It keeps its own dates and the filters it was chosen with, so looking around never changes it.
    Storage key `plan`: {id, s: {start, nights, dog, fire, and the rest of the filters}}. */
 const readPlan=()=>{const p=store.get("plan");return p&&typeof p.id==="string"&&p.s&&/^\d{4}-\d\d-\d\d$/.test(p.s.start||"")&&p.s.nights>=1?{id:p.id,s:{...DEFAULTS,...p.s},was:p.was&&typeof p.was==='object'?p.was:null,...(p.lock&&p.lock.at>0?{lock:{at:p.lock.at}}:{})}:null};
-let plan=readPlan(),planWas=null,planSay="";
+let plan=readPlan(),planWas=null,planSay="",ticksWas=null; // ticksWas: the ticks from before a move to other dates, for Undo
 /* A phone can take a few seconds to write its ordinary storage to disk, and closing the app in that time loses it. So each change to the plan also
    goes to the phone's database, which can wait for the disk. `planAt` numbers the changes, and opening the app uses whichever copy is newer.
    The ticks go along, so a booking that was ticked just before locking in isn't lost either. */
@@ -539,7 +539,7 @@ function setPlan(next){
 /* Locked in: the place and dates are settled. `lock: {at}` sits inside the plan, so a plan for another place or other dates never has one, and Undo brings it back.
    Gear, lists, ticks and the dog and campfire switches never touch it. */
 const isLocked=()=>!!(plan&&plan.lock);
-const lockStop=v=>Lock.blocked(v.p,S,ticked(v).includes("spot"),DATA,TODAY); // run inside inPlan
+const lockStop=v=>Lock.blocked(v.p,S,todos(v).some(j=>j.id==="spot"&&j.done),DATA,TODAY); // run inside inPlan
 let calm=0; // for a moment after locking or unlocking, a second tap does nothing, whatever is now under the finger
 async function setLock(on){
   if(!plan||on===isLocked())return;
@@ -554,16 +554,18 @@ async function setLock(on){
 document.addEventListener("click",e=>{if(performance.now()<calm){e.preventDefault();e.stopPropagation()}},true);
 function addPlan(){
   if(planned(pick))return goTo("plan");
-  const was=plan,s=was&&was.id===pick?{...was.s,nights:S.nights}:Object.fromEntries(KEYS.map(k=>[k,S[k]]));s.start=S.start; // moving a plan keeps its dog and campfire answers
+  const was=plan;if(was)inPlan(()=>{const v=find(was.id);if(v)stampTicks(v)});
+  const before=was&&was.id===pick?inPlan(()=>ticked({id:pick})):null,s=was&&was.id===pick?{...was.s,nights:S.nights}:Object.fromEntries(KEYS.map(k=>[k,S[k]]));s.start=S.start; // moving a plan keeps its dog and campfire answers
   const ok=setPlan({id:pick,s});
   if(ok){plan.was=inPlan(()=>snapOf(find(plan.id)));savePlan(plan)} // judged with the plan's own dog and campfire answers
   if(!ok){planSay="This phone wouldn't save the plan. It may be out of room.";planWas=null}
-  else{planWas=was;planSay=(!was?"Added to your plan. Nothing is booked yet.":was.id===pick?`Moved to ${span()}.`:`Swapped in for ${shortName(was.id)}. Its packing ticks are saved.`)+(was&&was.lock?" This trip isn't locked in yet.":"")}
+  else{planWas=was;ticksWas=before;planSay=(!was?"Added to your plan. Nothing is booked yet.":was.id===pick?`Moved to ${span()}.`:`Swapped in for ${shortName(was.id)}. Its packing ticks are saved.`)+(was&&was.lock?" This trip isn't locked in yet.":"")}
   OPEN.plan=new Set(PARTS);goTo("plan");
 }
 // What the weather and the place looked like when the plan was made, so the Plan tab can say what has changed since.
 // Storage: `was` inside `plan`: {at, st, place (the answers), and with a full forecast hi, lo, rain, gust}.
-const snapOf=v=>({at:Date.now(),st:v.st,place:Lock.answers(v.p,S,DATA),...(v.forecast&&!unsure(v.x.w)?{hi:v.hi,lo:v.lo,rain:v.rain,gust:v.gust}:{})});
+const snapOf=v=>({at:Date.now(),st:v.st,place:Lock.answers(v.p,S,DATA),asks:reasons(v).flatMap(x=>Lock.keysOf(x)),...(v.forecast&&!unsure(v.x.w)?{hi:v.hi,lo:v.lo,rain:v.rain,gust:v.gust}:{})});
+const reasons=v=>[...questions(v).values()].flatMap(m=>[...m.values()]);
 function changes(v){
   const w=plan.was,out=[],full=v.forecast&&!unsure(v.x.w);if(!w)return out;
   if(full&&w.rain==null)out.push("There's a full forecast for these dates now.");
@@ -576,6 +578,9 @@ function changes(v){
   if(w.st!==v.st&&v.st==="out")out.push("This place worked for your trip then. It's ruled out now.");
   else if(w.st!==v.st&&v.st==="call"&&w.st!=="out")out.push("This place didn't need a call then. It does now.");
   else if(w.st==="call"&&v.st==="fits")out.push("This place needed a call then. Nothing needs one now.");
+  // Something to ask now that there wasn't then, with the weather behind it if that's why. Not while the first forecast is still on its way.
+  if(w.asks&&(FC||!loading))for(const x of reasons(v)){const k=Lock.keysOf(x);if(k.every(t=>w.asks.includes(t)))continue;
+    const c=v.x.check.find(c=>c.ask===x.q&&c.cause&&k.includes(x.q+"|"+c.cause)&&!w.asks.includes(x.q+"|"+c.cause));out.push(`${c?c.why+" ":""}There's something new to ask: “${x.q}”`)}
   return[...out,...Lock.changed(w.place,Lock.answers(v.p,S,DATA))];
 }
 const changedHTML=v=>{const c=changes(v);return c.length?`<div class="note since"><p>${isLocked()?"Still locked in, but some things have changed. ":""}Since ${new Date(plan.was.at).toLocaleDateString("en-US",{timeZone:"America/Los_Angeles",month:"short",day:"numeric"})}, when you last looked this over:</p><ul>${c.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><button class="link" data-a="seen">OK, got it</button></div>`:""};
@@ -640,14 +645,31 @@ const proofHTML=f=>`<div class="proof">${f.meaning?`<p>${esc(f.meaning)}</p>`:""
 const asks=v=>{const m=new Map();v.x.check.forEach(c=>{const k=c.ask;if(!m.has(k))m.set(k,c)});return[...m.values()]};
 const callBtn=v=>`<a class="callbtn" href="${telHref(v.p.phone)}">Call ${esc(v.p.phone)}<small>${esc(v.p.office)}</small></a>`;
 const gps=p=>p.lat.toFixed(5)+", "+p.lon.toFixed(5);
+/* The calls to make, one for each phone number. A tick covers the questions that were there when it was ticked, on those dates (lock.js).
+   `fresh` still has to be asked, `answered` doesn't, and `again` is true when something came up after the tick. */
+function questions(v,F=facts(v)){
+  const p=v.p,calls=new Map(),ask=(phone,q,topic,cause)=>{if(!q)return;const m=calls.get(phone)||calls.set(phone,new Map()).get(phone),x=m.get(q)||m.set(q,{q,topics:[],causes:[]}).get(q);if(topic&&!x.topics.includes(topic))x.topics.push(topic);if(cause&&!x.causes.includes(cause))x.causes.push(cause)};
+  v.x.check.forEach(c=>{if(c.cause!=="nosnow"||v.st!=="wait")ask(c.phone||p.phone,c.ask,TOPIC[c.kind],c.cause)});
+  F.filter(f=>!f.ok&&f.k!=="permit"&&f.k!=="cost"&&f.k!=="booking").forEach(f=>ask(f.phone||p.phone,f.ask,f.k==="open"?"closure":f.k));
+  const pm=F.find(f=>f.k==="permit");if(pm&&!pm.ok&&calls.size)ask(calls.has(p.phone)?p.phone:[...calls.keys()][0],pm.ask);
+  return calls;
+}
+const TOPIC={Closure:"closure",Road:"road",Dogs:"dog",Fire:"fire",Reservations:"booking"};
+// The answers each phone number is in charge of
+const topicsAt=(v,phone)=>Object.fromEntries(Object.entries(Lock.topics(v.p,S,DATA)).filter(([k])=>((rule(DATA,v.p[k])||{}).phone||v.p.phone)===phone));
+function callsFor(v,F){
+  const calls=questions(v,F),on=ticked(v);
+  for(const k of on)if(typeof k==="string"&&k.startsWith("call")&&!calls.has(k.slice(4)))calls.set(k.slice(4),new Map());
+  return[...calls].map(([phone,m])=>{const Q=[...m.values()],all=Q.map(x=>x.q),n=noteOf(v,"call"+phone);
+    if(!on.includes("call"+phone)||n&&n.dates!==datesKey())return{phone,fresh:all,answered:[],again:false};
+    if(!n)return{phone,fresh:[],answered:all,again:false}; // ticked in a version that kept no note, until stampTicks gives it one
+    const{fresh,answered}=Lock.since(Q,n,topicsAt(v,phone));return{phone,fresh:fresh.map(t=>"New: "+t[0].toLowerCase()+t.slice(1)),answered,again:fresh.length>0}}).filter(c=>c.fresh.length||c.answered.length);
+}
 /* Going: what is left to do, built only from what the app knows about the camp and these dates. */
 function todos(v){
   const p=v.p,out=[],F=facts(v),link=(u,s)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${s}</a>`,add=(id,title,html)=>out.push({id,title,html});
-  const calls=new Map(),ask=(phone,q)=>{if(!q)return;if(!calls.has(phone))calls.set(phone,new Set());calls.get(phone).add(q)};
-  asks(v).forEach(c=>{if(c.cause!=="nosnow"||v.st!=="wait")ask(c.phone||p.phone,c.ask)});
-  F.filter(f=>!f.ok&&f.k!=="permit"&&f.k!=="cost"&&f.k!=="booking").forEach(f=>ask(f.phone||p.phone,f.ask));
-  const pm=F.find(f=>f.k==="permit");if(pm&&!pm.ok&&calls.size)ask(calls.has(p.phone)?p.phone:[...calls.keys()][0],pm.ask);
-  for(const[phone,q]of calls)add("call"+phone,"Call and ask",`<ul>${[...q].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><a class="act" href="${telHref(phone)}">Call ${esc(phone)}</a>`);
+  for(const c of callsFor(v,F)){const{fresh,answered,again}=c,list=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+    out.push({id:"call"+c.phone,title:"Call and ask",phone:c.phone,fresh,answered,again,done:!fresh.length,html:`${list(fresh.length?fresh:answered)}${again?`<p class="small">Already answered: ${esc(answered.join(" "))}</p>`:""}<a class="act" href="${telHref(c.phone)}">Call ${esc(c.phone)}</a>`})}
   const bk=rule(DATA,p.booking),bs=bookingState(bk,S);
   if(bk.book&&bs!=="first")add("spot","Book a site",`<p>${bs==="required"?"You need a reservation.":bs==="optional"?esc(bk.meaning):"Sites can be booked. Ask if you can turn up without one."}</p>${link(bk.book,"Book")}`);
   else if(p.camp==="abdspRoadside")add("spot","Plan where you'll park","<p>There are no marked sites. Park within one car length of the road, and have a backup in mind.</p>");
@@ -658,6 +680,7 @@ function todos(v){
   const nt=nightAt(p.id,S.start);if(nt&&!(S.start===TODAY&&Date.now()>leaveBy(p,nt)))add("leave",`Leave by about ${clock(leaveBy(p,nt))}`,`<p>Sunset is ${clock(nt.sunset)}. That leaves the ${drive(p).toLowerCase()} drive and an hour to set up in daylight.</p>`);
   add("map","Save the way there",`<p>Download the map while you have a signal.</p><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Open in Maps</a>`);
   if(p.permit&&p.permit.covered)add("permit","Have your campfire permit",`<p>${esc(permitText())}. It counts for camp stoves too.</p><button data-permit>My permit</button>`);
+  for(const j of out)if(j.done==null)j.done=ticked(v).includes(j.id)&&(j.id!=="spot"||spotStands(v,j.title));
   return out;
 }
 const setStart=d=>{S.start=d};
@@ -665,9 +688,31 @@ const setStart=d=>{S.start=d};
 const tripKey=v=>v.id+" "+S.start;
 let ticks=store.get("todo")||{};
 const ticked=v=>ticks[tripKey(v)]||[];
-function tickJob(id,k){const[key,a]=inPlan(()=>{const v=find(id);return[tripKey(v),ticked(v)]});ticks=Object.fromEntries(Object.entries(ticks).filter(([q])=>q.slice(-10)>=addDays(TODAY,-7)));ticks[key]=a.includes(k)?a.filter(x=>x!==k):[...a,k];store.set("todo",ticks);render()}
-const left=v=>todos(v).filter(x=>!ticked(v).includes(x.id)).length;
-const todoHTML=v=>{const done=ticked(v);return todos(v).map(x=>`<div class="job ${done.includes(x.id)?"done":""}"><button class="tick" role="checkbox" aria-checked="${done.includes(x.id)}" aria-label="${esc(x.title)}" data-tick="${x.id}" data-for="${v.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></button><div><b>${x.title}</b>${x.html}</div></div>`).join("")};
+/* “Call and ask” and “Book a site” also keep a note beside the tick, {id, dates, ...}, because those two are about certain questions and certain dates.
+   On other dates a call counts as not made, and a booking is asked about. The note stays until then, so Undo finds everything as it was. */
+const datesKey=(s=S)=>s.start+" "+s.nights;
+const noteOf=(v,id)=>ticked(v).find(x=>x&&x.id===id),dated2=id=>id==="spot"||id.startsWith("call");
+const putTicks=(v,a)=>{ticks={...ticks,[tripKey(v)]:a};store.set("todo",ticks)};
+function makeNote(v,id,title){
+  if(id==="spot")return{id,dates:datesKey(),title};
+  const phone=id.slice(4),old=noteOf(v,id);
+  return{id,dates:datesKey(),...Lock.note([...(questions(v).get(phone)||new Map()).values()],topicsAt(v,phone),old&&old.dates===datesKey()?old:null)};
+}
+const setTick=(v,id,on,title)=>putTicks(v,[...ticked(v).filter(x=>x!==id&&x.id!==id),...(on?[id,...(dated2(id)?[makeNote(v,id,title)]:[])]:[])]);
+// A tick for booking holds for the same kind of job (“Get there early” isn't a booking), and “Book a site” only for the dates it was ticked for
+const spotStands=(v,title)=>{const n=noteOf(v,"spot");return!n||n.title===title&&(title!=="Book a site"||n.dates===datesKey())};
+const askBooked=v=>{const n=noteOf(v,"spot");return!!n&&ticked(v).includes("spot")&&n.title==="Book a site"&&n.dates!==datesKey()&&todos(v).some(j=>j.id==="spot"&&j.title==="Book a site")};
+// Ticks from before notes were kept get one now, as of today
+function stampTicks(v){
+  const bare=ticked(v).filter(k=>typeof k==="string"&&dated2(k)&&!noteOf(v,k));if(!bare.length)return;
+  const T=todos(v);putTicks(v,[...ticked(v),...bare.map(k=>makeNote(v,k,(T.find(j=>j.id===k)||{}).title))]);
+}
+function tickJob(id,k){
+  ticks=Object.fromEntries(Object.entries(ticks).filter(([q])=>q.slice(-10)>=addDays(TODAY,-7)));
+  inPlan(()=>{const v=find(id),j=todos(v).find(j=>j.id===k);if(j)setTick(v,k,!j.done,j.title)});render();
+}
+const left=v=>todos(v).filter(x=>!x.done).length;
+const todoHTML=v=>todos(v).map(x=>`<div class="job ${x.done?"done":""}"><button class="tick" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.title)}" data-tick="${x.id}" data-for="${v.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></button><div><b>${x.title}</b>${x.html}</div></div>`).join("");
 const FIRELINE=()=>{const n=DATA.places.filter(p=>!ruleOK("fire",rule(DATA,p.fire),DATA,TODAY).ok).length;return`Fire rules aren't confirmed at ${n} of ${DATA.places.length} places. Call before lighting a campfire or stove.`};
 const when=()=>new Date(FC.savedAt).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 // How old everything on the page is. Shown at the bottom of the screen.
@@ -1016,8 +1061,9 @@ function drawPlan(){
   if(!plan)return put($("#app"),`${said}<h1 tabindex="-1">No plan yet</h1><p class="lead">Pick a place and tap “Add to my plan”. Your packing list, shopping list and what's left to do will be here.</p><button class="go plan" data-a="look">Find places</button>`);
   inPlan(()=>{
     const v=find(plan.id);if(!plan.was&&(FC||!loading)){plan.was=snapOf(v);savePlan(plan)} // a plan from before this was added starts counting from now
+    if(FC||!loading)stampTicks(v);
     const p=v.p,F=facts(v),stop=lockStop(v),n=Pack.counts(p.id),notes=Pack.notes().filter(t=>t.id!=="fire"),fire=Pack.notes().find(t=>t.id==="fire"),open=openParts();
-    put($("#app"),`${said}${isLocked()?`<div class="lockedin" tabindex="-1">${LOCK}<p><b>Locked in</b>on ${new Date(plan.lock.at).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</p></div>`:""}<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><div class="when"><b>${tripText()}</b><button class="link" data-a="redate">Change dates</button></div>${isLocked()?printHTML(v):""}${notices()}${isLocked()&&stop?`<p class="note">${esc(stop)}</p>`:""}${changedHTML(v)}${stateHTML(v)}
+    put($("#app"),`${said}${askBooked(v)?`<div class="note booked" role="status"><p><b>Is your reservation for ${span()}?</b></p><div class="two"><button class="line" data-a="booked">Yes</button><button class="line" data-a="notbooked">Not yet</button></div></div>`:""}${isLocked()?`<div class="lockedin" tabindex="-1">${LOCK}<p><b>Locked in</b>on ${new Date(plan.lock.at).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</p></div>`:""}<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><div class="when"><b>${tripText()}</b><button class="link" data-a="redate">Change dates</button></div>${isLocked()?printHTML(v):""}${notices()}${isLocked()&&stop?`<p class="note">${esc(stop)}</p>`:""}${changedHTML(v)}${stateHTML(v)}
     ${sumHTML(v,F)}
     <div class="parts">
     ${part("forget","Don't forget",left(v)?`${left(v)} left`:"All done",`${fireHTML(v)}${notes.map(t=>`<p class="warn">${esc(t.text)}</p>`).join("")}${fire?`<p class="small">${esc(fire.text)}</p>`:""}${todoHTML(v)}`)}
@@ -1038,7 +1084,7 @@ function drawPlan(){
 /* The paper copy. Everything on it, in plain words, from the same answers the screen uses. Run inside inPlan, after Pack.counts. */
 const plain=html=>{const t=document.createElement("template");t.innerHTML=html;return[...t.content.querySelectorAll("p,li")].map(e=>e.textContent.trim()).filter(Boolean)};
 function paper(v){
-  const p=v.p,x=v.x,w=x.w,n=nightAt(p.id,S.start),end=addDays(S.start,S.nights),done=ticked(v),water=p.site&&p.site.water,phones=new Map([[p.phone,[p.office]]]);
+  const p=v.p,x=v.x,w=x.w,n=nightAt(p.id,S.start),end=addDays(S.start,S.nights),water=p.site&&p.site.water,phones=new Map([[p.phone,[p.office]]]);
   const names={closure:"closures",road:"road",dog:"dogs",fire:"fire rules"};for(const k in names){const r=rule(DATA,p[k]);if(r&&r.phone&&r.phone!==p.phone)phones.set(r.phone,[...(phones.get(r.phone)||[]),names[k]])}
   const late=S.start===TODAY&&n&&Date.now()>leaveBy(p,n),days=Array.from({length:S.nights},(_,i)=>addDays(S.start,i));
   return{name:p.name,dates:`${nice(S.start)} to ${nice(end,true)}, ${nightsText()}`,
@@ -1047,7 +1093,8 @@ function paper(v){
     water:!water||water.state==="unknown"?"Not known, bring all you need":water.state==="yes"?"Drinking water":"None, bring all you need",
     weather:w.days.length?days.map(d=>{const f=w.days.find(y=>y.date===d);return`${shortDay(d)}: ${f?`${f.high}° day, ${f.low}° night, ${f.rain}% rain, gusts to ${f.gust} mph`:"no forecast yet"}`}):[`Usually ${v.hi}° day, ${v.lo}° night. This is typical for the month, not a forecast.`],
     alert:v.st==="out"?`Ruled out for this trip now: ${v.why}`:"",fresh:FRESH(),
-    todo:todos(v).map(j=>{const call=j.id.startsWith("call"),t=plain(j.html);return{title:call?"Call and ask,":j.title,done:done.includes(j.id),call,phone:call?j.id.slice(4):"",asks:call?t:[],lines:call?[]:t}}),...Pack.paper()};
+    todo:todos(v).flatMap(j=>{if(!j.phone)return[{title:j.title,done:j.done,call:false,phone:"",asks:[],lines:plain(j.html)}];
+      const row=(asks,done)=>({title:"Call and ask,",done,call:true,phone:j.phone,asks,lines:[]});return[...(j.fresh.length?[row(j.fresh,false)]:[]),...(j.answered.length?[row(j.answered,true)]:[])]}),...Pack.paper()};
 }
 const printedAt=()=>new Date().toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
 const quoted=a=>listWords([...a.slice(0,a.length>6?5:6).map(t=>`“${t}”`),...(a.length>6?[`${a.length-5} more`]:[])]);
@@ -1139,8 +1186,11 @@ document.addEventListener("click",e=>{
   else if(d.a==="print")printTrip();
   else if(d.a==="lock")setLock(true);
   else if(d.a==="unlock")setLock(false);
-  else if(d.a==="offplan"){planWas=plan;setPlan(null);planSay=`Removed ${shortName(planWas.id)}. Its packing ticks are saved.`;goTo("plan")}
-  else if(d.a==="unplan"){const p=planWas;planWas=null;setPlan(p);planSay=`Back to ${shortName(p.id)}, ${span(p.s.start,p.s.nights)}.`;goTo("plan")}
+  else if(d.a==="offplan"){planWas=plan;setPlan(null);ticksWas=null;planSay=`Removed ${shortName(planWas.id)}. Its packing ticks are saved.`;goTo("plan")}
+  else if(d.a==="booked"||d.a==="notbooked"){inPlan(()=>setTick(find(plan.id),"spot",d.a==="booked","Book a site"));savePlan(plan);render();const e=$("h1");if(e)e.focus({preventScroll:true})}
+  else if(d.a==="unplan"){const p=planWas;planWas=null;setPlan(p);
+    // Calls and bookings go back to how they were for the old dates. Anything else ticked since stays.
+    if(ticksWas){const own=x=>dated2(x.id||x);inPlan(()=>{const v=find(p.id);putTicks(v,[...ticked(v).filter(x=>!own(x)),...ticksWas.filter(own)])});ticksWas=null;savePlan(p)}planSay=`Back to ${shortName(p.id)}, ${span(p.s.start,p.s.nights)}.`;goTo("plan")}
   else if(d.a==="look")goTo(S.start?"results":"trip");
   else if(d.side){if(d.side!==view)goTo(d.side==="results"&&!S.start?"trip":d.side)}
   else if(d.psw){setPlan({...plan,s:{...plan.s,[d.psw]:!plan.s[d.psw]}});render()}
