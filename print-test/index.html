@@ -27,12 +27,12 @@ main{max-width:430px;margin:0 auto;padding:6px 20px 28px}h1{font-size:33px;line-
 #bar{position:fixed;inset:auto 0 0;background:var(--page);padding:0 20px var(--nav)}
 nav{max-width:390px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:56px;padding-top:4px;border-top:1.5px solid var(--rule)}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:1.2;font-weight:700;color:var(--soft)}
-nav svg{width:24px;height:24px;overflow:visible}nav [aria-current]{color:var(--i)}
-nav [aria-current] svg{background:var(--i);color:var(--o);box-shadow:0 0 0 3px var(--i),-9px 0 0 3px var(--i),9px 0 0 3px var(--i);border-radius:3px}
+/* Each icon's box is the size of the dark pill, so nothing is drawn outside it. iPhones cut off whatever sticks out. */
+nav svg{width:48px;height:30px;margin:-3px 0;border-radius:6px}nav [aria-current]{color:var(--i)}nav [aria-current] svg{background:var(--i);color:var(--o)}
 /* The padlock. The wide stroke behind it keeps it apart from the clipboard. */
 .pad{--back:var(--page)}[aria-current] .pad{--back:var(--i)}
-.pad .halo{stroke:var(--back);stroke-width:5;fill:var(--back)}.pad .case{stroke-width:1.8;fill:var(--back);transition:fill .2s .18s}.pad .bow{stroke-width:1.8;transform-origin:25.2px 16px;transition:transform .32s cubic-bezier(.4,0,.2,1)}
-.pad.open .bow{transform:translateY(-.6px) scaleX(-1)}.pad.shut .case{fill:currentColor}
+.pad .halo{stroke:var(--back);stroke-width:5;fill:var(--back)}.pad .case{stroke-width:1.8;fill:var(--back);transition:fill .2s .18s}.pad .bow{stroke-width:1.8;transform-origin:0 0;transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.pad .bow{transform:translate(0,0) scaleX(1)}.pad.open .bow{transform:translate(50.4px,-.6px) scaleX(-1)}.pad.shut .case{fill:currentColor}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #paper{display:none}
 @page{size:letter;margin:.5in}
@@ -103,7 +103,7 @@ $("#print").onclick=()=>{
 const PAD='<path class="halo" d="M17.600 16.500h9.800v6.700h-9.800zM19.800 16.500v-2a2.700 2.700 0 0 1 5.400 0v2"/><path class="bow" fill="none" d="M19.800 16.500v-2a2.700 2.700 0 0 1 5.400 0v2"/><rect class="case" x="17.600" y="16.500" width="9.800" height="6.700" rx="1.400"/>';
 const NAV=[["Trip",'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>'],["Places",'<path d="M12 4L3 20h18zM12 11l-4.5 9M12 11l4.5 9"/>'],["Plan",'<path d="M6 5h12v15.500H6zM9.500 3.500h5v3h-5zM9 13l2.200 2.200L15.200 11"/>'],["Gear",'<path d="M6 9.500a6 6 0 0 1 12 0V20H6zM9.500 4.200V3h5v1.200M9 13.500h6V20M9 9.500h6"/>']];
 const LABEL={none:"Plan",open:"Plan, not locked",shut:"Plan, locked in"};
-const nav=(s,on)=>`<nav aria-label="Main">${NAV.map(([t,i])=>`<button ${t===on?'aria-current="page"':""} ${t==="Plan"?`aria-label="${LABEL[s]}"`:""}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${i}${t==="Plan"?`<g class="pad ${s}" ${s==="none"?'display="none"':""}>${PAD}</g>`:""}</svg>${t}</button>`).join("")}</nav>`;
+const nav=(s,on)=>`<nav aria-label="Main">${NAV.map(([t,i])=>`<button ${t===on?'aria-current="page"':""} ${t==="Plan"?`aria-label="${LABEL[s]}"`:""}><svg viewBox="0 0 48 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(12 3)">${i}${t==="Plan"?`<g class="pad ${s}" ${s==="none"?'display="none"':""}>${PAD}</g>`:""}</g></svg>${t}</button>`).join("")}</nav>`;
 document.querySelectorAll(".sample").forEach(e=>{e.innerHTML=nav(e.dataset.n,"Trip")});
 let state="open",tab="1";$("#bar").innerHTML=nav(state,"Plan");
 function show(){
