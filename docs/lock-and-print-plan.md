@@ -8,7 +8,7 @@
 
 **Spec:** [lock-and-print-spec.md](lock-and-print-spec.md), word for word. Line numbers below refer to it.
 
-**Status:** the owner approved the plan, the print test from the iPhone home screen and the padlock on 2026-12-31. Lock in is built on the branch.
+**Status:** the owner approved the plan, the print test from the iPhone home screen and the padlock on 2026-12-31. Lock in and Print are built on the branch.
 
 ## Why a PDF
 `window.print()` has been reported to do nothing, with no error, in home screen web apps, including early iOS 27. One tester saw it work on 27.3 ([report](https://tips.ojapp.app/en/ios-pwa-window-print-2/), [another app](https://github.com/kylehoehns/benchcard/issues/500)). It also leaves margins and page breaks to the phone, so lines 12 and 15 couldn't be promised. A PDF fixes the page size, and its text is measured before printing. Step A tests both on the owner's phone. If the share sheet fails there, stop and rethink.
@@ -44,11 +44,11 @@
 - [x] Let `/print-test/` through. The test page has its own name and icon, and doesn't touch the app or its saved data.
 - [x] Two buttons: "Share a PDF" (two Letter pages with a border half an inch in, a ruler, 10 and 11 point text) and "Phone's print screen". It shows whether it was opened from the home screen.
 - [x] The Plan symbol in the real bottom bar at real size: none, open, closed, plus a button that plays the closing and opening.
-- [x] Commit. Publishing the test needs the owner's yes. Wait for the owner's OK on both, then remove the page before the final merge (still to do).
+- [x] Commit. Publishing the test needs the owner's yes. Wait for the owner's OK on both, then remove the page before the final merge (removed on the branch).
 
 ## Task B: lock in and padlock (lines 1 to 10 and 17 to 21)
 **Files:** modify `index.html`; create `lock.js`, `.github/scripts/lock.test.mjs`.
-**Produces:** `plan.lock = {at: ms}`; `Lock.blocked(booking, start, nights, ticked, rulesAge) -> ""|reason`; `Lock.changed(before, now) -> string[]`.
+**Produces:** `plan.lock = {at: ms}`; `Lock.blocked(booking, start, nights, ticked, rulesAge) -> ""|reason`; `Lock.answers(place, trip, data)`, `Lock.changed(before, now) -> string[]`.
 - [x] Failing tests for `blocked`: required and unticked gives a reason; required and ticked, can be booked, first come, ruled out and "Call first" all give "".
 - [x] Failing tests for `changed`: each answer (closure, road, dogs, reservations, fire, fee, phone, water) reported once, and rain amounts shifting by a tenth of an inch not reported.
 - [x] Failing test, line 18: with rules over 10 days old, a required and unticked place is blocked and the reason says the rules are out of date. Ticked, it isn't blocked.
@@ -65,11 +65,11 @@
 
 ## Task C: print (lines 11 to 17)
 **Files:** create `print.js`, `.github/scripts/print.test.mjs`; modify `index.html`, `service-worker.js`.
-**Produces:** `Print.layout(trip) -> {pages, wontFit: string[]}`; `Print.pdf(pages) -> Uint8Array`.
-- [ ] Failing tests: 612 by 792 points; black, white and gray only; every checklist item present, done or not; both pages carry the printed date and time; exact words "Not known, bring all you need"; blank lines for nearest gas and directions to the highway; `wontFit` names what doesn't fit, and nothing is dropped.
-- [ ] Unticked calls print in a heavy black box, with the phone number and a line for the answer.
-- [ ] "Print this trip" shows only when locked. It's built before the tap, because iPhones only open the share sheet straight from one. It's rebuilt after every change, so a reprint never carries old ticks (line 17). Test: print, tick an item, print again, and the second copy shows the tick.
-- [ ] Lay out all 86 places with long lists. Render sample PDFs to pictures and look at them. Commit.
+**Produces:** `Print.layout(trip, printedAt) -> {pages, over: {front, back}, lost}`; `Print.pdf(pages) -> Uint8Array`.
+- [x] Failing tests: 612 by 792 points; black, white and gray only; every checklist item present, done or not; both pages carry the printed date and time; exact words "Not known, bring all you need"; blank lines for nearest gas and directions to the highway; `wontFit` names what doesn't fit, and nothing is dropped.
+- [x] Unticked calls print in a heavy black box, with the phone number and a line for the answer.
+- [x] "Print this trip" shows only when locked. It's built on the tap itself, which is quick enough that the iPhone still opens the share sheet, so a reprint never carries old ticks (line 17). Test: print, tick an item, print again, and the second copy shows the tick.
+- [x] Lay out all 86 places with long lists. Render sample PDFs to pictures and look at them. Commit.
 
 ## Task D: evidence
 - [ ] All tests once. Lines 1 to 21 one at a time. Both pages for Jumbo Rocks (reservation required) and Blair Valley (water unknown). Short phone checklist. Update `LEAD.md`. Wait for the owner's yes to merge.

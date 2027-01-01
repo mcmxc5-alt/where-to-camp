@@ -44,7 +44,7 @@ body.has-bar #scroll{bottom:calc(120px + var(--nav))}
 .pad .bow{stroke-width:1.8;transform-origin:0 0;transform:translate(0,0) scaleX(1);transition:transform .32s cubic-bezier(.4,0,.2,1)}.pad.open .bow{transform:translate(50.4px,-.6px) scaleX(-1)}.pad.shut .case{fill:currentColor}
 /* A locked-in trip: near-black on near-white, for reading in the sun. Only on the Plan screen. */
 body.locked{--page:#fdfdf8;--i:#0a0f0c;--o:#fff;--card:#eceee5;--soft:#26312b;--rule:#8b958c}
-.lockedin{display:flex;align-items:center;gap:12px;background:var(--i);color:var(--o);border-radius:var(--r);padding:10px 16px;margin-bottom:16px;line-height:1.25}.lockedin svg{flex:none;width:30px;height:30px}.lockedin b{display:block;font-size:22px}.lockedin:focus{outline:none}
+.lockedin{display:flex;align-items:center;gap:12px;background:var(--i);color:var(--o);border-radius:var(--r);padding:10px 16px;margin-bottom:16px;line-height:1.25}.lockedin svg{flex:none;width:30px;height:30px}.lockedin b{display:block;font-size:22px}.lockedin:focus{outline:none}.when+.go{margin-top:14px}
 h1{font-size:33px}
 .small{font-size:16px;color:var(--soft)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -1016,7 +1016,7 @@ function drawPlan(){
   inPlan(()=>{
     const v=find(plan.id);if(!plan.was&&(FC||!loading)){plan.was=snapOf(v);savePlan(plan)} // a plan from before this was added starts counting from now
     const p=v.p,F=facts(v),stop=lockStop(v),n=Pack.counts(p.id),notes=Pack.notes().filter(t=>t.id!=="fire"),fire=Pack.notes().find(t=>t.id==="fire"),open=openParts();
-    put($("#app"),`${said}${isLocked()?`<div class="lockedin" tabindex="-1">${LOCK}<p><b>Locked in</b>on ${new Date(plan.lock.at).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</p></div>`:""}<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><div class="when"><b>${tripText()}</b><button class="link" data-a="redate">Change dates</button></div>${notices()}${isLocked()&&stop?`<p class="note">${esc(stop)}</p>`:""}${changedHTML(v)}${stateHTML(v)}
+    put($("#app"),`${said}${isLocked()?`<div class="lockedin" tabindex="-1">${LOCK}<p><b>Locked in</b>on ${new Date(plan.lock.at).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</p></div>`:""}<article class="where"><h1 tabindex="-1">${esc(p.name)}</h1><div class="when"><b>${tripText()}</b><button class="link" data-a="redate">Change dates</button></div>${isLocked()?printHTML(v):""}${notices()}${isLocked()&&stop?`<p class="note">${esc(stop)}</p>`:""}${changedHTML(v)}${stateHTML(v)}
     ${sumHTML(v,F)}
     <div class="parts">
     ${part("forget","Don't forget",left(v)?`${left(v)} left`:"All done",`${fireHTML(v)}${notes.map(t=>`<p class="warn">${esc(t.text)}</p>`).join("")}${fire?`<p class="small">${esc(fire.text)}</p>`:""}${todoHTML(v)}`)}
@@ -1028,11 +1028,43 @@ function drawPlan(){
     ${part("rules","Rules","",rulesHTML(F))}
     ${part("about","About this place","",aboutHTML(p))}
     ${daysPart(v)}</div>
-    ${isLocked()?"":`<button class="go plan" data-a="lock" ${stop?"disabled":""} aria-describedby="lockwhy">Lock in this trip</button><p class="lead${stop?"":" small"}" id="lockwhy">${stop?esc(stop):"This settles the place and dates. You can still tick things off, and unlock it any time."}</p>`}
+    ${isLocked()?"":`<button class="go plan" data-a="lock" ${stop?"disabled":""} aria-describedby="lockwhy">Lock in this trip</button><p class="lead${stop?"":" small"}" id="lockwhy">${stop?esc(stop):"This settles the place and dates, and lets you print it. You can still tick things off, and unlock it any time."}</p>`}
     <button class="line plan" data-a="send">Send this trip to someone</button><p class="small lead" id="sent" role="status">${esc(sentSay)}</p>
     ${isLocked()?'<button class="link" data-a="unlock">Unlock this trip</button><br>':""}<button class="link" data-a="offplan">Remove from my plan</button>
     ${endHTML()}</article>`);
   });
+}
+/* The paper copy. Everything on it, in plain words, from the same answers the screen uses. Run inside inPlan, after Pack.counts. */
+const plain=html=>{const t=document.createElement("template");t.innerHTML=html;return[...t.content.querySelectorAll("p,li")].map(e=>e.textContent.trim()).filter(Boolean)};
+function paper(v){
+  const p=v.p,x=v.x,w=x.w,n=nightAt(p.id,S.start),end=addDays(S.start,S.nights),done=ticked(v),water=p.site&&p.site.water,phones=new Map([[p.phone,[p.office]]]);
+  const names={closure:"closures",road:"road",dog:"dogs",fire:"fire rules"};for(const k in names){const r=rule(DATA,p[k]);if(r&&r.phone&&r.phone!==p.phone)phones.set(r.phone,[...(phones.get(r.phone)||[]),names[k]])}
+  const late=S.start===TODAY&&n&&Date.now()>leaveBy(p,n),days=Array.from({length:S.nights},(_,i)=>addDays(S.start,i));
+  return{name:p.name,dates:`${nice(S.start)} to ${nice(end,true)}, ${nightsText()}`,
+    leave:!n?"Not known":`${late?"Leaving now, you'd set up in the dark":`${clock(leaveBy(p,n))} on ${shortDay(S.start)}, from ${DATA.from}, to set up in daylight`}. Drive ${drive(p).toLowerCase()}, ${p.miles} miles. Sunset ${clock(n.sunset)}.`,
+    phones:[...phones].map(([t,who])=>`${t}, ${who.join(", ")}`),spot:`${gps(p)} (approximate, not an exact site)`,
+    water:!water||water.state==="unknown"?"Not known, bring all you need":water.state==="yes"?"Drinking water":"None, bring all you need",
+    weather:w.days.length?days.map(d=>{const f=w.days.find(y=>y.date===d);return`${shortDay(d)}: ${f?`${f.high}° day, ${f.low}° night, ${f.rain}% rain, gusts to ${f.gust} mph`:"no forecast yet"}`}):[`Usually ${v.hi}° day, ${v.lo}° night. This is typical for the month, not a forecast.`],
+    alert:v.st==="out"?`Ruled out for this trip now: ${v.why}`:"",fresh:FRESH(),
+    todo:todos(v).map(j=>{const call=j.id.startsWith("call"),t=plain(j.html);return{title:call?"Call and ask,":j.title,done:done.includes(j.id),call,phone:call?j.id.slice(4):"",asks:call?t:[],lines:call?[]:t}}),...Pack.paper()};
+}
+const printedAt=()=>new Date().toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
+const quoted=a=>listWords([...a.slice(0,a.length>6?5:6).map(t=>`“${t}”`),...(a.length>6?[`${a.length-5} more`]:[])]);
+// What to say beside the Print button. Anything that won't fit, or won't print as typed, is said here before printing.
+let printSay="";
+function printHTML(v){
+  const d=Print.layout(paper(v),printedAt()),{front,back}=d.over,extra=front.length||back.length,warn=[front.length?`Page 1 is full. ${quoted(front)} won't fit on it, and will go on an extra page.`:"",back.length?`The packing list needs more than one page. ${quoted(back)} will go on an extra page.`:"",d.lost.length?`The printer can't show every character in ${quoted(d.lost)}. Those print as “?”.`:""].filter(Boolean);
+  return`<button class="go" data-a="print">${extra?`Print with ${plural(d.pages.length-2,"extra page","extra pages")}`:"Print this trip"}</button>${warn.map(t=>`<p class="note">${esc(t)}</p>`).join("")}<p class="small lead" id="printed" role="status">${esc(printSay||`${d.pages.length} pages, US Letter. Your share sheet opens, and Print is in it.`)}</p>`;
+}
+// Made fresh on every tap, so a reprint always has the latest ticks. Nothing may wait between the tap and the share sheet, or an iPhone won't open it.
+async function printTrip(){
+  if(!isLocked())return;
+  const[bytes,name]=inPlan(()=>{const v=find(plan.id);Pack.counts(plan.id);return[Print.pdf(Print.layout(paper(v),printedAt()).pages,`Good Dirt, ${v.p.name}`),v.p.name]});
+  const file=new File([bytes],`Good Dirt, ${name.replace(/[\\/:]/g," ")}.pdf`,{type:"application/pdf"}),say=t=>{printSay=t;const e=$("#printed");if(e)e.textContent=t};
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return say("Done. You can print it again any time.")}catch(e){return say(e&&e.name==="AbortError"?"Closed. You can print it any time.":"The share sheet didn't open. Tap Print again.")}}
+  // No share sheet, such as on a computer: save the file instead
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say("Saved as a PDF. Open it to print.");
 }
 // Remember which parts are open. The two lists are drawn only once they're opened.
 document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.part;if(!k||openParts().has(k)===e.target.open)return;e.target.open?openParts().add(k):openParts().delete(k);if(view==="plan"||k==="sky")render()},true);
@@ -1049,7 +1081,7 @@ function navTo(k){
   if(k==="results"&&(view==="info"||view==="all"||!S.start))k="all"; // Places with no dates yet is every place
   if(k===view)return $("#scroll").scrollTo({top:0,behavior:still()?"auto":"smooth"});
   if(k==="gear")Pack.open();
-  planSay="";planWas=null;
+  planSay=printSay="";planWas=null;
   goTo(k,DEPTH[view]===2&&(k==="all"||k==="results")?listY:0);
 }
 // At the top of Places: the places for these dates, or every place
@@ -1103,6 +1135,7 @@ document.addEventListener("click",e=>{
     Sky.play(c,n.dark,n.dawn,t=>{o.textContent=t?clock(Math.round(t/6e5)*6e5):was})}
   else if(d.a==="seen"){plan.was=inPlan(()=>snapOf(find(plan.id)));savePlan(plan);render()}
   else if(d.a==="redate"){want=plan.id;S.start=plan.s.start;S.nights=plan.s.nights;planSay="";planWas=null;goTo("trip")}
+  else if(d.a==="print")printTrip();
   else if(d.a==="lock")setLock(true);
   else if(d.a==="unlock")setLock(false);
   else if(d.a==="offplan"){planWas=plan;setPlan(null);planSay=`Removed ${shortName(planWas.id)}. Its packing ticks are saved.`;goTo("plan")}
@@ -1191,6 +1224,7 @@ async function setUpOffline(isTrial){
 <script src="sky.js"></script>
 <script src="extras.js"></script>
 <script src="lock.js"></script>
+<script src="print.js"></script>
 <script src="backpack-rules.js"></script>
 <script src="map.js"></script>
 <script src="drives.js"></script>

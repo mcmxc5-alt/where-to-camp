@@ -300,6 +300,11 @@ if (typeof document !== "undefined") (() => {
     // How much is left, for the plan's headings
     counts(camp) { const n = lookUp(camp); return { bring: n.bring.length, packed: n.bring.filter(r => r.done).length, buy: [...n.buy, ...n.look].filter(r => !r.got && !r.done).length }; },
     notes: () => now.list.notes,
+    // The lists in plain words, for the paper copy. Supplies are on both lists here, so they're left off "get". Call counts() first.
+    paper() {
+      const row = r => ({ name: nameOf(r), amount: amount(r), done: !!r.done }), on = new Set(now.bring.map(r => r.id)), open = L => L.filter(r => !on.has(r.id) && !r.got && !r.done).map(row);
+      return { who: `For ${plural(trip.people, "person", "people")}, ${trip.dog ? "with a dog" : "no dog"}, by ${trip.type}.`, bring: now.bring.map(row), get: open(now.buy), look: open(now.look), nice: open(now.nice) };
+    },
     bring() {
       const { list, v } = now, w = v.weight, who = `${plural(trip.people, "person", "people")}, ${trip.dog ? "with a dog" : "no dog"}, by ${trip.type}`;
       return `${told()}${empty()}<details class="bp-who"><summary><span>For ${who}</span><u>Change</u></summary>
