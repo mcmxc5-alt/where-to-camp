@@ -122,7 +122,7 @@ The owner gave one hour of free rein on 2026-12-30. Everything is on `free-hour`
 - Compare (asked for by the owner, 2026-12-31): up to three places side by side. "Compare" beside Sort puts a box on each row, and a place's page has "Add to compare". The list is kept on the phone for a week (`compare`). A tag such as "Shortest" goes only to a place that isn't ruled out, and only when every answer in that row is known (`Extras.best`). A row where every answer is the same is written once.
 - New files are in the service worker's list. `extras.test.mjs` runs with the other tests.
 
-## Lock in and print (built on `claude/project-thread-by3n99`, not live until the owner says so)
+## Lock in and print (live since 2027-01-01, with the owner's yes)
 The owner's spec is `docs/lock-and-print-spec.md`, word for word, and the plan is `docs/lock-and-print-plan.md`.
 - The lock is `lock: {at}` inside `plan`, so a plan for another place or other dates never has one and Undo brings it back. Gear, lists, ticks, dog and campfire never touch it. Only a required reservation without its tick stops it, on the last known answer (`lock.js`).
 - `plan.was` also keeps the place's answers as they were on the day the rules were checked, so rules going out of date never looks like a change.
