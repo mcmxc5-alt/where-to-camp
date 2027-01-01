@@ -1,0 +1,72 @@
+# Lock In and Print Implementation Plan
+
+> **For agentic workers:** use superpowers:executing-plans, in one session. The owner asked for a single thread.
+
+**Goal:** A chosen trip can be locked in, the Plan symbol shows it, and a locked trip prints on two US Letter pages from the iPhone home screen app.
+
+**Architecture:** The lock is one more field on the saved plan, so Undo, changed dates and swapped places handle it without extra rules. Printing builds a PDF on the phone in a new file, `print.js`, and opens the share sheet, where Print is. No libraries.
+
+**Spec:** [lock-and-print-spec.md](lock-and-print-spec.md), word for word. Line numbers below refer to it.
+
+**Status:** waiting for the owner's OK. Nothing is built.
+
+## Why a PDF
+`window.print()` has been reported to do nothing, with no error, in home screen web apps, including early iOS 27. One tester saw it work on 27.3 ([report](https://tips.ojapp.app/en/ios-pwa-window-print-2/), [another app](https://github.com/kylehoehns/benchcard/issues/500)). It also leaves margins and page breaks to the phone, so lines 12 and 15 couldn't be promised. A PDF fixes the page size, and its text is measured before printing. Step A tests both on the owner's phone. If the share sheet fails there, stop and rethink.
+
+## Constraints
+- Works offline. No new dependencies. New files go in the service worker's list.
+- `places.json` and the ranking and safety rules don't change.
+- Nothing merges to `main` without the owner's yes.
+- This repository is public: no real trip, gear or home details in tests or pictures.
+
+## Decisions where the spec leaves room
+1. "Required" means `bookingState` is `required`, confirmed or not (7 places today). "Can be booked" isn't required, so it doesn't block.
+2. The date beside "Locked in" is the day it was locked.
+3. The locked colors are on the Plan screen only: near-white background, near-black text, at least 15:1 contrast. Elsewhere the padlock shows the state.
+4. Changing the number of nights counts as changing the dates. Dog, campfire and packing changes don't unlock.
+5. Unticking "Book a site" at a place that requires it doesn't unlock, but the plan says so at the top. So does a place that starts requiring a reservation later.
+6. Undo after changing or removing a locked trip brings the lock back.
+7. Page 1's checklist is "Don't forget". Page 2 is "What to bring", with "Still to get" under it so nothing missing is left off the paper. Things already packed print with a tick.
+8. Text is never smaller than 10 point. If page 1 doesn't fit, the app names what won't fit before printing and offers an extra page. The same goes for page 2.
+9. Weather prints with the day it was saved. With no forecast it prints the usual weather for the month, labeled so.
+
+## Review focus
+- A plan saved by today's app has no lock: it opens unlocked with everything kept.
+- A forecast refresh or the weekly check arriving while locked never unlocks.
+- The phone won't save: the app says so and doesn't show "Locked in".
+- The phone is offline or the forecast is old: it still prints, and the page says how old the forecast is.
+- Long packing lists and the longest checklists: measured for all 86 places.
+- Names with accents, curly quotes or emoji in items the owner typed: letters print, and anything the font lacks is reported.
+
+## Task A: print test and padlock samples (lines 7, 8, 16)
+**Files:** create `print-test/index.html`, `print-test/manifest.json`; modify `service-worker.js`, `.github/scripts/service-worker.test.mjs`.
+- [ ] Failing test: opening `<scope>/print-test/` isn't answered with the app's own page. Today the service worker answers every address under the app with the app.
+- [ ] Let `/print-test/` through. The test page has its own name and icon, and doesn't touch the app or its saved data.
+- [ ] Two buttons: "Share a PDF" (two Letter pages with a border half an inch in, a ruler, 10 and 11 point text) and "Phone's print screen". It shows whether it was opened from the home screen.
+- [ ] The Plan symbol in the real bottom bar at real size: none, open, closed, plus a button that plays the closing and opening.
+- [ ] Commit. Publishing the test needs the owner's yes. Wait for the owner's OK on both, then remove the page before the final merge.
+
+## Task B: lock in and padlock (lines 1 to 10)
+**Files:** modify `index.html`; create `lock.js`, `.github/scripts/lock.test.mjs`.
+**Produces:** `plan.lock = {at: ms}`; `Lock.blocked(booking, start, nights, ticked) -> ""|reason`; `Lock.changed(before, now) -> string[]`.
+- [ ] Failing tests for `blocked`: required and unticked gives a reason; required and ticked, can be booked, first come, ruled out and "Call first" all give "".
+- [ ] Failing tests for `changed`: each answer (closure, road, dogs, reservations, fire, fee, phone, water) reported once, and rain amounts shifting by a tenth of an inch not reported.
+- [ ] `plan.was` also keeps the place's answers. Locking refreshes `was`. The existing "what changed" box shows both kinds of change.
+- [ ] `readPlan` keeps `lock`. `addPlan` drops it when the place, arrival day or nights differ.
+- [ ] Button after the lists, the reason under it, "Locked in" with the date at the top, "Unlock this trip" at the bottom.
+- [ ] Padlock on the Plan symbol with its label: "Plan", "Plan, not locked", "Plan, locked in". Animation under half a second, none with reduced motion.
+- [ ] Browser checks for lines 1 to 10 at 390 and 320 wide. Commit.
+
+## Task C: print (lines 11 to 16)
+**Files:** create `print.js`, `.github/scripts/print.test.mjs`; modify `index.html`, `service-worker.js`.
+**Produces:** `Print.layout(trip) -> {pages, wontFit: string[]}`; `Print.pdf(pages) -> Uint8Array`.
+- [ ] Failing tests: 612 by 792 points; black, white and gray only; every checklist item present, done or not; both pages carry the printed date and time; exact words "Not known, bring all you need"; blank lines for nearest gas and directions to the highway; `wontFit` names what doesn't fit, and nothing is dropped.
+- [ ] Unticked calls print in a heavy black box, with the phone number and a line for the answer.
+- [ ] "Print this trip" shows only when locked. It's built before the tap, because iPhones only open the share sheet straight from one.
+- [ ] Lay out all 86 places with long lists. Render sample PDFs to pictures and look at them. Commit.
+
+## Task D: evidence
+- [ ] All tests once. Lines 1 to 16 one at a time. Both pages for Jumbo Rocks (reservation required) and Blair Valley (water unknown). Short phone checklist. Update `LEAD.md`. Wait for the owner's yes to merge.
+
+## Later
+Nothing yet.
