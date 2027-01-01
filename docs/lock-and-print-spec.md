@@ -43,3 +43,15 @@ Commit after each step.
 
 WHEN YOU'RE DONE
 Go through lines 1 to 16 one at a time and show me the evidence for each. Show me both printed pages for a place with a required reservation and a place with unknown water. Then give me a short checklist to try on my phone. Don't merge until I say so.
+
+---
+
+Spec additions, saved word for word, added by the owner later on 2026-12-31:
+
+17. Locking fixes only the place and dates. Gear, packing, shopping and checklist ticks stay editable, and changing them never unlocks the trip. I can reprint anytime.
+18. If the rules are out of date, a place whose last known answer was "reservation required" still blocks lock-in until "Book a site" is ticked. Say the rules are out of date.
+19. Opening a backup place doesn't unlock the trip. Adding it to my plan does. Undo brings back the original trip, still locked.
+20. The lock survives force-closing the app right after I lock in.
+21. Double-tapping Lock in does nothing extra. Locking again after unlocking shows the new date.
+
+Add tests for 17 to 21, and include them in the line-by-line evidence at the end.
