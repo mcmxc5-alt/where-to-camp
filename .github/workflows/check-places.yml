@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - name: Test the checker and the app's decisions
         if: github.event_name == 'pull_request'
-        run: node --test .github/scripts/check-places.test.mjs .github/scripts/logic.test.mjs .github/scripts/backpack.test.mjs .github/scripts/backpack-gear.test.mjs .github/scripts/backpack-trips.test.mjs .github/scripts/service-worker.test.mjs .github/scripts/extras.test.mjs
+        run: node --test .github/scripts/check-places.test.mjs .github/scripts/logic.test.mjs .github/scripts/backpack.test.mjs .github/scripts/backpack-gear.test.mjs .github/scripts/backpack-trips.test.mjs .github/scripts/service-worker.test.mjs .github/scripts/extras.test.mjs .github/scripts/lock.test.mjs .github/scripts/print.test.mjs
       - name: Check places.json
         env:
           BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
