@@ -55,3 +55,11 @@ Spec additions, saved word for word, added by the owner later on 2026-12-31:
 21. Double-tapping Lock in does nothing extra. Locking again after unlocking shows the new date.
 
 Add tests for 17 to 21, and include them in the line-by-line evidence at the end.
+
+---
+
+Approved by the owner on 2026-12-31 after an inspection of the build. The owner's words: "If I move a trip to new dates it should ask for confirmation that the reservation aligns with the new dates If there is a material change to something ticked as done (line 12) then we should unlock it I think. What do you suggest?" and then, about the proposal below, "send them both".
+
+- Moving to new dates: if "Book a site" was ticked, the app asks "Is your reservation for Jan 11 to 13?" with the new dates. "Yes" keeps the tick. "Not yet" clears it, and where a reservation is required the trip can't be locked in until it's booked. "Call and ask" clears without asking. Undo brings back the old dates and both ticks.
+- A material change to something ticked as done: the trip stays locked. The call unticks itself and shows only the new question, marked new. Earlier answers still show as done. The top of the plan says what changed, and the paper prints that question in the black "Call first" band. Material means a new question to ask, or a changed answer on closures, roads, fire, dogs or reservations. Small weather shifts don't count.
+- Line 4: every change that matters is shown.

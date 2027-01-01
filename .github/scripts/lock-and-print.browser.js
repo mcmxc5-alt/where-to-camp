@@ -16,15 +16,15 @@ let ok = 0, bad = 0;
 const check = (line, what, pass, got) => { pass ? ok++ : bad++; console.log(`${pass ? "ok  " : "FAIL"} line ${line}: ${what}${pass ? "" : "  got " + JSON.stringify(got)}`); };
 const filters = { nights: 2, drive: 240, low: 20, high: 100, gust: 45, rain: 80, away: 0, fee: "both", book: "any", road: "moderate", dog: true, fire: false };
 const planFor = (id, extra = {}) => ({ id, s: { ...filters, start: START }, ...extra });
-const wet = { now: 10 };
+const wet = { now: 10, snow: 0 };
 async function prepare(c) {
   await c.route("**/api.open-meteo.com/**", r => { const n = new URL(r.request().url()).searchParams.get("latitude").split(",").length, t0 = Date.parse("2026-12-24T12:00:00Z"), time = Array.from({ length: 23 }, (_, i) => new Date(t0 + i * 864e5).toISOString().slice(0, 10)), all = v => time.map(() => v);
-    r.fulfill({ json: Array.from({ length: n }, () => ({ daily: { time, temperature_2m_max: all(66), temperature_2m_min: all(41), wind_gusts_10m_max: all(18), precipitation_probability_max: all(wet.now), precipitation_sum: all(0), snowfall_sum: all(0), uv_index_max: all(4), cloud_cover_mean: all(20), wind_speed_10m_max: all(9) } })) }); });
+    r.fulfill({ json: Array.from({ length: n }, () => ({ daily: { time, temperature_2m_max: all(66), temperature_2m_min: all(41), wind_gusts_10m_max: all(18), precipitation_probability_max: all(wet.now), precipitation_sum: all(0), snowfall_sum: all(wet.snow), uv_index_max: all(4), cloud_cover_mean: all(20), wind_speed_10m_max: all(9) } })) }); });
 }
 let browser, url;
 async function phone(store = {}, { w = 390, reduced = false, now = NOW } = {}) {
   const c = await browser.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: "block", timezoneId: "America/Los_Angeles", reducedMotion: reduced ? "reduce" : "no-preference" });
-  await prepare(c); const p = await c.newPage(); p.on("pageerror", e => check("-", "no errors on the page", false, String(e)));
+  await prepare(c); const p = await c.newPage(); p.setDefaultTimeout(8000); p.on("pageerror", e => check("-", "no errors on the page", false, String(e)));
   await p.clock.setFixedTime(new Date(now)); await p.goto(url);
   await p.evaluate(x => { for (const k in x) localStorage.setItem(k, JSON.stringify(x[k])); }, { setup: { from: "San Diego", car: "awd", dog: true }, usual: filters, ...store });
   await p.reload(); await p.waitForFunction(() => typeof FC !== "undefined" && FC && !loading);
@@ -35,6 +35,10 @@ async function phone(store = {}, { w = 390, reduced = false, now = NOW } = {}) {
   return X;
 }
 const luminance = s => { const [r, g, b] = s.match(/\d+/g).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }, contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+
+const sheet = x => x.p.evaluate(() => { window.shared = []; navigator.canShare = () => true; navigator.share = async d => { const f = d.files[0]; window.shared.push({ name: f.name, type: f.type, live: navigator.userActivation.isActive, data: [...new Uint8Array(await f.arrayBuffer())] }); }; });
+const take = async (x, n) => { await x.tap('[data-a="print"]'); await x.p.waitForTimeout(80); const f = await x.p.evaluate(() => window.shared.at(-1)); const at = path.join(OUT || os.tmpdir(), n + ".pdf"); fs.writeFileSync(at, Buffer.from(f.data)); const run = (c, ...a) => require("child_process").execFileSync(c, a).toString(); return { ...f, at, info: run("pdfinfo", at), text: [1, 2].map(i => run("pdftotext", "-layout", "-f", i, "-l", i, at, "-")) }; };
+const again = x => x.p.reload().then(() => x.p.waitForFunction(() => FC && !loading)).then(() => x.p.waitForTimeout(100));
 
 // The parts don't depend on each other. PART=survive runs one, so they can run side by side: see the names below.
 const parts = { async looks() {
@@ -72,6 +76,44 @@ const parts = { async looks() {
   await x.tap('[data-a="unplan"]'); check(19, "Undo after new dates brings back the old ones, locked", (await x.saved()).s.start === START && !!(await x.saved()).lock); check(5, "with the ticks", await x.p.locator('[data-tick="map"]').getAttribute("aria-checked") === "true");
   await x.tap('[data-a="redate"]'); await x.tap('[data-nights="1"]'); await x.tap('[data-a="find"]'); await x.tap('[data-a="add"]'); check(5, "another night unlocks it", !(await x.saved()).lock && (await x.saved()).s.nights === 3);
   await x.lock(); await x.tap('[data-a="unlock"]'); await x.calm(); check(6, "“Unlock this trip” unlocks it", !(await x.saved()).lock && await x.pad() === "pad open" && !await x.p.evaluate(() => document.body.classList.contains("locked"))); check(6, "and the ticks stay", await x.p.locator('[data-tick="map"]').getAttribute("aria-checked") === "true"); await x.close();
+
+}, async reopen() {
+  const call = '[data-tick^="call"]', on = (x, q = call) => x.p.locator(q).first().getAttribute("aria-checked"), job = x => x.p.locator(".job", { has: x.p.locator(call) }).first().innerText();
+  let x = await phone({ plan: planFor("jumbo-rocks"), todo: { [`jumbo-rocks ${START}`]: ["spot"] } }); await sheet(x); await x.lock(); const at = (await x.saved()).lock.at; await x.tap(call); check(12, "a ticked call is done", await on(x) === "true");
+  await again(x); check(12, "and stays done when nothing has changed", await on(x) === "true" && !await x.has(".since"), await x.text(".since"));
+  wet.snow = 3; await again(x); const t = await job(x), top = await x.text(".since");
+  check(4, "snow in the forecast: still locked, on the same date", (await x.saved()).lock.at === at && await x.has(".lockedin")); check(12, "the call unticks, and shows only the new question, marked new", await on(x) === "false" && /New: is the road clear, and are chains needed\?/.test(t), t); check(12, "earlier answers still show as done", /Already answered:.*open on my dates/s.test(t), t);
+  check(4, "the top of the plan says what came up", /snow/i.test(top) && /are chains needed/.test(top), top); await x.p.locator(call).first().evaluate(e => e.scrollIntoView({ block: "center" })); await x.shot("12-new-question"); await x.p.evaluate(() => { document.querySelector("#scroll").scrollTop = 0; }); await x.shot("4-new-question-top");
+  await sheet(x); let f = (await take(x, "new-question")).text[0], band = f.split("Leave by")[0]; check(12, "the paper has the new question in the black band, and the answered ones ticked below", /CALL FIRST, NOT DONE YET/.test(band) && /New: is the road clear/.test(band) && !/open on my dates/.test(band) && /open on my dates/.test(f.split("Don't forget")[1]), f);
+  await x.tap(call); check(12, "ticking it again answers the new question too", await on(x) === "true" && !/New:/.test(await job(x))); wet.snow = 0; await again(x); wet.snow = 3; await again(x); check(12, "a forecast that goes back and forth doesn't ask twice", await on(x) === "true"); wet.snow = 0; await again(x);
+  const edit = async (what, f, want, now = "false") => { await x.p.evaluate(c => document.querySelector(c).getAttribute("aria-checked") === "false" && document.querySelector(c).click(), call); site.edit = d => { f(d.places.find(p => p.id === "jumbo-rocks"), d); return d; }; await again(x); const got = await on(x), j = await job(x); check(12, what, got === now && want.test(j) && !!(await x.saved()).lock, [got, j]); site.edit = d => d; };
+  await edit("a changed road type reopens it", p => { p.roadLabel = "moderate"; }, /New: the road: the app now says “Moderate high-clearance/); await edit("so does a changed dog rule", p => { p.dog = { source: "jotrPets", state: "banned", confirms: true, result: "ok", lastCheck: "2026-12-31" }; }, /New: dogs: the app now says “Not allowed at camp”/); await edit("a changed office name doesn't", p => { p.office = "Another office"; }, /./, "true"); await x.close();
+
+  x = await phone({ plan: planFor("dogwood"), todo: { [`dogwood ${START}`]: ["spot"] } }); await x.lock(); wet.snow = 3; await again(x); check(4, "a new reason to call shows at a place that already needed a call", /snow/i.test(await x.text(".since")), await x.text(".since")); await x.close(); wet.snow = 0;
+  x = await phone({ plan: planFor("blair-valley"), todo: { [`blair-valley ${START}`]: ["spot", "map"] } }); await x.tap(call); await x.lock(); site.edit = d => { const p = d.places.find(p => p.id === "blair-valley"); p.booking = { source: "abdsp", state: "required", confirms: true, result: "ok", short: "Required", book: "https://example.com", lastCheck: "2026-12-31" }; return d; }; await again(x);
+  check(12, "a tick on “Plan where you'll park” doesn't count as a booking once a reservation is required", await on(x, '[data-tick="spot"]') === "false" && /You need a reservation/.test((await x.p.locator(".note").allInnerTexts()).join(" ")) && !!(await x.saved()).lock); site.edit = d => d; await x.close();
+
+}, async notes() {
+  // The note beside a tick: old ticks, a second move, and a move back
+  const call = '[data-tick^="call"]', on = (x, q) => x.p.locator(q).first().getAttribute("aria-checked"), key = `jumbo-rocks ${START}`;
+  let x = await phone({ plan: planFor("jumbo-rocks"), todo: { [key]: ["spot", "call760-367-5500", "map"] }, trip: { start: START, view: "plan", at: 0 } }); check(12, "ticks from the version that's live now still count", await on(x, call) === "true" && await on(x, '[data-tick="spot"]') === "true"); wet.snow = 3; await again(x); check(12, "and a new question still reopens them", await on(x, call) === "false"); wet.snow = 0; await again(x);
+  const go = async day => { await x.tap('[data-a="redate"]'); await x.p.locator(`[data-day="${day}"]`).last().tap(); await x.tap('[data-a="find"]'); await x.tap('[data-a="add"]'); await x.calm(); };
+  await go("2027-01-11"); await go("2027-01-12"); check(5, "moving twice without answering asks about the newest dates", /Jan 12 to 14\?/.test(await x.text(".booked")), await x.text(".booked")); await x.tap('[data-a="unplan"]'); check(19, "Undo after the second move goes back one step, and still asks", (await x.saved()).s.start === "2027-01-11" && /Jan 11 to 13\?/.test(await x.text(".booked"))); await x.tap('[data-a="booked"]');
+  await x.tap(call); check(5, "the call can be ticked for the new dates", await on(x, call) === "true"); await x.tap(call); check(5, "and unticked", await on(x, call) === "false"); await x.tap(call); await x.tap('[data-a="lock"]'); await x.calm(); check(1, "and then it locks", !!(await x.saved()).lock); await again(x); check(20, "with every tick there after reopening", await on(x, call) === "true" && await on(x, '[data-tick="spot"]') === "true" && await on(x, '[data-tick="map"]') === "true"); await x.close();
+
+}, async move() {
+  const call = '[data-tick^="call"]', on = (x, q) => x.p.locator(q).first().getAttribute("aria-checked"), ticks = async x => [await on(x, '[data-tick="spot"]'), await on(x, call), await on(x, '[data-tick="map"]')].join();
+  const go = async (x, day) => { await x.tap('[data-a="redate"]'); await x.p.locator(`[data-day="${day}"]`).last().tap(); await x.tap('[data-a="find"]'); await x.tap('[data-a="add"]'); await x.calm(); };
+  const x = await phone({ plan: planFor("jumbo-rocks"), trip: { start: START, view: "plan", at: 0 } }); for (const q of ['[data-tick="spot"]', call, '[data-tick="map"]']) await x.tap(q); await x.lock(); const at = (await x.saved()).lock.at;
+  await go(x, "2027-01-11"); check(5, "new dates: it asks “Is your reservation for Jan 11 to 13?”", /Is your reservation for Jan 11 to 13\?/.test(await x.text(".booked")), await x.text(".booked")); check(5, "until it's answered, “Book a site” and the call aren't ticked, and the rest are", await ticks(x) === "false,false,true", await ticks(x)); check(2, "and it can't be locked in", await x.p.locator('[data-a="lock"]').isDisabled()); await x.shot("5-is-it-booked");
+  await again(x); check(5, "the question is still there after closing and reopening", await x.has(".booked")); await x.tap('[data-a="booked"]'); check(5, "“Yes” keeps the tick", await ticks(x) === "true,false,true" && !await x.has(".booked") && await x.p.locator('[data-a="lock"]').isEnabled(), await ticks(x));
+  await go(x, "2027-01-12"); await x.tap('[data-a="notbooked"]'); check(5, "“Not yet” clears it, so a required reservation stops the lock", await ticks(x) === "false,false,true" && await x.p.locator('[data-a="lock"]').isDisabled() && /You need a reservation here/.test(await x.text("#lockwhy"))); await x.close();
+
+  const y = await phone({ plan: planFor("jumbo-rocks"), trip: { start: START, view: "plan", at: 0 } }); for (const q of ['[data-tick="spot"]', call, '[data-tick="map"]']) await y.tap(q); await y.lock(); const when = (await y.saved()).lock.at;
+  for (const [say, a] of [["before answering", ""], ["after “Yes”", "booked"], ["after “Not yet”", "notbooked"]]) { await go(y, "2027-01-11"); if (a) await y.tap(`[data-a="${a}"]`); await y.tap('[data-a="unplan"]'); check(19, `Undo ${say} brings back the old dates, the lock and every tick`, (await y.saved()).s.start === START && (await y.saved()).lock.at === when && await ticks(y) === "true,true,true" && !await y.has(".booked"), await ticks(y)); }
+  await y.tap('[data-a="redate"]'); await y.tap('[data-nights="1"]'); await y.tap('[data-a="find"]'); await y.tap('[data-a="add"]'); check(5, "another night asks too", /Is your reservation for Jan 8 to 11\?/.test(await y.text(".booked")) && await ticks(y) === "false,false,true", await ticks(y)); await y.tap('[data-tick="spot"]'); check(5, "ticking “Book a site” answers it", !await y.has(".booked") && await ticks(y) === "true,false,true"); await y.close();
+
+  const z = await phone({ plan: planFor("blair-valley"), trip: { start: START, view: "plan", at: 0 } }); await z.tap('[data-tick="spot"]'); await go(z, "2027-01-11"); check(5, "a place with nothing to book asks nothing", !await z.has(".booked") && await on(z, '[data-tick="spot"]') === "true"); await z.close();
 
 }, async padlock() {
   let x = await phone(); check(7, "no trip: no padlock", await x.pad() === "pad none" && !await x.p.locator("#bar .pad").isVisible()); check(10, "VoiceOver reads “Plan”", await x.label() === "Plan"); await x.close();
@@ -115,8 +157,6 @@ const parts = { async looks() {
 
   x = await phone({ plan: planFor("blair-valley") }); await x.p.evaluate(() => { Storage.prototype.setItem = () => { throw Error("full"); }; }); await x.lock(); check(3, "if the phone won't save, it says so and never shows “Locked in”", !await x.has(".lockedin") && /wouldn't save/.test(await x.text(".said")), await x.text(".said")); await x.close();
 }, async print() {
-  const sheet = x => x.p.evaluate(() => { window.shared = []; navigator.canShare = () => true; navigator.share = async d => { const f = d.files[0]; window.shared.push({ name: f.name, type: f.type, live: navigator.userActivation.isActive, data: [...new Uint8Array(await f.arrayBuffer())] }); }; });
-  const take = async (x, n) => { await x.tap('[data-a="print"]'); await x.p.waitForTimeout(80); const f = await x.p.evaluate(() => window.shared.at(-1)); const at = path.join(OUT || os.tmpdir(), n + ".pdf"); fs.writeFileSync(at, Buffer.from(f.data)); const run = (c, ...a) => require("child_process").execFileSync(c, a).toString(); return { ...f, at, info: run("pdfinfo", at), text: [1, 2].map(i => run("pdftotext", "-layout", "-f", i, "-l", i, at, "-")) }; };
   for (const [id, water, book] of [["jumbo-rocks", "None, bring all you need", true], ["blair-valley", "Not known, bring all you need", false], ["dogwood", "Drinking water", true]]) {
     const x = await phone({ plan: planFor(id), todo: book ? { [`${id} ${START}`]: ["spot"] } : {} }); await sheet(x); check(11, `${id}: no Print button until it's locked`, !await x.has('[data-a="print"]')); await x.lock();
     const f = await take(x, id), [one, two] = f.text, flat = one.replace(/\s+/g, " "), t = await x.p.evaluate(() => inPlan(() => { const v = find(plan.id); return { name: v.p.name, todo: todos(v).map(j => j.title), asks: todos(v).filter(j => j.id.startsWith("call")).flatMap(j => plain(j.html)), phones: [v.p.phone], gps: gps(v.p), leave: clock(leaveBy(v.p, nightAt(v.id, S.start))), bring: Pack.paper().bring.map(r => r.name) }; }));

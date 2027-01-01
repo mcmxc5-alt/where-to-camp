@@ -129,6 +129,7 @@ The owner's spec is `docs/lock-and-print-spec.md`, word for word, and the plan i
 - Killing a browser right after a save loses ordinary storage. The plan and ticks are also written to IndexedDB (`plan` in `files`, strict durability), numbered by `planAt`, and the newer copy wins on opening. "Locked in" waits for that write. Save the plan only through `savePlan`.
 - The locked colors are on the Plan screen only (`body.locked`). Icons in the bottom bar are drawn inside a box the size of the dark pill, because iPhones cut off SVG drawing that sticks out of its box.
 - `print.js` writes a two-page US Letter PDF and the share sheet prints it. `window.print()` did nothing from the owner's home screen (iOS 27.2). Text is measured first, never shrunk or cut, and what doesn't fit is named and goes on an extra page. All 86 places fit, up to 7 nights.
+- A ticked call or booking has a note beside it in `todo`: `{id, dates, ...}`. A call's note lists what was asked and the answers then, so later questions show as "New" (`Lock.since`). On other dates a call counts as not made and "Book a site" asks if the reservation matches. Read a job's `done` from `todos(v)`, never from the tick alone.
 - Checks that need a browser: `.github/scripts/lock-and-print.browser.js`.
 
 ## Open questions

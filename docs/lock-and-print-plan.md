@@ -74,5 +74,12 @@
 ## Task D: evidence
 - [ ] All tests once. Lines 1 to 21 one at a time. Both pages for Jumbo Rocks (reservation required) and Blair Valley (water unknown). Short phone checklist. Update `LEAD.md`. Wait for the owner's yes to merge.
 
+## Task E: fixes from the inspection (approved by the owner)
+- [x] Failing tests first, in `lock.test.mjs` and in the browser parts `reopen`, `move` and `notes`.
+- [x] `Lock.answers` and `Lock.changed` cover the yearly rules, road type, permit, toilets, fire rings, food storage, dog in the tent, the catch, entry fee, office and the phone for each rule. `plan.was.asks` keeps the questions, so a new one is reported with its reason.
+- [x] `Lock.note` and `Lock.since`: a ticked call covers only the questions and answers that were there when it was ticked.
+- [x] Ticks for calls and bookings belong to their dates. The reservation question, and Undo.
+- [x] Judgment calls: an answer that goes from "not confirmed" to confirmed as fine doesn't reopen a call, because nothing is left to ask. A question already answered isn't asked again when the forecast goes back and forth.
+
 ## Later
 Nothing yet.
