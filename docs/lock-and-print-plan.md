@@ -8,7 +8,7 @@
 
 **Spec:** [lock-and-print-spec.md](lock-and-print-spec.md), word for word. Line numbers below refer to it.
 
-**Status:** waiting for the owner's OK. Nothing is built.
+**Status:** the owner approved the plan, the print test from the iPhone home screen and the padlock on 2026-12-31. Lock in is built on the branch.
 
 ## Why a PDF
 `window.print()` has been reported to do nothing, with no error, in home screen web apps, including early iOS 27. One tester saw it work on 27.3 ([report](https://tips.ojapp.app/en/ios-pwa-window-print-2/), [another app](https://github.com/kylehoehns/benchcard/issues/500)). It also leaves margins and page breaks to the phone, so lines 12 and 15 couldn't be promised. A PDF fixes the page size, and its text is measured before printing. Step A tests both on the owner's phone. If the share sheet fails there, stop and rethink.
@@ -40,28 +40,28 @@
 
 ## Task A: print test and padlock samples (lines 7, 8, 16)
 **Files:** create `print-test/index.html`, `print-test/manifest.json`; modify `service-worker.js`, `.github/scripts/service-worker.test.mjs`.
-- [ ] Failing test: opening `<scope>/print-test/` isn't answered with the app's own page. Today the service worker answers every address under the app with the app.
-- [ ] Let `/print-test/` through. The test page has its own name and icon, and doesn't touch the app or its saved data.
-- [ ] Two buttons: "Share a PDF" (two Letter pages with a border half an inch in, a ruler, 10 and 11 point text) and "Phone's print screen". It shows whether it was opened from the home screen.
-- [ ] The Plan symbol in the real bottom bar at real size: none, open, closed, plus a button that plays the closing and opening.
-- [ ] Commit. Publishing the test needs the owner's yes. Wait for the owner's OK on both, then remove the page before the final merge.
+- [x] Failing test: opening `<scope>/print-test/` isn't answered with the app's own page. Today the service worker answers every address under the app with the app.
+- [x] Let `/print-test/` through. The test page has its own name and icon, and doesn't touch the app or its saved data.
+- [x] Two buttons: "Share a PDF" (two Letter pages with a border half an inch in, a ruler, 10 and 11 point text) and "Phone's print screen". It shows whether it was opened from the home screen.
+- [x] The Plan symbol in the real bottom bar at real size: none, open, closed, plus a button that plays the closing and opening.
+- [x] Commit. Publishing the test needs the owner's yes. Wait for the owner's OK on both, then remove the page before the final merge (still to do).
 
 ## Task B: lock in and padlock (lines 1 to 10 and 17 to 21)
 **Files:** modify `index.html`; create `lock.js`, `.github/scripts/lock.test.mjs`.
 **Produces:** `plan.lock = {at: ms}`; `Lock.blocked(booking, start, nights, ticked, rulesAge) -> ""|reason`; `Lock.changed(before, now) -> string[]`.
-- [ ] Failing tests for `blocked`: required and unticked gives a reason; required and ticked, can be booked, first come, ruled out and "Call first" all give "".
-- [ ] Failing tests for `changed`: each answer (closure, road, dogs, reservations, fire, fee, phone, water) reported once, and rain amounts shifting by a tenth of an inch not reported.
-- [ ] Failing test, line 18: with rules over 10 days old, a required and unticked place is blocked and the reason says the rules are out of date. Ticked, it isn't blocked.
-- [ ] `plan.was` also keeps the place's answers. Locking refreshes `was`. The existing "what changed" box shows both kinds of change.
-- [ ] `readPlan` keeps `lock`. `addPlan` drops it when the place, arrival day or nights differ.
-- [ ] Button after the lists, the reason under it, "Locked in" with the date at the top, "Unlock this trip" at the bottom.
-- [ ] Padlock on the Plan symbol with its label: "Plan", "Plan, not locked", "Plan, locked in". Animation under half a second, none with reduced motion.
-- [ ] Browser checks for lines 1 to 10 at 390 and 320 wide.
-- [ ] Browser check, line 17: while locked, edit gear, people, packing, shopping, dog, campfire and "Don't forget" ticks, "Book a site" included. The lock and its date don't change.
-- [ ] Browser check, line 19: open a backup from a locked plan and come back, still locked. Add the backup, unlocked. Undo, the original trip with its original lock date and ticks.
-- [ ] Browser check, line 20: the lock is in the phone's storage before "Locked in" appears. Close the whole browser right after the tap and reopen it from the same saved data. iPhones may write storage to disk a moment later, which can't be tested here, so force-closing is on the phone checklist. If the phone loses it, keep a second copy in IndexedDB, written with strict durability.
-- [ ] Browser check, line 21: two quick taps give one lock, one save and one animation, and don't hit whatever appears where the button was. Lock on one day, unlock, lock on the next: the new date shows.
-- [ ] Commit.
+- [x] Failing tests for `blocked`: required and unticked gives a reason; required and ticked, can be booked, first come, ruled out and "Call first" all give "".
+- [x] Failing tests for `changed`: each answer (closure, road, dogs, reservations, fire, fee, phone, water) reported once, and rain amounts shifting by a tenth of an inch not reported.
+- [x] Failing test, line 18: with rules over 10 days old, a required and unticked place is blocked and the reason says the rules are out of date. Ticked, it isn't blocked.
+- [x] `plan.was` also keeps the place's answers. Locking refreshes `was`. The existing "what changed" box shows both kinds of change.
+- [x] `readPlan` keeps `lock`. `addPlan` drops it when the place, arrival day or nights differ.
+- [x] Button after the lists, the reason under it, "Locked in" with the date at the top, "Unlock this trip" at the bottom.
+- [x] Padlock on the Plan symbol with its label: "Plan", "Plan, not locked", "Plan, locked in". Animation under half a second, none with reduced motion.
+- [x] Browser checks for lines 1 to 10 at 390 and 320 wide.
+- [x] Browser check, line 17: while locked, edit gear, people, packing, shopping, dog, campfire and "Don't forget" ticks, "Book a site" included. The lock and its date don't change.
+- [x] Browser check, line 19: open a backup from a locked plan and come back, still locked. Add the backup, unlocked. Undo, the original trip with its original lock date and ticks.
+- [x] Browser check, line 20: the lock is in the phone's storage before "Locked in" appears. Close the whole browser right after the tap and reopen it from the same saved data. iPhones may write storage to disk a moment later, which can't be tested here, so force-closing is on the phone checklist. Killing the desktop browser right after the tap did lose the lock, so a second copy goes to IndexedDB with strict durability, and "Locked in" waits for it.
+- [x] Browser check, line 21: two quick taps give one lock, one save and one animation, and don't hit whatever appears where the button was. Lock on one day, unlock, lock on the next: the new date shows.
+- [x] Commit.
 
 ## Task C: print (lines 11 to 17)
 **Files:** create `print.js`, `.github/scripts/print.test.mjs`; modify `index.html`, `service-worker.js`.
